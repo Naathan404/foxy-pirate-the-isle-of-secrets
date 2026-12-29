@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_father.tscn" id="Father"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_mother.tscn" id="Mother"]
+
+[node name="GuestLanternBoat" instance=ExtResource("base")]
+editor_description = "Room 44: the family lets the boat go to wait one more night."
+lit_flag = &"misty_guest_lantern_boat"
+memory_lines = PackedStringArray("FATHER_MISTY_LANTERN_BOAT_001", "MOTHER_MISTY_LANTERN_BOAT_002")
+
+[node name="Father" parent="Figures" instance=ExtResource("Father")]
+position = Vector3(-2.0, 0, -0.3)
+
+[node name="Mother" parent="Figures" instance=ExtResource("Mother")]
+position = Vector3(2.0, 0, -0.3)
+flip_h = true

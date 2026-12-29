@@ -59,7 +59,8 @@ var _critical_resolved: bool = false
 
 func create_hit_copy(hit_target: Node = null) -> DamageContext:
 	var result := DamageContext.new()
-	result.source = source
+	# An attack can outlive its owner: a poison bolt in flight when its Venom Vine dies.
+	result.source = source if is_instance_valid(source) else null
 	result.target = hit_target
 	result.source_team = source_team
 	result.attack_id = attack_id

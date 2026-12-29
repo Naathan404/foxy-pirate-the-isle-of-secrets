@@ -33,6 +33,7 @@ Sự tranh giành, phản bội và bạo lực cuối cùng khiến nguồn nă
 
 **Misty Swamp**
 
+- Chi tiết: [`FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md`](FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md).
 - Là khu vực tập trung dân cư và đời sống cộng đồng.
 - Từng tồn tại những khu dân cư, nhà cửa, quảng trường, khu vườn và các hoạt động văn hóa.
 - Là nơi nhiều người ngoại lai lựa chọn định cư và xây dựng cuộc sống mới.

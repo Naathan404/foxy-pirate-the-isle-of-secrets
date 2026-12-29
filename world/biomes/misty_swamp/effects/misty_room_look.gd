@@ -2,7 +2,7 @@ class_name MistyRoomLook
 extends Node
 ## Gives a Misty Swamp room its look from one place: the dark environment, the sun, the murky
 ## swamp water around the island (the Coral lagoon shader in swamp colours), the colour grade,
-## the drifting leaves, and the dark fade-out towards the edge of the water.
+## the drifting leaves, the weather, and the dark fade-out towards the edge of the water.
 ##
 ## A room instances this node once and sets the exports of its environment type. Nothing here
 ## runs per frame. The room's own scene keeps only gameplay content and scenery.
@@ -13,6 +13,8 @@ const WATER_NOISE: Texture2D = preload(
 )
 const ATMOSPHERE_SCENE: PackedScene = preload("res://world/effects/room_atmosphere.tscn")
 const WATER_QUAD_METERS := Vector2(400.0, 400.0)
+## Share of the ambient fog left once the Homeward Star is lit.
+const STAR_LIT_FOG_SHARE := 0.55
 const TONEMAP_FILMIC := 2
 const TONEMAP_WHITE := 6.0
 const WATER_REEF_WORLD_METERS := 14.0
@@ -68,6 +70,10 @@ const WATER_SWASH_METERS := 0.12
 @export var trail_color := Color(0.72, 0.8, 0.74, 0.07)
 @export_range(1.0, 30.0, 0.5, "suffix:s") var gust_period: float = 9.0
 
+@export_group("Weather")
+## Rain, ash, petals... of this district; see MistyWeather. NONE costs nothing.
+@export var weather := MistyWeather.Kind.NONE
+
 
 func _ready() -> void:
 	var room := get_parent()
@@ -78,6 +84,21 @@ func _ready() -> void:
 		light.light_energy = light_energy
 	_apply_water(room.get_node_or_null("General/VoidSmoke") as MeshInstance3D)
 	room.add_child.call_deferred(_build_atmosphere())
+	if get_node("/root/GameManager").has_story_flag(MistyStar.LIT_FLAG):
+		_thin_fog(room)
+	if weather != MistyWeather.Kind.NONE:
+		var sky := MistyWeather.new()
+		sky.name = "MistyWeather"
+		sky.kind = weather
+		room.add_child.call_deferred(sky)
+
+
+## The Homeward Star burns again: the fog hangs thinner over the whole swamp.
+func _thin_fog(room: Node) -> void:
+	for node: Node in room.get_children():
+		var fog := node as AmbientFogCloud
+		if fog != null:
+			fog.fog_density *= STAR_LIT_FOG_SHARE
 
 
 func _apply_environment(world_environment: WorldEnvironment) -> void:

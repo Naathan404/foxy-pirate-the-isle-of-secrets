@@ -52,6 +52,17 @@ const MATERIAL_KEYS := {
 	"Wood Log": "DIALOGUE_WOOD_LOG",
 }
 
+## A line's key starts with its speaker; anything else, ready-made text included, is Pico's.
+const FOXY_PREFIX := "FOXY_"
+const FOXY_NAME := "DIALOGUE_NAME_FOXY"
+const PICO_NAME := "DIALOGUE_NAME_PICO"
+const GUEST_NAMES := {
+	"MOTHER_": "DIALOGUE_NAME_MISTY_MOTHER",
+	"FATHER_": "DIALOGUE_NAME_MISTY_FATHER",
+	"CHILD_": "DIALOGUE_NAME_MISTY_CHILD",
+	"HIDDEN_": "DIALOGUE_NAME_HIDDEN",
+}
+
 ## Set before adding the UI. Only the New Game wake-up starts behind closed eyelids, which
 ## stay black until `open_eyes()`; later lessons start with the screen visible.
 var starts_with_closed_eyes := true
@@ -409,7 +420,7 @@ func _show_line() -> void:
 	_audio.stop_dialogue_cue(self)
 	_typing_sound.restart()
 	var is_pico := _is_pico_line()
-	_speaker.text = "DIALOGUE_NAME_PICO" if is_pico else "DIALOGUE_NAME_FOXY"
+	_speaker.text = _speaker_name(_lines[_line_index])
 	var text := _format_input_hints(_lines[_line_index])
 	_body.text = FLOATING_WAVE % text if _floating else text
 	_spoken_text = _body.get_parsed_text()
@@ -440,7 +451,18 @@ func _set_speech_active(active: bool) -> void:
 
 
 func _is_pico_line() -> bool:
-	return not talking or (not _floating and not _lines[_line_index].begins_with("FOXY_"))
+	if not talking:
+		return true
+	return not _floating and _speaker_name(_lines[_line_index]) == PICO_NAME
+
+
+func _speaker_name(line: String) -> String:
+	if line.begins_with(FOXY_PREFIX):
+		return FOXY_NAME
+	for prefix: String in GUEST_NAMES:
+		if line.begins_with(prefix):
+			return GUEST_NAMES[prefix]
+	return PICO_NAME
 
 
 func _build_objective() -> void:

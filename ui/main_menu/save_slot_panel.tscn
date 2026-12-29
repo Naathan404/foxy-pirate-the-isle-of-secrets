@@ -44,6 +44,40 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="Prepared" type="Button" parent="Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+
+[node name="Copy" type="VBoxContainer" parent="Column/Prepared"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+alignment = 1
+
+[node name="PreparedTitle" type="Label" parent="Column/Prepared/Copy"]
+layout_mode = 2
+theme_type_variation = &"NameLabel"
+theme_override_font_sizes/font_size = 22
+text = "MENU_PREPARED_TITLE"
+text_overrun_behavior = 3
+
+[node name="PreparedDetail" type="Label" parent="Column/Prepared/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+theme_override_font_sizes/font_size = 17
+text_overrun_behavior = 3
+
 [node name="Footer" type="VBoxContainer" parent="Column"]
 unique_name_in_owner = true
 layout_mode = 2

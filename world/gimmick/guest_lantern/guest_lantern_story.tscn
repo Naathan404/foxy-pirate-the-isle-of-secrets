@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_child.tscn" id="Child"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_guest.tscn" id="Guest"]
+
+[node name="GuestLanternStory" instance=ExtResource("base")]
+editor_description = "Room 08: the guest tells the child a story."
+lit_flag = &"misty_guest_lantern_story"
+memory_lines = PackedStringArray("CHILD_MISTY_LANTERN_STORY_001", "HIDDEN_MISTY_LANTERN_STORY_002", "CHILD_MISTY_LANTERN_STORY_003")
+
+[node name="Child" parent="Figures" instance=ExtResource("Child")]
+position = Vector3(-1.7, 0, 0.1)
+
+[node name="Guest" parent="Figures" instance=ExtResource("Guest")]
+position = Vector3(1.7, 0, -0.3)

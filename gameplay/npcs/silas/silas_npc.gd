@@ -35,8 +35,9 @@ const BOW_OFFER_ID := &"bow"
 @export var catalog: MerchantCatalog
 ## Optional: use a panel already placed in the scene. Otherwise Silas creates one.
 @export var shop_panel_path: NodePath
-## Stalls in Coral Valley, where the pearls are, sell rumors after the first free one.
+## Stalls near a hunt sell rumors about it: the pearls in Coral Valley, the star shards in Misty.
 @export var sells_rumors := false
+@export var rumor_topic := RUMOR_TELLER.Topic.PEARLS
 @export var rumor_offer: MerchantOffer
 ## Warehouse price of a sealed crate here; the shop then opens on the crates. Zero: usual price.
 @export_range(0, 1000, 1) var crate_price := 0
@@ -58,7 +59,7 @@ var _traded_this_visit := false
 var _stock_random := RandomNumberGenerator.new()
 var _visit_stock: MerchantCatalog
 var _visit_new_shipment := false
-## The pearl rumor being told as this visit's goodbye; empty for an ordinary farewell.
+## The rumor being told as this visit's goodbye; empty for an ordinary farewell.
 var _telling_rumor := ""
 ## Foxy has not heard any rumor yet, so this one is free and Silas names his price after it.
 var _rumor_free := false
@@ -151,9 +152,10 @@ func _focus_dialogue_camera(interactor: Player) -> void:
 ## The gift scene is one long shot: the card screen pauses the game and a restore tween would
 ## freeze half-way, so the camera is only released once the goodbye is over.
 func _restore_dialogue_camera(immediate := false) -> void:
-	var gift_unfinished := _dialogue_intent in [
-		DialogueIntent.OFFER_WELCOME_CHARM, DialogueIntent.EXPLAIN_WELCOME_CHARM
-	]
+	var gift_unfinished := (
+		_dialogue_intent
+		in [DialogueIntent.OFFER_WELCOME_CHARM, DialogueIntent.EXPLAIN_WELCOME_CHARM]
+	)
 	if gift_unfinished and not immediate:
 		return
 	super(immediate)
@@ -210,8 +212,9 @@ func _on_interaction_requested(interactor: Player) -> void:
 		if not arrival_timeline.is_empty() and not session.has_story_flag(arrival_flag):
 			_pending_timeline = arrival_timeline
 			_pending_arrival = true
-		elif encounter.get("defeated", false) and not session.has_story_flag(
-			&"silas_after_blubberbeard_heard"
+		elif (
+			encounter.get("defeated", false)
+			and not session.has_story_flag(&"silas_after_blubberbeard_heard")
 		):
 			_pending_timeline = "res://dialog/npcs/silas/timelines/after_blubberbeard.dtl"
 			_pending_after_boss = true
@@ -391,24 +394,23 @@ func _for_this_stall(stock: MerchantCatalog) -> MerchantCatalog:
 	return listed
 
 
-## Puts a pearl rumor at the front of the shelf once the free one is spent and Silas still
-## knows a pearl Foxy has not found on her own. Blueprint rumors are never sold.
+## Puts a rumor at the front of the shelf while Silas still knows a place Foxy has not found
+## on her own.
 func _with_rumor_offer(stock: MerchantCatalog) -> MerchantCatalog:
 	if stock == null or not sells_rumors or rumor_offer == null:
 		return stock
-	var session := get_node("/root/GameManager")
-	if not RUMOR_TELLER.any_heard(session) or not _has_rumor_to_tell(session, true):
+	var rumors := RUMOR_TELLER.for_sale(get_node("/root/GameManager"), rumor_topic)
+	if rumors.is_empty() or not _can_tell(rumors[0]):
 		return stock
 	var offer := rumor_offer.duplicate() as MerchantOffer
-	offer.rumors_left = RUMOR_TELLER.untold(session, true).size()
+	offer.rumors_left = rumors.size()
 	var listed := MerchantCatalog.new()
 	listed.offers.append(offer)
 	listed.offers.append_array(stock.offers)
 	return listed
 
 
-func _has_rumor_to_tell(session: Node, pearls_only: bool) -> bool:
-	var rumor := RUMOR_TELLER.next_untold(session, pearls_only)
+func _can_tell(rumor: String) -> bool:
 	return (
 		not rumor.is_empty()
 		and ResourceLoader.exists(RUMOR_TELLER.timeline(RUMOR_DIRECTORY, rumor))
@@ -524,12 +526,18 @@ func _say_farewell(interactor: Player) -> void:
 ## Swaps the goodbye for a rumor Foxy has not heard: the first one is free, the rest are sold.
 func _with_rumor(farewell: String) -> String:
 	var session := get_node("/root/GameManager")
-	var free := not RUMOR_TELLER.any_heard(session)
-	var paid := _rumor_bought
-	_rumor_bought = false
-	if not (free or paid) or not _has_rumor_to_tell(session, paid):
+	var rumor := ""
+	var free := false
+	if _rumor_bought:
+		_rumor_bought = false
+		var rumors := RUMOR_TELLER.for_sale(session, rumor_topic)
+		rumor = rumors[0] if not rumors.is_empty() else ""
+	elif not RUMOR_TELLER.any_heard(session):
+		free = true
+		rumor = RUMOR_TELLER.next_untold(session)
+	if not _can_tell(rumor):
 		return farewell
-	_telling_rumor = RUMOR_TELLER.next_untold(session, paid)
+	_telling_rumor = rumor
 	_rumor_free = free
 	return RUMOR_TELLER.timeline(RUMOR_DIRECTORY, _telling_rumor)
 
@@ -591,7 +599,10 @@ func _exit_tree() -> void:
 	if data != null:
 		for path in _get_dialogue_preload_paths():
 			var status := ResourceLoader.load_threaded_get_status(path)
-			if status in [ResourceLoader.THREAD_LOAD_IN_PROGRESS, ResourceLoader.THREAD_LOAD_LOADED]:
+			if (
+				status
+				in [ResourceLoader.THREAD_LOAD_IN_PROGRESS, ResourceLoader.THREAD_LOAD_LOADED]
+			):
 				ResourceLoader.load_threaded_get(path)
 	if _presentation_state == PresentationState.OPENING:
 		_restore_opening_player_control()

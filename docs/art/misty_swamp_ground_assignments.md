@@ -64,6 +64,10 @@ cổ ở room 40. Vành đai tính theo số phòng phải đi qua từ room 00.
 | Nội thành | 23, 39, 28, 44 | Tường đá dày, vòm cửa, tường bị rễ nuốt, cột, kệ sách; sân lát đá ở giữa phòng | 11 (Medium 9) | 0,75 | 20 |
 | Trung tâm | 40 | Đền cổ: vòm, bàn thờ, bia, hàng cột; quảng trường lát đá | 12 | 0,9 | 18 |
 
+**Bổ sung 25/12/2026:** từ khi có cổng Đèn Sao ở 35, mọi phòng sau cổng là thành phố. Các phòng trước
+đây không có đồ (08, 07, 13, 23) hoặc ít đồ (17, 02, 39, 44, 14, 18, 10, 03) đã thêm tường, cửa vòm, đèn
+đường và đường lát theo màu của từng khu, bớt cây để giữ số draw call. 05 và 21 giữ nguyên.
+
 Mỗi phòng vẫn giữ chuyện riêng của nó (khóa `city.kinds` cộng thêm, `city.fixed`): 22 tiệm thuốc,
 36 và 39 góc mẹ con và giường bệnh, 37 giếng làng, 28 và 39 người lánh nạn dựng lều giữa nhà đá
 đổ, 27/38/43 miếu nhỏ có bia hoặc bàn thờ. Script cấu hình: khóa `city.ring` trong layout chỉ để

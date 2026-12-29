@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/star_lantern/star_lantern_view.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_star_lantern.png" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_star_lantern_points.png" id="points"]
+
+[sub_resource type="StandardMaterial3D" id="SparkMaterial"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="SparkMesh"]
+material = SubResource("SparkMaterial")
+size = Vector2(0.12, 0.12)
+
+[sub_resource type="Gradient" id="SparkFade"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="StarLanternView" type="Node3D" node_paths=PackedStringArray("points", "kept_point", "light", "star_center", "sparks")]
+script = ExtResource("script")
+points = [NodePath("Points/Tidegrave"), NodePath("Points/Fields"), NodePath("Points/Mushroom"), NodePath("Points/Stilts")]
+kept_point = NodePath("Points/Kept")
+light = NodePath("Light")
+star_center = NodePath("StarCenter")
+sparks = NodePath("StarCenter/Sparks")
+
+[node name="Frame" type="Sprite3D" parent="."]
+offset = Vector2(0, 376)
+pixel_size = 0.0068
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("frame")
+
+[node name="Points" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.06)
+
+[node name="Tidegrave" type="Sprite3D" parent="Points"]
+offset = Vector2(0, 325)
+pixel_size = 0.01105
+billboard = 1
+render_priority = 1
+texture = ExtResource("points")
+hframes = 3
+vframes = 2
+frame = 0
+
+[node name="Fields" type="Sprite3D" parent="Points"]
+offset = Vector2(0, 325)
+pixel_size = 0.01105
+billboard = 1
+render_priority = 1
+texture = ExtResource("points")
+hframes = 3
+vframes = 2
+frame = 1
+
+[node name="Mushroom" type="Sprite3D" parent="Points"]
+offset = Vector2(0, 325)
+pixel_size = 0.01105
+billboard = 1
+render_priority = 1
+texture = ExtResource("points")
+hframes = 3
+vframes = 2
+frame = 2
+
+[node name="Stilts" type="Sprite3D" parent="Points"]
+offset = Vector2(0, 325)
+pixel_size = 0.01105
+billboard = 1
+render_priority = 1
+texture = ExtResource("points")
+hframes = 3
+vframes = 2
+frame = 3
+
+[node name="Kept" type="Sprite3D" parent="Points"]
+offset = Vector2(0, 325)
+pixel_size = 0.01105
+billboard = 1
+render_priority = 1
+texture = ExtResource("points")
+hframes = 3
+vframes = 2
+frame = 4
+
+[node name="StarCenter" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -2.25)
+
+[node name="Sparks" type="CPUParticles3D" parent="StarCenter"]
+emitting = false
+amount = 24
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("SparkMesh")
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -1.5, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.4
+color_ramp = SubResource("SparkFade")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 1.2)
+light_color = Color(1, 0.86, 0.6, 1)
+light_energy = 3.2
+omni_range = 9.0

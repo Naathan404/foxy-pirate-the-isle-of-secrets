@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_bird_statue.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_bird_statue.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_bird_statue_lit.png" id="3_lit"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyBirdStatue" type="Node3D"]
 editor_description = "Stone bird (Misty room 16): glows wet while the fountain points at it; reports Foxy's hits to its MistyBirdChorus."
@@ -16,3 +17,11 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_BIRD"
+learn_key = &"bird_statue"
+card_range_meters = 2.4
+card_height_meters = 2.8
+ring = 0
+ring_diameter_meters = 2.2

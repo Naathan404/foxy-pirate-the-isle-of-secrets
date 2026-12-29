@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/star_lantern/star_shard_altar.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_star_pedestal.png" id="pedestal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/star_lantern_shard.png" id="shard"]
+[ext_resource type="Resource" path="res://data/items/quest/star_lantern_shard.tres" id="shard_item"]
+[ext_resource type="PackedScene" path="res://world/gimmick/star_lantern/star_shard_receive.tscn" id="receive"]
+
+[sub_resource type="CylinderShape3D" id="PedestalShape"]
+height = 2.0
+radius = 0.6
+
+[sub_resource type="StandardMaterial3D" id="GlintMaterial"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="GlintMesh"]
+material = SubResource("GlintMaterial")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="Gradient" id="GlintFade"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="CylinderShape3D" id="TakeShape"]
+radius = 1.7
+
+[node name="StarShardAltar" type="Node3D"]
+script = ExtResource("script")
+pearl_item = ExtResource("shard_item")
+receive_scene = ExtResource("receive")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Pedestal" type="Sprite3D" parent="Visual"]
+offset = Vector2(0, 148)
+pixel_size = 0.0072
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("pedestal")
+
+[node name="Body" type="StaticBody3D" parent="Visual"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Visual/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("PedestalShape")
+
+[node name="Pearl" type="Sprite3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.2)
+pixel_size = 0.0048
+billboard = 1
+render_priority = 1
+texture = ExtResource("shard")
+
+[node name="Glints" type="CPUParticles3D" parent="Visual/Pearl"]
+amount = 14
+lifetime = 1.4
+mesh = SubResource("GlintMesh")
+emission_shape = 1
+emission_sphere_radius = 0.55
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0.3, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.35
+color_ramp = SubResource("GlintFade")
+
+[node name="Light" type="OmniLight3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.8)
+light_energy = 1.5
+omni_range = 6.0
+
+[node name="TakeArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TakeArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("TakeShape")

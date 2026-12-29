@@ -21,20 +21,6 @@
       3,
       2,
       0
-    ],
-    [
-      10,
-      10,
-      3,
-      2,
-      0
-    ],
-    [
-      -11,
-      9,
-      2.6,
-      1.8,
-      10
     ]
   ],
   "fireflies": [
@@ -56,16 +42,18 @@
     "stumps": 1
   },
   "city": {
-    "count": 7,
+    "count": 9,
     "kinds": {
       "lamp_post": 4,
-      "tent": 4,
+      "wall_b": 1,
+      "doorway": 1,
+      "tent": 3,
       "laundry": 2,
       "cart": 2,
-      "crates": 3,
-      "workbench": 1
+      "workbench": 1,
+      "bench": 1
     },
-    "street": 0.75
+    "street": 0.9
   },
   "cuts": [
     {
@@ -85,15 +73,9 @@
         5
       ],
       "wobble": 0.7
-    },
-    {
-      "ellipse": [
-        0,
-        19.5,
-        4,
-        3
-      ],
-      "wobble": 0.5
     }
-  ]
+  ],
+  "forest": {
+    "count": 10
+  }
 }

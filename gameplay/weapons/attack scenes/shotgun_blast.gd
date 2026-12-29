@@ -238,7 +238,7 @@ func _sweep_low_target(from: Vector3, to: Vector3) -> Dictionary:
 			hurtbox != null
 			and _is_valid_target(hurtbox)
 			and (
-				hurtbox.actor is DestructibleProp
+				HarpoonThrust.is_scenery(hurtbox.actor)
 				or hurtbox.actor is CrabEgg
 				or hurtbox.actor is FireflyEnemy
 			)

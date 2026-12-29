@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_dead_giant_tree.png" id="art"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
+[sub_resource type="BoxShape3D" id="Footprint"]
+size = Vector3(6.2, 2, 2.2)
+
+[node name="MarketGiantStump" type="Sprite3D" groups=["scenery_fade"]]
+editor_description = "Dead giant tree whose hollow roots shelter the last market (Misty room 23). Scenery only."
+offset = Vector2(0, 250)
+pixel_size = 0.0235
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("art")
+modulate = Color(0.62, 0.55, 0.85, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Footprint")
+
+[node name="GroundShadow" parent="." instance=ExtResource("ground_shadow")]

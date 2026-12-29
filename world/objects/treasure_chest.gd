@@ -162,6 +162,15 @@ func receive_damage(damage: DamageContext) -> float:
 	return applied
 
 
+## A sealed chest takes no hits. For chests in plain sight that must be reached first, so an arrow
+## from the far bank cannot open them.
+func set_sealed(sealed: bool) -> void:
+	if _destroyed:
+		return
+	_hurtbox.enabled = not sealed
+	_hurtbox.set_deferred("monitorable", not sealed)
+
+
 func is_opened() -> bool:
 	return _destroyed
 

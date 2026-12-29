@@ -7,6 +7,7 @@ const ADULT_MUSHROOM_SCENE := preload("res://gameplay/enemies/mushroom/mushroom.
 const SPORE_CLOUD_SCRIPT := preload("res://gameplay/enemies/mushroom/mushroom_spore_cloud.gd")
 const FIREFLY_FIELD_SCRIPT := preload("res://gameplay/enemies/firefly/firefly_pollen_field.gd")
 const EGG_GROUP := &"mushroom_eggs"
+const HATCHLING_GROUP := &"mushroom_hatchlings"
 const SHADOW_RADIUS_METERS := 0.36
 const SHADOW_OFFSET_Y := 0.02
 const BURST_QUAD_METERS := 0.32
@@ -95,6 +96,7 @@ func hatch_into_mushroom() -> MushroomEnemy:
 		return null
 	var spawn_world := global_position
 	hatched.position = (parent as Node3D).to_local(spawn_world) if parent is Node3D else spawn_world
+	hatched.add_to_group(HATCHLING_GROUP)
 	parent.add_child(hatched)
 	hatched.global_position = spawn_world
 	hatched.home_position = spawn_world

@@ -4,6 +4,19 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_blood_vent.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_blood_vent_plugged.png" id="3_plugged"]
 
+[sub_resource type="StandardMaterial3D" id="DropMaterial"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="DropMesh"]
+material = SubResource("DropMaterial")
+size = Vector2(0.13, 0.13)
+
 [node name="MistyBloodVent" type="Node3D"]
 editor_description = "Blood vent (Misty room 18): plug it with a rock to dry its stream and free its pillar."
 script = ExtResource("1_script")
@@ -11,8 +24,23 @@ plugged_texture = ExtResource("3_plugged")
 
 [node name="Mouth" type="Sprite3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-pixel_size = 0.010701
+pixel_size = 0.0145
 render_priority = 1
 axis = 1
-alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Spurts" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+amount = 16
+lifetime = 0.9
+mesh = SubResource("DropMesh")
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 22.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 2.2
+initial_velocity_max = 3.6
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+color = Color(0.95, 0.12, 0.08, 1)

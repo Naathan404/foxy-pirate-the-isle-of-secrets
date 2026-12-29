@@ -128,6 +128,12 @@ var impact_at := 0.0:
 	set(value):
 		impact_at = value
 		_impact_clock = _clock
+# See SeraphinaVisualBridge.is_shrouded.
+var is_shrouded := false:
+	set(value):
+		is_shrouded = value
+		if value:
+			_skin.shroud()
 var coil_center := Vector3.ZERO
 var skin_phase: int:
 	get:

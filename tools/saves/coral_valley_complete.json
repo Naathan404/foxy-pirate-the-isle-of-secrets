@@ -1,0 +1,508 @@
+{
+	"difficulty": "adventure",
+	"format": "foxy_pirate_save",
+	"location": {
+		"rest_point": "Plaza/Campfire/RestPoint",
+		"scene": "res://world/biomes/hub/map/castaway_cove.tscn"
+	},
+	"merchant": {
+		"bow_purchased": false,
+		"met_silas": true,
+		"parcels": {
+			"crates_without_charm": 0,
+			"opened_mask": 0,
+			"seed": 0,
+			"total_opened": 0
+		},
+		"welcome_charm_claimed": true
+	},
+	"notes": {
+		"unlocked": {
+			"barrel": true,
+			"charm_abyssal_whirlpool": true,
+			"charm_arrow_rain": true,
+			"charm_backstabber": true,
+			"charm_berserker": true,
+			"charm_buckshot_salvo": true,
+			"charm_chaos_collector": true,
+			"charm_crescent_cleave": true,
+			"charm_crimson_band": true,
+			"charm_death_bloom": true,
+			"charm_double_strike": true,
+			"charm_endurance_vessel": true,
+			"charm_flawless_prowess": true,
+			"charm_fortune_leaf": true,
+			"charm_gale_pace": true,
+			"charm_hawk_eyes": true,
+			"charm_kraken_march": true,
+			"charm_lava_shield": true,
+			"charm_life_steal": true,
+			"charm_midas_hand": true,
+			"charm_momentum_strike": true,
+			"charm_pirates_greed": true,
+			"charm_sea_phantom": true,
+			"charm_shadow_lunge": true,
+			"charm_shadow_renment": true,
+			"charm_skull_cracker": true,
+			"charm_tide_grapple": true,
+			"charm_turtle_shell": true,
+			"coral_skeleton": true,
+			"crab": true,
+			"diary_tide": true,
+			"elite_barrel": true,
+			"elite_coral_skeleton": true,
+			"elite_crab": true,
+			"elite_hermit_crab": true,
+			"giant_stormshell": true,
+			"hermit_crab": true,
+			"pico_captain_log": true,
+			"silas_old_ledger": true,
+			"stormshell_hermit": true,
+			"tortuga_forge_journal": true,
+			"volatile_barrel": true
+		},
+		"unread": []
+	},
+	"player": {
+		"charms": {
+			"equipped_charm_ids": [
+				"tide_grapple",
+				"abyssal_whirlpool",
+				"kraken_march"
+			],
+			"new_charm_ids": [],
+			"owned_charm_ids": [
+				"death_bloom",
+				"momentum_strike",
+				"fortune_leaf",
+				"hawk_eyes",
+				"midas_hand",
+				"crimson_band",
+				"flawless_prowess",
+				"life_steal",
+				"lava_shield",
+				"chaos_collector",
+				"double_strike",
+				"skull_cracker",
+				"backstabber",
+				"shadow_renment",
+				"sea_phantom",
+				"tide_grapple",
+				"shadow_lunge",
+				"crescent_cleave",
+				"buckshot_salvo",
+				"abyssal_whirlpool",
+				"arrow_rain",
+				"kraken_march",
+				"gale_pace",
+				"endurance_vessel",
+				"turtle_shell",
+				"pirates_greed",
+				"berserker"
+			],
+			"unlocked_socket_count": 3,
+			"version": 1
+		},
+		"facing": [
+			0,
+			0,
+			1
+		],
+		"hp": 8,
+		"inventory": {
+			"favorites": [],
+			"potion_capacities": {
+				"DUAL_ESSENCE": 3,
+				"FRUGALITY": 3,
+				"HASTE": 3,
+				"HEALTH": 3,
+				"IRONSKIN": 3,
+				"REJUVENATION": 3,
+				"STAMINA": 5
+			},
+			"slots": [
+				{
+					"item": "healing_potion",
+					"quantity": 3
+				},
+				{
+					"item": "stamina_potion",
+					"quantity": 5
+				},
+				{
+					"item": "wooden_arrow",
+					"quantity": 99
+				},
+				{
+					"item": "curse_stone",
+					"quantity": 10
+				},
+				{
+					"item": "coral",
+					"quantity": 10
+				},
+				{
+					"item": "crab_claw",
+					"quantity": 10
+				},
+				{
+					"item": "hermit_shell",
+					"quantity": 10
+				},
+				{
+					"item": "skeleton_bone",
+					"quantity": 10
+				},
+				{
+					"item": "gunpowder_bag",
+					"quantity": 10
+				},
+				{
+					"item": "wood_log",
+					"quantity": 10
+				},
+				{
+					"item": "pebble",
+					"quantity": 10
+				},
+				{
+					"item": "fiber",
+					"quantity": 10
+				},
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null,
+				null
+			]
+		},
+		"potion_buffs": [],
+		"potions": {
+			"primary": "healing_potion",
+			"secondary": "stamina_potion"
+		},
+		"sp": 350,
+		"weapons": {
+			"entries": [
+				{
+					"blueprint_unlocked": true,
+					"forge": "",
+					"owned": true,
+					"weapon": "dagger"
+				},
+				{
+					"blueprint_unlocked": true,
+					"forge": "",
+					"owned": true,
+					"weapon": "bow"
+				},
+				{
+					"blueprint_unlocked": true,
+					"forge": "",
+					"owned": true,
+					"weapon": "harpoon"
+				},
+				{
+					"blueprint_unlocked": false,
+					"forge": "",
+					"owned": false,
+					"weapon": "meteor_staff"
+				},
+				{
+					"blueprint_unlocked": false,
+					"forge": "",
+					"owned": false,
+					"weapon": "shotgun"
+				},
+				{
+					"blueprint_unlocked": false,
+					"forge": "",
+					"owned": false,
+					"weapon": "blood_staff"
+				}
+			],
+			"equipped": "dagger"
+		}
+	},
+	"saved_at_unix": 0,
+	"version": 9,
+	"world": {
+		"boss_encounters": {
+			"captain_blubberbeard": {
+				"items": [],
+				"opened": true,
+				"position": [
+					0,
+					0,
+					0
+				],
+				"rematch": false
+			}
+		},
+		"current_room": "res://world/biomes/hub/map/castaway_cove.tscn",
+		"death_recovery": {
+			"gold": 0,
+			"last_lost_gold": 0,
+			"lesson_pending": false,
+			"position": [
+				0,
+				0,
+				0
+			],
+			"scene": ""
+		},
+		"gold": 1000,
+		"pinned_rooms": [],
+		"quest_board": {
+			"active": "",
+			"offers": [
+				"shore_patrol",
+				"shell_soundings"
+			],
+			"progress": 0,
+			"step": 0
+		},
+		"rooms": {
+			"permanent": {
+				"res://world/biomes/coral_valley/map/room_02.tscn": [
+					"RaidChestSmall"
+				],
+				"res://world/biomes/coral_valley/map/room_04.tscn": [
+					"TreasureChest"
+				],
+				"res://world/biomes/coral_valley/map/room_09.tscn": [
+					"TreasureChest"
+				],
+				"res://world/biomes/coral_valley/map/room_12.tscn": [
+					"TreasureChest"
+				],
+				"res://world/biomes/coral_valley/map/room_13.tscn": [
+					"RaidChestTideGrapple"
+				],
+				"res://world/biomes/coral_valley/map/room_16.tscn": [
+					"RaidChestAbyssalWhirlpool"
+				],
+				"res://world/biomes/coral_valley/map/room_18.tscn": [
+					"IslandRaidRewardChest"
+				],
+				"res://world/biomes/coral_valley/map/room_20.tscn": [
+					"TreasureChest"
+				],
+				"res://world/biomes/coral_valley/map/room_21.tscn": [
+					"TreasureChest"
+				],
+				"res://world/biomes/coral_valley/map/room_22.tscn": [
+					"RaidChestHealing"
+				],
+				"res://world/biomes/coral_valley/map/room_23.tscn": [
+					"TreasureChest"
+				],
+				"res://world/biomes/coral_valley/map/room_24.tscn": [
+					"TreasureChest"
+				],
+				"res://world/biomes/coral_valley/map/room_25.tscn": [
+					"RaidChestHealing"
+				],
+				"res://world/biomes/coral_valley/map/room_28.tscn": [
+					"RaidChest"
+				],
+				"res://world/biomes/coral_valley/map/room_31.tscn": [
+					"RaidChestHealing"
+				],
+				"res://world/biomes/coral_valley/map/room_32.tscn": [
+					"RaidChest"
+				],
+				"res://world/biomes/coral_valley/map/room_34.tscn": [
+					"RaidChestHealing"
+				]
+			},
+			"seed": 20261229
+		},
+		"story_flags": [
+			"blubberbeard_intro_seen",
+			"blubberbeard_key_thought_seen",
+			"blueprint_received.bow",
+			"blueprint_received.harpoon",
+			"built.coral_blubberbeard_waystone",
+			"built.coral_crossroads_waystone",
+			"built.coral_last_camp_waystone",
+			"built.coral_redoubt_waystone",
+			"built.forge",
+			"built.grass_pillar",
+			"built.hub_waystone",
+			"built.merchant_tent",
+			"built.water_pillar",
+			"coral_valley_campfire_pointed_out",
+			"coral_valley_pearl_courage",
+			"coral_valley_pearl_deep",
+			"coral_valley_pearl_forge",
+			"coral_valley_pearl_gate_open",
+			"coral_valley_pearl_gate_seen",
+			"coral_valley_pearl_wit",
+			"coral_valley_pearl_wreckwash",
+			"coral_valley_room_01_cleared",
+			"coral_valley_room_02_cleared",
+			"coral_valley_room_10_raid_cleared",
+			"coral_valley_room_11_reef_wall_broken",
+			"coral_valley_room_12_cleared",
+			"coral_valley_room_13_raid_cleared",
+			"coral_valley_room_16_raid_cleared",
+			"coral_valley_room_18_east_cleared",
+			"coral_valley_room_18_west_cleared",
+			"coral_valley_room_21_ambush_cleared",
+			"coral_valley_room_22_raid_cleared",
+			"coral_valley_room_23_ambush_cleared",
+			"coral_valley_room_25_siege_cleared",
+			"coral_valley_room_28_siege_cleared",
+			"coral_valley_room_29_dockambush_cleared",
+			"coral_valley_room_30_ambush_cleared",
+			"coral_valley_room_31_west_cleared",
+			"coral_valley_room_32_ambush_cleared",
+			"coral_valley_room_34_siege_cleared",
+			"coral_valley_room_34_slag_heap_broken",
+			"coral_valley_victory_rested",
+			"cove_training_yard_seen",
+			"master_tortuga_recruited",
+			"opening_cutscene_seen",
+			"pico_ask_silas_pearls",
+			"pico_charm_abyssal_heard",
+			"pico_charm_arrow_heard",
+			"pico_charm_kraken_heard",
+			"pico_charm_taught",
+			"pico_coral_journal_heard",
+			"pico_cove_completed",
+			"pico_cove_gate_shown",
+			"pico_cove_rested",
+			"pico_grove_taught",
+			"pico_intro_completed",
+			"pico_p05a_heard",
+			"pico_p05b_heard",
+			"pico_p05c_heard",
+			"pico_p06_heard",
+			"pico_p06a_heard",
+			"pico_p08a_heard",
+			"pico_p08b_heard",
+			"pico_p09_heard",
+			"pico_p10_heard",
+			"pico_p10b_heard",
+			"pico_seal_heard",
+			"pico_valley_health_given",
+			"pico_valley_map_taught",
+			"pico_valley_stamina_given",
+			"rumor_heard_bow",
+			"rumor_heard_courage",
+			"rumor_heard_deep",
+			"rumor_heard_forge",
+			"rumor_heard_shotgun",
+			"rumor_heard_wit",
+			"rumor_heard_wreckwash",
+			"silas_after_blubberbeard_heard",
+			"silas_black_market_intro_seen",
+			"silas_stash_found",
+			"silas_tent_return_seen",
+			"stone_table.tide",
+			"tortuga_cell_freed",
+			"tortuga_cell_met",
+			"tortuga_cell_opened",
+			"tortuga_first_forge",
+			"tortuga_met_at_hub",
+			"tortuga_thanked"
+		],
+		"story_quests": {
+			"completed": [
+				"main_ask_silas",
+				"main_captain",
+				"main_explore",
+				"main_homecoming",
+				"main_lair",
+				"main_pearls",
+				"main_return",
+				"rumor_bow",
+				"rumor_courage",
+				"rumor_deep",
+				"rumor_forge",
+				"rumor_shotgun",
+				"rumor_wit",
+				"rumor_wreckwash",
+				"side_campfire",
+				"side_posts",
+				"side_silas",
+				"tortuga_cell",
+				"tortuga_forge",
+				"tortuga_hub",
+				"tortuga_key"
+			],
+			"revealed": [
+				"main_keys"
+			],
+			"sources": {
+				"rumor_bow": "found",
+				"rumor_courage": "found",
+				"rumor_deep": "found",
+				"rumor_forge": "found",
+				"rumor_shotgun": "found",
+				"rumor_wit": "found",
+				"rumor_wreckwash": "found"
+			},
+			"tracked": "",
+			"unread": []
+		},
+		"visited_rooms": [
+			"res://world/biomes/coral_valley/map/room_00.tscn",
+			"res://world/biomes/coral_valley/map/room_01.tscn",
+			"res://world/biomes/coral_valley/map/room_02.tscn",
+			"res://world/biomes/coral_valley/map/room_03.tscn",
+			"res://world/biomes/coral_valley/map/room_04.tscn",
+			"res://world/biomes/coral_valley/map/room_05.tscn",
+			"res://world/biomes/coral_valley/map/room_06.tscn",
+			"res://world/biomes/coral_valley/map/room_07.tscn",
+			"res://world/biomes/coral_valley/map/room_08.tscn",
+			"res://world/biomes/coral_valley/map/room_09.tscn",
+			"res://world/biomes/coral_valley/map/room_10.tscn",
+			"res://world/biomes/coral_valley/map/room_11.tscn",
+			"res://world/biomes/coral_valley/map/room_12.tscn",
+			"res://world/biomes/coral_valley/map/room_13.tscn",
+			"res://world/biomes/coral_valley/map/room_14.tscn",
+			"res://world/biomes/coral_valley/map/room_15.tscn",
+			"res://world/biomes/coral_valley/map/room_16.tscn",
+			"res://world/biomes/coral_valley/map/room_17.tscn",
+			"res://world/biomes/coral_valley/map/room_18.tscn",
+			"res://world/biomes/coral_valley/map/room_19.tscn",
+			"res://world/biomes/coral_valley/map/room_20.tscn",
+			"res://world/biomes/coral_valley/map/room_21.tscn",
+			"res://world/biomes/coral_valley/map/room_22.tscn",
+			"res://world/biomes/coral_valley/map/room_23.tscn",
+			"res://world/biomes/coral_valley/map/room_24.tscn",
+			"res://world/biomes/coral_valley/map/room_25.tscn",
+			"res://world/biomes/coral_valley/map/room_26.tscn",
+			"res://world/biomes/coral_valley/map/room_27.tscn",
+			"res://world/biomes/coral_valley/map/room_28.tscn",
+			"res://world/biomes/coral_valley/map/room_29.tscn",
+			"res://world/biomes/coral_valley/map/room_30.tscn",
+			"res://world/biomes/coral_valley/map/room_31.tscn",
+			"res://world/biomes/coral_valley/map/room_32.tscn",
+			"res://world/biomes/coral_valley/map/room_33.tscn",
+			"res://world/biomes/coral_valley/map/room_34.tscn",
+			"res://world/biomes/coral_valley/map/room_35.tscn",
+			"res://world/biomes/coral_valley/map/room_36.tscn",
+			"res://world/biomes/coral_valley/map/room_37.tscn",
+			"res://world/biomes/hub/map/castaway_cove.tscn",
+			"res://world/biomes/hub/map/castaway_grove.tscn",
+			"res://world/biomes/hub/map/silas_tent.tscn",
+			"res://world/biomes/tutorial/wake_shore.tscn"
+		]
+	}
+}

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/croak_hut.png" id="art"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
+[sub_resource type="BoxShape3D" id="Footprint"]
+size = Vector3(5.8, 2, 1.8)
+
+[node name="CroakTent" type="Sprite3D" groups=["scenery_fade"]]
+editor_description = "Madame Croak's shelter in Misty Swamp. Scenery only; she opens the shop herself."
+offset = Vector2(0, 188)
+pixel_size = 0.0135
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(512, 0, 512, 384)
+modulate = Color(0.86, 0.8, 0.96, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Footprint")
+
+[node name="GroundShadow" parent="." instance=ExtResource("ground_shadow")]

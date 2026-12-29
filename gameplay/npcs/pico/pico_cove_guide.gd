@@ -44,7 +44,6 @@ const TOUR_PERCH_OFFSET := Vector3(1.2, 0.0, 2.6)
 const TOUR_PAN_SECONDS := 1.6
 const TOUR_RETURN_SECONDS := 1.4
 ## Off screen and over open water, so Pico does not land before he disappears.
-const DEPARTURE_OFFSET := Vector3(10.0, 14.0, -22.0)
 const REMINDER_SECONDS := 25.0
 const OBJECTIVE_TITLES := {
 	Step.REST: "PICO_COVE_GUIDE_001",
@@ -111,7 +110,6 @@ const REMINDERS := {
 @export var black_market_entrance: Node3D
 ## Lights the way into Castaway Grove while Foxy still has to gather. Empty in the Grove.
 @export var grove_arrow: PathGuideArrow
-
 
 var step := Step.IDLE
 var _teaching := false
@@ -682,8 +680,7 @@ func _wait_and_tour() -> void:
 	_player.blocked = false
 	_teaching = false
 	_ui.set_objective("", "")
-	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
-	await pico.landed
+	await pico.depart_from(_player.global_position)
 	pico.queue_free()
 	queue_free()
 

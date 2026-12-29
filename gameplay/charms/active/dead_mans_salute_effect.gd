@@ -11,7 +11,6 @@ const FULL_CHARGE_SECONDS := 2.5
 const TICK_EVERY_SECONDS := 0.32
 const CHARGE_PITCH_START := 0.8
 const CHARGE_PITCH_END := 1.6
-const PUZZLE_TARGET_GROUP := &"dead_mans_salute_target"
 
 var _charging: bool = false
 var _charge_seconds: float = 0.0
@@ -123,7 +122,7 @@ func _release() -> void:
 	)
 	CharmFeel.sound(actor, CharmFeel.IMPACT_SOUND, at, -4.0, lerpf(1.1, 0.75, power))
 	var hit_confirmed := false
-	for target in _targets_in_radius(at, radius, PUZZLE_TARGET_GROUP):
+	for target in _targets_in_radius(at, radius, GimmickHurtBox.GROUP):
 		if _damage_target(target, damage, at, 1.4) > 0.0:
 			hit_confirmed = true
 	if hit_confirmed:

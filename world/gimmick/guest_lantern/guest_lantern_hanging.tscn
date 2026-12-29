@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_child.tscn" id="Child"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_mother.tscn" id="Mother"]
+
+[node name="GuestLanternHanging" instance=ExtResource("base")]
+editor_description = "Room 10: mother and child hang the farthest lantern; the guest is only heard, long after."
+lit_flag = &"misty_guest_lantern_hanging"
+memory_lines = PackedStringArray("CHILD_MISTY_LANTERN_HANGING_001", "MOTHER_MISTY_LANTERN_HANGING_002")
+parting_lines = PackedStringArray("HIDDEN_MISTY_LANTERN_HANGING_003", "HIDDEN_MISTY_LANTERN_HANGING_004")
+
+[node name="Child" parent="Figures" instance=ExtResource("Child")]
+position = Vector3(-1.7, 0, 0.1)
+
+[node name="Mother" parent="Figures" instance=ExtResource("Mother")]
+position = Vector3(2.0, 0, -0.3)
+flip_h = true

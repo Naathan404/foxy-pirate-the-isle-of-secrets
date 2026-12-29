@@ -45,8 +45,11 @@ func _initialize() -> void:
 	var exits := _exit_positions(room)
 	var fires := _campfire_positions(room)
 	var muds := room.find_children("*", "MudZone", true, false)
-	# The sluice plots of room 15 flood their own pillars on purpose: that is the puzzle.
-	muds = muds.filter(func(mud: Node) -> bool: return not mud.get_parent().has_method("set_flooded"))
+	# The blood vents of rooms 18 and 44 flood their pillars on purpose until they are plugged.
+	var streams: Array = []
+	for vent: Node in room.find_children("*", "MistyBloodVent", true, false):
+		streams.append(vent.get("stream"))
+	muds = muds.filter(func(mud: Node) -> bool: return not streams.has(mud))
 	print(
 		(
 			"%d enemy(ies), %d gimmick(s), %d open exit(s), %d mud zone(s)"
@@ -183,7 +186,7 @@ func _check_raid_spawners(room: Node, muds: Array[Node]) -> void:
 	if muds.is_empty():
 		return
 	for node: Node in room.find_children("*", "", true, false):
-		if node is RaidGroundSpawner and node.get("mud_zone") == null:
+		if node is RaidGroundSpawner and not node.has_method("_is_wet"):
 			_warn(
 				(
 					"%s can raise enemies in mud: no misty_dry_raid_spawner.gd (G5)"

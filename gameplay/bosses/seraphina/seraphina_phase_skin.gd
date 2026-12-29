@@ -44,6 +44,14 @@ const SKINS: Array[Dictionary] = [
 		"spine_meters": 0.42,
 	},
 ]
+# Her body as a dark shape in the mist: no pale belly, no glow.
+const SHROUDED_SKIN := {
+	"body_color": Color(0.09, 0.15, 0.14),
+	"scale_edge_color": Color(0.07, 0.12, 0.12),
+	"belly_color": Color(0.11, 0.18, 0.17),
+	"belly_line_color": Color(0.08, 0.13, 0.13),
+	"crumble_glow": Color(0.44, 0.48, 0.43),
+}
 const PULSES_PER_PHASE := [2.0, 2.8, 4.2]
 
 var phase := 0
@@ -71,6 +79,11 @@ func wear(phase_index: int, animated: bool) -> void:
 	_morph = START if animated and next != phase else FINISHED
 	_set_parameter("morph", _morph)
 	phase = next
+
+
+func shroud() -> void:
+	for parameter: String in SHROUDED_SKIN:
+		_set_parameter(parameter, SHROUDED_SKIN[parameter])
 
 
 func advance(delta: float) -> void:

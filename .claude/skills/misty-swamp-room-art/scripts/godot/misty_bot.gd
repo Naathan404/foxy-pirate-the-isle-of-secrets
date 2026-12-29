@@ -11,12 +11,27 @@ extends Node
 ## Prints `BOT ...` lines; the JSON report lists every problem with its room and lap.
 
 const MAP_DIR := "res://world/biomes/misty_swamp/map/"
-const START_ROOM := "room_00"
+const START_ROOM := "room_29"
 const ROOM_COUNT := 45
-const SKIP_FLAGS: Array[StringName] = [&"pico_misty_plants_taught"]
+const SKIP_FLAGS: Array[StringName] = [
+	&"pico_misty_plants_taught",
+	&"pico_misty_m02_heard",
+	&"pico_misty_m03_heard",
+	&"pico_misty_m04_heard",
+	&"pico_misty_m05_heard",
+	&"pico_misty_m06_heard",
+	&"pico_misty_m07_heard",
+	&"pico_misty_m08_heard",
+	&"pico_misty_m09_heard",
+	&"pico_misty_m10_heard",
+	&"seraphina_intro_seen",
+	&"seraphina_mist_warning_seen",
+]
 const KILL_DAMAGE := 1000000.0
 const SETTLE_SECONDS := 1.2
-const TRANSITION_TIMEOUT_SECONDS := 12.0
+const TRANSITION_TIMEOUT_SECONDS := 30.0
+## A change that takes longer than this is printed, so slow rooms show up in the log.
+const SLOW_CHANGE_SECONDS := 4.0
 const CLEAR_TIMEOUT_SECONDS := 90.0
 const QUIET_SECONDS := 2.5
 const BOSS_TIMEOUT_SECONDS := 150.0
@@ -27,6 +42,9 @@ const RAY_HEIGHT_METERS := 3.0
 const RAY_DEPTH_METERS := 8.0
 const WORLD_LAYER := 1
 const DIRECTIONS := ["up", "right", "down", "left"]
+## The road west of the star lantern stays shut until every shard is found.
+const STAR_ROAD := "room_35>room_36"
+const STAR_SCENE_SECONDS := 20.0
 ## MistyGuardianPillar.DefenseState.DEFENDING: the pillar is still holding off its waves.
 const GUARDIAN_DEFENDING := 1
 
@@ -42,15 +60,18 @@ var _bot_classes := {
 	"MistySyncPillar": MistySyncPillar,
 	"MistyGuardianPillar": MistyGuardianPillar,
 	"MistyRaisingBridge": MistyRaisingBridge,
-	"MistyBurrowHole": MistyBurrowHole,
-	"MistyGhostOrder": MistyGhostOrder,
-	"MistySluiceGate": MistySluiceGate,
-	"MistyFloodPlot": MistyFloodPlot,
+	"MistyBirdChorus": MistyBirdChorus,
+	"MistyCoffin": MistyCoffin,
+	"MistyMirror": MistyMirror,
+	"MistyWinch": MistyWinch,
 	"TreasureChest": TreasureChest,
 	"ExitSeal": ExitSeal,
 	"BossBase": BossBase,
 	"BossEncounter": BossEncounter,
 	"CampfireRestPoint": CampfireRestPoint,
+	"MistyFireflyGuide": MistyFireflyGuide,
+	"StarLantern": StarLantern,
+	"StarShardAltar": StarShardAltar,
 }
 var _manager: Node
 var _graph: Dictionary = {}
@@ -96,6 +117,7 @@ func _process(_delta: float) -> void:
 	if _manager == null:
 		return
 	_close_pause_menu()
+	_close_croak_shop()
 	# Foxy cannot die: she is topped up every frame instead of ignoring hits, so the
 	# hit reactions and poison still run as in play.
 	var foxy := _foxy()
@@ -126,8 +148,10 @@ func _run() -> void:
 		var started := Time.get_ticks_msec()
 		await _play_lap(lap)
 		print(
-			"BOT LAP %d done in %.0f s, %d room visits, %d problems so far"
-			% [lap, (Time.get_ticks_msec() - started) / 1000.0, _visits, _problems.size()]
+			(
+				"BOT LAP %d done in %.0f s, %d room visits, %d problems so far"
+				% [lap, (Time.get_ticks_msec() - started) / 1000.0, _visits, _problems.size()]
+			)
 		)
 	_finish()
 
@@ -158,6 +182,10 @@ func _play_lap(lap: int) -> void:
 			if path.is_empty():
 				break
 			target = path[0]
+		if here + ">" + target.to == STAR_ROAD and not _manager.has_story_flag(MistyStar.LIT_FLAG):
+			# Not a fault: the bot comes back once it has every shard.
+			_blocked[STAR_ROAD] = true
+			continue
 		used[here + ">" + target.to] = true
 		if not await _travel(target):
 			# A doorway that will not open: never route through it again this lap.
@@ -232,10 +260,18 @@ func _wait_for_room(path: String) -> bool:
 			"waited for %s, got %s" % [path.get_file(), scene.scene_file_path if scene else "none"]
 		)
 		return false
+	# The room stands behind the loading screen until its effects are prepared; doors and the
+	# campfire answer only once the change is over.
+	while _manager.state == _manager.State.TRANSITION and waited < TRANSITION_TIMEOUT_SECONDS:
+		await get_tree().create_timer(TICK_SECONDS).timeout
+		waited += TICK_SECONDS
+	if waited > SLOW_CHANGE_SECONDS:
+		print("BOT slow change to %s: %.1f s" % [path.get_file(), waited])
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	_room = path.get_file().get_basename()
 	_rooms_seen[_room] = true
 	_visits += 1
+	print("BOT visit %d %s" % [_visits, _room])
 	_check_arrival()
 	return true
 
@@ -253,8 +289,8 @@ func _clear_room() -> void:
 	var scene := current_scene()
 	if scene == null:
 		return
+	await _wait_for_cutscene()
 	await _probe_movement()
-	_open_covered_holes(scene)
 	await _trigger_passive_raids(scene)
 	_start_pillars(scene)
 	await _fight(scene)
@@ -262,7 +298,83 @@ func _clear_room() -> void:
 	_open_chests(scene)
 	await get_tree().create_timer(TICK_SECONDS).timeout
 	_open_chests(scene)
+	await _take_star_shards(scene)
 	_check_room_done(scene)
+
+
+## A room may open with a scene that holds Foxy; it has to hand her back.
+func _wait_for_cutscene() -> void:
+	# Scenes start a moment after the arrival, once Foxy stands on the ground.
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
+	var waited := 0.0
+	while _foxy() != null and _foxy().is_gameplay_input_blocked():
+		await get_tree().create_timer(TICK_SECONDS).timeout
+		waited += TICK_SECONDS
+		if waited >= STAR_SCENE_SECONDS:
+			record("cutscene", "Foxy is still held after %.0f s" % waited)
+			return
+
+
+## Picks up the room's star shard and sets carried ones into the lantern. Trials the bot
+## cannot play (rafts, the lantern game) are waved through; their own scripts test them.
+func _take_star_shards(scene: Node) -> void:
+	await _press_through_rewards()
+	for altar: StarShardAltar in _all(scene, "StarShardAltar"):
+		if not altar.trial_flag.is_empty():
+			_manager.set_story_flag(altar.trial_flag)
+		await get_tree().create_timer(altar.rise_seconds + SETTLE_SECONDS).timeout
+		if altar.is_pearl_taken():
+			continue
+		var foxy := _foxy()
+		foxy.global_position = altar.global_position + Vector3(0.0, 0.5, 1.2)
+		var waited := 0.0
+		while not altar.is_pearl_taken() and waited < STAR_SCENE_SECONDS:
+			await get_tree().create_timer(TICK_SECONDS).timeout
+			waited += TICK_SECONDS
+		if not altar.is_pearl_taken():
+			record("star", "shard %s cannot be taken: %s" % [altar.pearl_flag, _why_held(foxy)])
+		await _press_through_rewards()
+	if MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size():
+		_blocked.erase(STAR_ROAD)
+	for lantern: StarLantern in _all(scene, "StarLantern"):
+		if MistyStar.carried(_manager).is_empty():
+			continue
+		lantern.interaction.interaction_requested.emit(_foxy())
+		await get_tree().create_timer(STAR_SCENE_SECONDS).timeout
+		if (
+			MistyStar.count_found(_manager) == MistyStar.FOUND_FLAGS.size()
+			and not lantern.is_open()
+		):
+			record("star", "the lantern holds every shard but the road is still shut")
+
+
+func _why_held(foxy: Player) -> String:
+	return (
+		"paused %s, blocked %s, casting %s, at %s"
+		% [
+			get_tree().paused,
+			foxy.is_gameplay_input_blocked(),
+			foxy.is_charm_casting(),
+			foxy.global_position,
+		]
+	)
+
+
+## Reward screens (a new Charm, a blueprint) hold the game until Space is pressed.
+func _press_through_rewards() -> void:
+	var waited := 0.0
+	while get_tree().paused:
+		for pressed in [true, false]:
+			var key := InputEventKey.new()
+			key.keycode = KEY_SPACE
+			key.physical_keycode = KEY_SPACE
+			key.pressed = pressed
+			Input.parse_input_event(key)
+		await get_tree().create_timer(TICK_SECONDS).timeout
+		waited += TICK_SECONDS
+		if waited >= STAR_SCENE_SECONDS:
+			record("reward", "a reward screen still holds the game after %.0f s" % waited)
+			return
 
 
 func _probe_movement() -> void:
@@ -283,15 +395,14 @@ func _probe_movement() -> void:
 			"stuck",
 			(
 				"Foxy moved only %.2f m from the doorway (dead %s, paused %s, room change %s)"
-				% [moved.length(), foxy.dead, get_tree().paused, _manager.get("_transition_pending")]
+				% [
+					moved.length(),
+					foxy.dead,
+					get_tree().paused,
+					_manager.get("_transition_pending")
+				]
 			)
 		)
-
-
-func _open_covered_holes(scene: Node) -> void:
-	for hole: MistyBurrowHole in _all(scene, "MistyBurrowHole"):
-		if hole.cover != null and is_instance_valid(hole.cover) and not hole.is_open():
-			hole.cover.break_from_impact()
 
 
 func _trigger_passive_raids(scene: Node) -> void:
@@ -307,19 +418,41 @@ func _trigger_passive_raids(scene: Node) -> void:
 
 
 func _start_pillars(scene: Node) -> void:
-	# Room 37: the mist figure names the next Burst pillar; any other order drains them.
-	for order: MistyGhostOrder in _all(scene, "MistyGhostOrder"):
-		var next := order.next_pillar()
-		while next != null and not next.is_charged():
-			next.receive_damage(_hit(next, next.required_damage + 1.0))
-			next = order.next_pillar()
+	_solve_puzzles(scene)
 	for prop: MistyGimmickProp in _all(scene, "MistyGimmickProp"):
 		if prop is MistySustainPillar:
 			continue
-		if prop is MistyBurstPillar:
-			prop.receive_damage(_hit(prop, (prop as MistyBurstPillar).required_damage + 1.0))
-		else:
-			prop.receive_damage(_hit(prop, 1.0))
+		prop.receive_damage(_hit(prop, 1.0))
+
+
+## Turns every mirror to its answer and raises all rafts.
+func _solve_puzzles(scene: Node) -> void:
+	for mirror: MistyMirror in _all(scene, "MistyMirror"):
+		while mirror.step != mirror.solved_step:
+			mirror.receive_damage(_hit(mirror, 1.0))
+	var winches: Array = _all(scene, "MistyWinch")
+	if winches.is_empty() or (winches[0] as MistyWinch).line.all_floating():
+		return
+	for winch: MistyWinch in _winches_to_turn(winches):
+		winch.line.turn(winch.raft_index)
+
+
+## Tries every set of winches: turning one twice changes nothing.
+func _winches_to_turn(winches: Array) -> Array:
+	var floating := (winches[0] as MistyWinch).line.floating
+	for mask: int in 1 << winches.size():
+		var chosen := winches.filter(
+			func(winch: MistyWinch) -> bool: return mask & (1 << winches.find(winch))
+		)
+		var solved := true
+		for raft: int in floating.size():
+			var turns := chosen.filter(
+				func(winch: MistyWinch) -> bool: return absi(winch.raft_index - raft) <= 1
+			)
+			solved = solved and floating[raft] == (turns.size() % 2 == 0)
+		if solved:
+			return chosen
+	return []
 
 
 ## Kills everything that shows up until the room stays quiet and every raid is over.
@@ -334,7 +467,10 @@ func _fight(scene: Node) -> void:
 				continue
 			alive += 1
 			_kill(enemy)
-		var busy := alive > 0
+		var busy := _follow_or_lead(scene) or _answer_birds(scene) or alive > 0
+		for coffin: MistyCoffin in _all(scene, "MistyCoffin"):
+			if coffin.is_risen():
+				coffin.receive_damage(_hit(coffin, KILL_DAMAGE))
 		for stage: RaidStage in _all(scene, "RaidStage"):
 			if stage.get("_active") == true and not stage.is_cleared():
 				busy = true
@@ -349,21 +485,28 @@ func _fight(scene: Node) -> void:
 	record("fight", "room never went quiet within %.0f s" % CLEAR_TIMEOUT_SECONDS)
 
 
-## Room 15: a pillar in a flooded plot will not light, but a lit one keeps burning when water
-## comes. While a flooded plot holds an unlit pillar, open a gate beside it to send the water on.
-func _steer_water(scene: Node) -> void:
-	var gates: Array = _all(scene, "MistySluiceGate")
-	for gate: MistySluiceGate in gates:
-		if gate.is_flowing():
-			return
-	for gate: MistySluiceGate in gates:
-		for plot: MistyFloodPlot in [gate.plot_a, gate.plot_b]:
-			if plot == null or not plot.flooded:
-				continue
-			for pillar: MistySustainPillar in plot.pillars:
-				if not pillar.is_lit():
-					gate.receive_damage(_hit(gate, 1.0))
-					return
+## Strikes the stone birds in the order of the tune, once the fountain has played it. Returns
+## whether the fountain still waits for the answer.
+func _answer_birds(scene: Node) -> bool:
+	var waiting := false
+	for chorus: MistyBirdChorus in _all(scene, "MistyBirdChorus"):
+		if chorus.state == MistyBirdChorus.State.WAITING:
+			chorus.play_new_tune()
+		elif chorus.state == MistyBirdChorus.State.LISTENING:
+			for index: int in chorus.tune:
+				chorus.birds[index].receive_damage(_hit(chorus.birds[index], 1.0))
+		waiting = waiting or chorus.state != MistyBirdChorus.State.DONE
+	return waiting
+
+
+## Rooms 32 and 39: keeps up with the fireflies. Returns whether something is still on its way.
+func _follow_or_lead(scene: Node) -> bool:
+	for guide: MistyFireflyGuide in _all(scene, "MistyFireflyGuide"):
+		if not _manager.has_story_flag(guide.done_flag):
+			var swarm := guide.get_node("Swarm") as Node3D
+			_foxy().global_position = swarm.global_position + Vector3(0.0, 0.2, 1.0)
+			return true
+	return false
 
 
 func _light_sustain_pillars(scene: Node) -> void:
@@ -373,12 +516,7 @@ func _light_sustain_pillars(scene: Node) -> void:
 		if not vent.is_plugged() and is_instance_valid(vent.rock):
 			vent.rock.global_position = vent.global_position
 	for pillar: MistySustainPillar in _all(scene, "MistySustainPillar"):
-		var hit := _hit(pillar, 1.0)
-		if pillar.required_weapon != null:
-			hit.weapon_id = pillar.required_weapon.weapon_id
-		pillar.receive_damage(hit)
-	# After lighting: the gates only move water off pillars that are still dark.
-	_steer_water(scene)
+		pillar.receive_damage(_hit(pillar, 1.0))
 
 
 func _kill(enemy: EnemyBase) -> void:
@@ -434,13 +572,13 @@ func _check_room_done(scene: Node) -> void:
 	for bridge: MistyRaisingBridge in _all(scene, "MistyRaisingBridge"):
 		if not bridge.is_open():
 			record("bridge", "%s did not rise" % bridge.name)
-	for hole: MistyBurrowHole in _all(scene, "MistyBurrowHole"):
-		if not hole.is_open():
-			record("hole", "%s still closed" % hole.name)
 	for chest: TreasureChest in _all(scene, "TreasureChest"):
 		if not chest.is_opened():
 			record("chest", "%s did not open" % chest.name)
 	for seal: ExitSeal in _all(scene, "ExitSeal"):
+		# The star lantern waits for shards from other rooms.
+		if seal is StarLantern:
+			continue
 		if not seal.is_open():
 			record("seal", "%s still closed after clearing" % seal.name)
 
@@ -489,6 +627,13 @@ func _close_pause_menu() -> void:
 			menu.call("_request_close")
 
 
+## Madame Croak calls Foxy over on the first visit, then opens her cauldron.
+func _close_croak_shop() -> void:
+	for panel: Node in get_tree().root.find_children("*", "CroakPanel", true, false):
+		if panel.visible:
+			panel.call("close_panel")
+
+
 func _skip_dialogue() -> void:
 	var dialogic := get_node_or_null("/root/Dialogic")
 	if dialogic != null and dialogic.get("current_timeline") != null:
@@ -518,11 +663,19 @@ func _finish() -> void:
 	file.store_string(JSON.stringify(report, "\t"))
 	file.close()
 	print(
-		"BOT DONE laps=%d visits=%d rooms=%d/%d doorways=%d/%d problems=%d errors=%d"
-		% [
-			_lap, _visits, _rooms_seen.size(), _graph.size(), _edge_seen.size(), edges,
-			_problems.size(), _logger.errors.size()
-		]
+		(
+			"BOT DONE laps=%d visits=%d rooms=%d/%d doorways=%d/%d problems=%d errors=%d"
+			% [
+				_lap,
+				_visits,
+				_rooms_seen.size(),
+				_graph.size(),
+				_edge_seen.size(),
+				edges,
+				_problems.size(),
+				_logger.errors.size()
+			]
+		)
 	)
 	get_tree().quit()
 
@@ -547,12 +700,15 @@ func _read_graph() -> Dictionary:
 					continue
 				var target := String(state.get_node_property_value(0, property))
 				if target.begins_with(MAP_DIR):
-					edges.append(
-						{
-							"from": room,
-							"to": target.get_file().get_basename(),
-							"direction": direction,
-						}
+					(
+						edges
+						. append(
+							{
+								"from": room,
+								"to": target.get_file().get_basename(),
+								"direction": direction,
+							}
+						)
 					)
 		graph[room] = edges
 	return graph
@@ -659,14 +815,17 @@ class BotLogger:
 	) -> void:
 		var text := rationale if not rationale.is_empty() else code
 		_mutex.lock()
-		errors.append(
-			{
-				"lap": bot.get("_lap"),
-				"room": bot.get("_room"),
-				"type": error_type,
-				"text": text,
-				"where": "%s:%d %s" % [file, line, function],
-			}
+		(
+			errors
+			. append(
+				{
+					"lap": bot.get("_lap"),
+					"room": bot.get("_room"),
+					"type": error_type,
+					"text": text,
+					"where": "%s:%d %s" % [file, line, function],
+				}
+			)
 		)
 		_mutex.unlock()
 

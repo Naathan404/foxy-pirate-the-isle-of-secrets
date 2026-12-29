@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/progression/tide_pearl_receive.tscn" id="receive"]
+
+[node name="StarShardReceive" instance=ExtResource("receive")]
+title_key = "MISTY_STAR_SHARD_RECEIVED"
+count_key = "MISTY_STAR_SHARD_COUNT"
+
+[node name="Effects" parent="Surface" index="1"]
+accent = Color(1, 0.8, 0.42, 1)
+
+[node name="Caption" parent="Surface" index="4"]
+theme_override_colors/font_color = Color(1, 0.92, 0.74, 1)

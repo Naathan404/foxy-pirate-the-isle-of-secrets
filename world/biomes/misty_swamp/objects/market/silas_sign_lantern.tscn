@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_silas_lantern.png" id="art"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
+[node name="SilasSignLantern" type="Sprite3D"]
+editor_description = "Violet lantern: Silas trades behind this door. One stands by each door that leads to a Misty black market, and more light the way inside. No light node, no collision."
+offset = Vector2(0, 110)
+pixel_size = 0.0118
+billboard = 1
+alpha_cut = 1
+modulate = Color(1.15, 1.1, 1.25, 1)
+texture = ExtResource("art")
+
+[node name="GroundShadow" parent="." instance=ExtResource("ground_shadow")]

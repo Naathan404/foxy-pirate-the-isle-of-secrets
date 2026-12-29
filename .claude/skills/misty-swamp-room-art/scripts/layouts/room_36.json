@@ -24,13 +24,6 @@
     ],
     [
       13,
-      13,
-      3,
-      2,
-      -10
-    ],
-    [
-      13,
       -13,
       3,
       2,
@@ -52,16 +45,25 @@
     ]
   ],
   "city": {
-    "count": 11,
+    "count": 12,
     "kinds": {
       "lamp_post": 4,
-      "tent": 4,
+      "wall_a": 2,
+      "doorway": 2,
+      "tent": 2,
       "laundry": 2,
       "cart": 2,
-      "crates": 3,
-      "workbench": 1
+      "crates": 2,
+      "bench": 1
     },
-    "street": 0.75
+    "street": 0.9,
+    "plazas": [
+      [
+        0,
+        0,
+        4
+      ]
+    ]
   },
   "cuts": [
     {
@@ -73,5 +75,15 @@
       ],
       "wobble": 0.8
     }
+  ],
+  "forest": {
+    "count": 12
+  },
+  "clearings": [
+    [
+      0,
+      0,
+      5.5
+    ]
   ]
 }

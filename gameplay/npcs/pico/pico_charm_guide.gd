@@ -151,7 +151,7 @@ func _begin() -> void:
 	_manager.set_story_flag(COMPLETED)
 	_restore_control()
 	_ui.hide()
-	await _pico.depart_from(player.global_position, FLIGHT_SECONDS)
+	await _pico.depart_from(player.global_position)
 	_pico.queue_free()
 	queue_free()
 

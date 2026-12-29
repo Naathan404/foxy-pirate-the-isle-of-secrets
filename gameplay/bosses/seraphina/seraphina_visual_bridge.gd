@@ -68,6 +68,13 @@ const MOUTH_LOCAL_OFFSET := Vector3(0.0, 2.55, 0.35)
 const MOTE_QUAD_SIZE := Vector2(0.16, 0.16)
 const MOTE_COUNT := 18
 const MOTE_LIFETIME_SECONDS := 2.4
+const SHROUD_COLOR := Color(0.07, 0.12, 0.12)
+const SHROUD_RIM_COLOR := Color(0.42, 0.56, 0.54)
+const SHROUD_RIM_STRENGTH := 0.3
+const SHROUD_EYE_COLOR := Color(1.0, 0.86, 0.3)
+# The eyes open first, then the shape around them.
+const SHROUD_EYES_OPEN_AT := 0.3
+const SHROUD_SHAPE_FROM := 0.35
 
 @export_group("Torso Alignment")
 @export_range(0.004, 0.025, 0.0002) var upper_pixel_size: float = UPPER_PIXEL_SIZE:
@@ -136,6 +143,26 @@ var neck_heading: Vector3:
 var uncoiling: bool:
 	get:
 		return is_instance_valid(_tail_chain) and _tail_chain.uncoiling
+
+# Set once she is in the tree to show only a dark shape with glowing eyes, for a glimpse in the
+# mist. There is no way back: the fight uses its own instance.
+var is_shrouded := false:
+	set(value):
+		is_shrouded = value
+		if value:
+			_shroud()
+# With the shroud: 0 hides her upper body, then the eyes open and the shape follows up to 1.
+var shroud_reveal := 1.0:
+	set(value):
+		shroud_reveal = value
+		_upper_rig.eye_charge = smoothstep(0.0, SHROUD_EYES_OPEN_AT, value)
+		_upper_rig.set_ink_parameter(&"shroud_reveal", smoothstep(SHROUD_SHAPE_FROM, 1.0, value))
+# With the shroud: her long body breaks up into the mist, from the neck to the tail; 1 leaves
+# nothing.
+var shroud_dissolve := 0.0:
+	set(value):
+		shroud_dissolve = value
+		_tail_chain.decay(0.0, value)
 
 var _state: VisualState = VisualState.COILED_IDLE
 var _rear_phase := -1
@@ -268,6 +295,20 @@ func set_phase_visual(phase_index: int, animated: bool = false) -> void:
 		_luminous_motes.amount = MOTE_COUNT + _phase_index * 5
 	if is_instance_valid(_tail_chain):
 		_tail_chain.set_phase_visual(_phase_index, animated)
+
+
+func _shroud() -> void:
+	_upper_rig.set_ink_parameter(&"shroud", 1.0)
+	_upper_rig.set_ink_parameter(&"shroud_color", SHROUD_COLOR)
+	_upper_rig.set_ink_parameter(&"rim_color", SHROUD_RIM_COLOR)
+	_upper_rig.set_ink_parameter(&"rim_strength", SHROUD_RIM_STRENGTH)
+	_upper_rig.eye_glow_color = SHROUD_EYE_COLOR
+	_tail_chain.is_shrouded = true
+	var joint_view := get_tail_debug_view()
+	if joint_view != null:
+		joint_view.visible = false
+	_curse_light.visible = false
+	_luminous_motes.visible = false
 
 
 func _decay(pale: float, crumble: float) -> void:

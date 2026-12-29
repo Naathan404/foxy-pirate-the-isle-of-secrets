@@ -77,9 +77,13 @@ Game xóa sạch, và `GameManager.save_game` cập nhật bản ghi ngay trư�
 | Đang mở, đã đứng ở đúng phòng | Chai thư ghim trên phòng |
 | Đã lấy ngọc | Dấu tích ở góc phòng |
 
+- Mục đã ghim đúng phòng vẫn có một vòng nhỏ quanh phòng đó, để nhìn thấy ngay trên bản đồ.
 - Mục đang theo dõi (không phải đầu mối) cắm cờ trên `map_room`. Không có mũi tên hay đường đi.
 - `exact_room` dành cho ngọc nằm trong phòng ẩn: `rumor_wit` khoanh quanh `23`, chỉ ghim vào
   `24` sau khi đã tới đó.
+- **Manh mối của nhiệm vụ phụ** (`QuestStep.clue_room`): vòng và ghim giống đầu mối nhưng màu vàng,
+  hiện tới khi bước đó xong. `QuestStep.known` (tùy chọn) giấu cả manh mối lẫn dòng trong tab Voyage
+  cho tới khi điều kiện đúng. "Show on map" tới manh mối đầu tiên còn mở.
 - Chú giải có thêm "Rumor" và "Objective"; thẻ khi rê chuột vào phòng liệt kê đầu mối / mục tiêu.
 - Góc dưới trái (`world_map_objectives.gd`): mục tiêu đang theo dõi, bộ đếm ngọc, các đầu mối mở.
 
@@ -109,6 +113,9 @@ forge (`RumorTeller.PEARL_NAMES`), rồi bow, shotgun (`BLUEPRINT_NAMES`). `rumo
 - **Lời đồn đầu tiên miễn phí:** khi chưa có cờ `rumor_heard_*` nào, lần đóng quầy kế tiếp (không
   phải lượt ghé đầu) Silas thay lời tạm biệt bằng lời đồn chưa biết đầu tiên trong cả danh sách, rồi
   nói `rumor_price.dtl` (từ giờ phải trả tiền). Hết `rumor_price` mới đặt `rumor_heard_<tên>`.
+- **Tin về mảnh Đèn Sao ở Misty:** quầy `09` và `38` có `rumor_topic = STAR_SHARDS`, bán
+  `silas_shard_rumor_offer.tres` 75 vàng một tin, không có tin miễn phí. Chỉ bán khi `misty_star` đang mở,
+  thứ tự theo `RumorTeller.SHARD_NAMES`; cờ `misty_rumor_heard_<tên>`.
 - **Các lời đồn sau phải mua:** quầy Silas có `sells_rumors = true` (`room_07`, `room_19`, `room_35`,
   `room_36` ở Coral Valley; lều Hub thì không) luôn đặt món "Tin đồn" (`data/merchants/silas_rumor_offer.tres`,
   `MerchantOffer.Kind.RUMOR`, 50 vàng) ở ô đầu, ngoài lượt hàng ngẫu nhiên. Chỉ bán lời đồn **ngọc**;
@@ -116,13 +123,13 @@ forge (`RumorTeller.PEARL_NAMES`), rồi bow, shotgun (`BLUEPRINT_NAMES`). `rumo
   (`rumors_left`). Mua thì shop đóng và lời tạm biệt là lời đồn đó; đóng quầy không mua chỉ có lời
   tạm biệt thường.
 
-Code dùng chung cho NPC khác: `rumor_teller.gd` (`next_untold`, `untold`, `any_heard`).
+Code dùng chung cho NPC khác: `rumor_teller.gd` (`next_untold`, `untold`, `for_sale`, `any_heard`).
 
 ## Thành phần
 
 | File (`gameplay/quests/story/`) | Vai trò |
 | --- | --- |
-| `quest_condition.gd` | Resource một điều kiện: cờ, phòng đã vào, boss, Charm, blueprint đang chờ rèn, đã gặp Silas, rương đã mở, nhiệm vụ đã hiện / đã xong, `ALL` / `ANY` / `NOT` |
+| `quest_condition.gd` | Resource một điều kiện: cờ, phòng đã vào, boss, Charm, blueprint đang chờ rèn, đã gặp Silas, rương đã mở, nhiệm vụ đã hiện / đã xong, đang mang đủ vật phẩm, `ALL` / `ANY` / `NOT` |
 | `quest_step.gd` | Một dòng checklist |
 | `story_quest.gd` | Một nhiệm vụ: id, loại, chữ tiếng Anh, thưởng, phòng trên bản đồ, điều kiện, các bước, bộ đếm |
 | `story_quest_catalog.gd` | Danh sách nhiệm vụ |
@@ -150,6 +157,10 @@ save: không đổi sau khi phát hành.
 | `tortuga_hub` | Đã rèn món đầu | `tortuga_met_at_hub` |
 | `side_posts` | Có Tide Grapple, đã vào `21` | Mở rương đảo của `21` |
 | `side_silas` | Vào `04` | Gặp Silas |
+| `croak_order` | `croak_order_given` (Bà Croak nhờ kiếm nguyên liệu) | `croak_order_done` |
+| `croak_lotus` | `croak_lotus_asked` (Bà Croak nhờ tìm hoa sen sương) | `croak_lotus_sent` |
+| `misty_crew` (x/3) | Pico nói xong về chiếc xuồng ở Misty `11` (`misty_crew_pico_heard`) | `misty_crew_launched` |
+| `misty_guest_lantern` (x/5) | Pico nói xong về chiếc đèn đầu tiên ở thành phố Misty (`misty_guest_lantern_pico_heard`) | `misty_guest_lantern_home` |
 | `side_campfire` | Vào `18` hoặc `26` | Dọn raid `28` |
 
 Save đã có `master_tortuga_recruited` được tính là đã xong `tortuga_key`, `tortuga_cell` và

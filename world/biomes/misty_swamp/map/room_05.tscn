@@ -143,18 +143,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0.2941122, -1.5)
 size = Vector2(5.2, 6.4)
 extra_circles = PackedVector3Array()
 terrain_style = 1
+mud_tint = Color(0.69, 0.59, 0.48, 1)
+wet_sheen_color = Color(0.54, 0.4, 0.27, 1)
+opacity = 0.91
 
 [node name="MudEast" parent="Mud" index="1" unique_id=313306142 instance=ExtResource("mud_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0.2941122, 1.5)
 size = Vector2(5.2, 6.4)
 extra_circles = PackedVector3Array()
 terrain_style = 1
+mud_tint = Color(0.69, 0.59, 0.48, 1)
+wet_sheen_color = Color(0.54, 0.4, 0.27, 1)
+opacity = 0.91
 
 [node name="MudSouth" parent="Mud" index="2" unique_id=60161110 instance=ExtResource("mud_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.2941122, 12.2)
 size = Vector2(6.2, 4.6)
 extra_circles = PackedVector3Array()
 terrain_style = 0
+mud_tint = Color(0.69, 0.59, 0.48, 1)
+wet_sheen_color = Color(0.54, 0.4, 0.27, 1)
+opacity = 0.91
 
 [node name="Flora" type="Node3D" parent="." index="8" unique_id=17979581]
 

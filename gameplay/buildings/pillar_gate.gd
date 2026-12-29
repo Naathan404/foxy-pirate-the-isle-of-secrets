@@ -11,8 +11,6 @@ const CAMERA_LEAN := 0.45
 const REVEAL_PULL_METERS := 3.0
 const RELEASE_SECONDS := 0.75
 const CLEAR_SECONDS := 3.2
-const RETREAT_METERS := 8.0
-const HALF_WIDTH_METERS := 8.0
 const BARRIER_HALF_DEPTH_METERS := 1.0
 const APPROACH_HALF_DEPTH_METERS := 1.25
 ## Past the approach area, so walking up again replays the warning.
@@ -20,15 +18,6 @@ const STEP_BACK_METERS := 3.4
 const STEP_BACK_TIMEOUT_SECONDS := 1.2
 ## The middle of the mist bank, behind its front edge.
 const BANK_CENTRE_METERS := 4.0
-## Rows from front to back: depth behind the stop line, puffs, width, height, centre height.
-const MIST_ROWS: Array[Array] = [
-	[2.7, 6, 4.8, 2.3, 0.9],
-	[4.6, 5, 6.2, 3.4, 1.3],
-	[6.8, 5, 7.2, 4.4, 1.7],
-	[9.2, 4, 8.4, 5.0, 2.0],
-]
-## Keeps the puffs drawn while the shader drifts and pushes them away from their instances.
-const MIST_BOUNDS_MARGIN_METERS := Vector3(8.0, 8.0, 24.0)
 
 @export var pillar: BuildingDefinition
 ## Local Z of the line Foxy cannot pass while the road is hidden.
@@ -40,7 +29,7 @@ var _opening_pending := false
 
 @onready var _session: Node = get_node("/root/GameManager")
 @onready var _wall: CollisionShape3D = $Barrier/Shape
-@onready var _mist: MultiMeshInstance3D = $Mist
+@onready var _mist: MistBank = $Mist
 @onready var _stage: BossCutsceneStage = $CutsceneStage
 @onready var _approach: Area3D = $Approach
 
@@ -56,7 +45,7 @@ func _ready() -> void:
 	enabled = false
 	_wall.position.z = mist_front_meters - BARRIER_HALF_DEPTH_METERS
 	($Approach/Shape as Node3D).position.z = mist_front_meters + APPROACH_HALF_DEPTH_METERS
-	_build_mist()
+	_mist.build(mist_front_meters, hash(String(name)))
 	_session.story_flag_set.connect(_flag_set)
 	_approach.body_entered.connect(_on_mist_approached)
 	_stage.dialogue_finished.connect(_on_dialogue_finished)
@@ -126,9 +115,7 @@ func _reveal_road(player: Player) -> void:
 		var shot := _bank_centre().move_toward(player.global_position, REVEAL_PULL_METERS)
 		_stage.frame_camera(shot, CAMERA_FOV_SCALE, PAN_SECONDS)
 		await get_tree().create_timer(PAN_SECONDS).timeout
-	var clearing := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	clearing.tween_method(_set_clear_progress, 0.0, 1.0, CLEAR_SECONDS)
-	await clearing.finished
+	await _mist.clear_over(CLEAR_SECONDS).finished
 	_open_road()
 	if staged:
 		_stage.finish(RELEASE_SECONDS)
@@ -145,56 +132,3 @@ func _open_road() -> void:
 
 func _bank_centre() -> Vector3:
 	return to_global(Vector3(0.0, 0.0, mist_front_meters - BANK_CENTRE_METERS))
-
-
-func _set_clear_progress(progress: float) -> void:
-	(_mist.material_override as ShaderMaterial).set_shader_parameter(&"clear_progress", progress)
-
-
-## One MultiMesh, so the whole bank is a single draw call.
-func _build_mist() -> void:
-	# A fixed seed keeps the bank the same shape on every visit.
-	var random := RandomNumberGenerator.new()
-	random.seed = hash(String(name))
-	var puffs: Array[Dictionary] = []
-	for row_index in MIST_ROWS.size():
-		var row: Array = MIST_ROWS[row_index]
-		var count: int = row[1]
-		var spacing := HALF_WIDTH_METERS * 2.0 / count
-		for index in count:
-			var spot := Vector3(
-				-HALF_WIDTH_METERS + spacing * (index + 0.5) + random.randf_range(-0.6, 0.6),
-				row[4],
-				mist_front_meters - float(row[0]) + random.randf_range(-0.4, 0.4)
-			)
-			var size := Vector3(row[2], row[3], 1.0) * random.randf_range(0.9, 1.15)
-			var delay := float(row_index) / (MIST_ROWS.size() - 1)
-			(
-				puffs
-				. append(
-					{
-						"transform": Transform3D(Basis.from_scale(size), spot),
-						"data": Color(random.randf() * 10.0, delay, 0.0, 0.0),
-						"depth": _mist.to_global(spot).z,
-					}
-				)
-			)
-	# The camera always looks towards -Z, so blend the farthest puffs first.
-	puffs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.depth < b.depth)
-	var cloud := MultiMesh.new()
-	cloud.transform_format = MultiMesh.TRANSFORM_3D
-	cloud.use_custom_data = true
-	cloud.mesh = QuadMesh.new()
-	cloud.instance_count = puffs.size()
-	for index in puffs.size():
-		cloud.set_instance_transform(index, puffs[index].transform)
-		cloud.set_instance_custom_data(index, puffs[index].data)
-	_mist.multimesh = cloud
-	var bank := AABB(Vector3(-HALF_WIDTH_METERS, 0.0, mist_front_meters - 10.0), Vector3.ZERO)
-	bank = bank.expand(Vector3(HALF_WIDTH_METERS, 4.0, mist_front_meters))
-	_mist.custom_aabb = AABB(
-		bank.position - MIST_BOUNDS_MARGIN_METERS, bank.size + MIST_BOUNDS_MARGIN_METERS * 2.0
-	)
-	(_mist.material_override as ShaderMaterial).set_shader_parameter(
-		&"retreat", -global_basis.z.normalized() * RETREAT_METERS
-	)

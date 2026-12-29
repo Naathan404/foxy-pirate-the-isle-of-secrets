@@ -68,8 +68,8 @@ var _swing_end_degrees: float = 0.0
 
 
 ## The first WORLD hit on the ray that is a real wall or floor. Breakable scenery (rocks, trees,
-## the training dummy) blocks walking on the same layer, but it is something to hit, never
-## cover: without this its own body would shield it from the Harpoon.
+## the training dummy) and gimmicks block walking on the same layer, but they are something to
+## hit, never cover: without this their own body would shield them from the Harpoon.
 static func solid_hit(
 	space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, excluded: Array[RID] = []
 ) -> Dictionary:
@@ -78,16 +78,20 @@ static func solid_hit(
 	var hit := {}
 	for attempt in MAX_SCENERY_PER_RAY:
 		hit = space.intersect_ray(query)
-		if hit.is_empty() or not _is_scenery(hit.collider as Node):
+		if hit.is_empty() or not is_scenery(hit.collider as Node):
 			return hit
 		query.exclude = query.exclude + [hit.rid]
 	return hit
 
 
-static func _is_scenery(node: Node) -> bool:
+## Whether `node` is, or belongs to, something that is hit rather than hidden behind.
+static func is_scenery(node: Node) -> bool:
 	while node != null:
 		if node is DestructibleProp:
 			return true
+		if node.is_in_group(GimmickHurtBox.GROUP):
+			var hurt_box := GimmickHurtBox.of(node)
+			return hurt_box == null or not hurt_box.stops_shots
 		node = node.get_parent()
 	return false
 
@@ -132,9 +136,7 @@ func activate() -> void:
 	hitbox.begin_attack_with_context(
 		context.create_damage_context(), HitBox.RehitPolicy.ONCE_PER_ATTACK
 	)
-	get_node("/root/AudioManager").play_sfx(
-		SWING_SOUND, THRUST_VOLUME_DB, _swing_pitch()
-	)
+	get_node("/root/AudioManager").play_sfx(SWING_SOUND, THRUST_VOLUME_DB, _swing_pitch())
 	_sample(0.0, 0.0)
 
 
@@ -185,7 +187,10 @@ func _begin_slam() -> void:
 		slam_landing_shake_pixels, hit_shake_seconds, Vector3.DOWN
 	)
 	get_node("/root/AudioManager").play_sfx_3d(
-		HIT_SOUND, hitbox.to_global(Vector3.FORWARD * distance), SLAM_VOLUME_DB, finisher_swing_pitch
+		HIT_SOUND,
+		hitbox.to_global(Vector3.FORWARD * distance),
+		SLAM_VOLUME_DB,
+		finisher_swing_pitch
 	)
 
 
@@ -318,10 +323,7 @@ func _play_contact(target: Node, at: Vector3, power: float, punched: bool) -> vo
 	_impact_played = true
 	if not target is DestructibleProp or target.is_in_group(&"training_dummy"):
 		get_node("/root/AudioManager").play_sfx_3d(
-			HIT_SOUND,
-			at,
-			THRUST_IMPACT_VOLUME_DB,
-			randf_range(0.97, 1.05)
+			HIT_SOUND, at, THRUST_IMPACT_VOLUME_DB, randf_range(0.97, 1.05)
 		)
 
 
@@ -341,13 +343,7 @@ func _get_blade_contact(target: Node) -> Vector3:
 func _spawn_thrust_impact(at: Vector3, heavy: bool, killed: bool, power: float) -> void:
 	var impact: Node3D = IMPACT_VFX.new()
 	impact.setup(
-		at,
-		context.direction,
-		IMPACT_COLOR,
-		heavy,
-		killed,
-		power,
-		context.actor.global_position.y
+		at, context.direction, IMPACT_COLOR, heavy, killed, power, context.actor.global_position.y
 	)
 	get_parent().add_child(impact)
 

@@ -2,6 +2,7 @@
   "scene": "world/biomes/misty_swamp/map/room_31.tscn",
   "base": "large",
   "theme": "ruong_hoang",
+  "furrow_plots": [[-8, -3, 5, 7], [8, -4, 5, 7]],
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_31.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_31_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_31_ground.png",
@@ -12,6 +13,26 @@
     4
   ],
   "keep_clear": [
+    [
+      -0.5,
+      -2.5,
+      2.0
+    ],
+    [
+      3.2,
+      -1.8,
+      1.8
+    ],
+    [
+      -17.4,
+      8,
+      2.5
+    ],
+    [
+      17.5,
+      0,
+      2.5
+    ],
     [
       2.5,
       6,
@@ -68,11 +89,10 @@
   "city": {
     "count": 8,
     "kinds": {
-      "scarecrow": 2,
-      "sluice_gate": 1,
       "fence": 3,
       "herb_bed": 2,
-      "cart": 1
+      "cart": 1,
+      "well": 1
     },
     "street": 0
   }

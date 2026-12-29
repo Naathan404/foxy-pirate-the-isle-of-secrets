@@ -39,13 +39,6 @@
       3,
       2,
       0
-    ],
-    [
-      14,
-      0,
-      2.4,
-      1.8,
-      90
     ]
   ],
   "fireflies": [
@@ -63,12 +56,59 @@
     ]
   ],
   "city": {
-    "count": 3,
+    "count": 7,
     "kinds": {
       "root_wall": 4,
+      "wall_low": 2,
+      "doorway": 1,
+      "stilt_house": 1,
+      "lamp_post": 1,
       "column_fallen": 1,
-      "rubble": 1
+      "rubble": 2
     },
-    "street": 0
-  }
+    "street": 0.45
+  },
+  "forest": {
+    "south_path_clearance": 8.5,
+    "count": 18
+  },
+  "keep_clear": [
+    [
+      7,
+      -1.5,
+      3.2
+    ],
+    [
+      5,
+      2.5,
+      3.2
+    ],
+    [
+      10,
+      1.5,
+      3
+    ]
+  ],
+  "view_spots": [
+    [
+      -13,
+      3,
+      4
+    ],
+    [
+      -6,
+      3,
+      4
+    ],
+    [
+      2,
+      5,
+      4
+    ],
+    [
+      8,
+      5,
+      4
+    ]
+  ]
 }

@@ -274,3 +274,11 @@ Sau khi chỉnh, chạy hai bài test với `--headless --path . --script`:
   chiêu theo phase. Thêm `-- 1`, `-- 2`, `-- 3` hoặc `-- misc` để chạy từng phần song song.
 
 Mở scene thử để xem rig, mesh và vùng va chạm trong chuyển động.
+
+## Thoáng thấy trong sương
+
+`seraphina_mist_shade.tscn` chỉ hiện Seraphina như một bóng tối có hai mắt sáng. `gather()` kéo sương
+tới rồi để lộ bóng, `leave()` đưa bà trườn đi cùng màn sương rồi tự giải phóng node. Node chỉ để nhìn,
+không gây sát thương và không cản đường, nên đặt được ở bất kỳ phòng nào. `seraphina_mist_warning.gd`
+dùng node này cho cảnh mở đầu ở phòng 29 của Misty (cờ `seraphina_mist_warning_seen`): quái trong
+`enemies_root` nằm dưới đất cho tới khi Foxy đi lại được.

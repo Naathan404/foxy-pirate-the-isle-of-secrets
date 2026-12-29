@@ -1,24 +1,24 @@
 class_name MistyMirrorBeam
 extends Node3D
-## Light falling through the temple arch (Misty room 40). The beam leaves this node along
-## `direction`, reflects off any MistyMirror it meets and stops at the cloaked statue
-## (`statue`, a Node3D with a `Visual` Sprite3D) or after `max_meters`. While the beam rests
-## on the statue the statue glows; the first time, every pillar in `sustain_pillars` stays lit
-## for good, which finishes the Sustain half of the room's sync pillar.
+## Light falling through a stone arch (Misty rooms 15 and 40). The beam leaves this node along
+## `direction`, reflects off any MistyMirror it meets and stops at the cloaked statue (`statue`, a
+## Node3D with a `Visual` Sprite3D), at a column in `blockers` or after `max_meters`. While the beam
+## rests on the statue the statue glows; the first time sets `done_flag` for good.
 
 const HIT_RADIUS_METERS := 0.7
 const MIN_STEP_METERS := 0.3
 const MAX_BOUNCES := 8
 const BEAM_HEIGHT_METERS := 1.1
-const BEAM_WIDTH_METERS := 0.55
+const BEAM_WIDTH_METERS := 0.75
 
 @export var direction := Vector3(0.0, 0.0, 1.0)
 @export_range(5.0, 80.0, 1.0, "suffix:m") var max_meters: float = 40.0
 @export var mirrors: Array[MistyMirror] = []
+## Stone in the way: light stops here.
+@export var blockers: Array[Node3D] = []
 @export var statue: Node3D
 @export var lit_statue_texture: Texture2D
 @export var beam_texture: Texture2D
-@export var sustain_pillars: Array[MistySustainPillar] = []
 @export var done_flag: StringName
 
 var _segments: Array[Sprite3D] = []
@@ -34,8 +34,17 @@ func _ready() -> void:
 	for mirror: MistyMirror in mirrors:
 		mirror.turned.connect(_trace)
 	var manager := get_node_or_null("/root/GameManager")
-	_done = not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag)
+	_done = (
+		not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag)
+	)
+	if _done:
+		_restore_solved.call_deferred()
 	_trace.call_deferred()
+
+
+func _restore_solved() -> void:
+	for mirror: MistyMirror in mirrors:
+		mirror.restore_solved()
 
 
 func is_statue_lit() -> bool:
@@ -60,6 +69,8 @@ func path_points() -> PackedVector3Array:
 		if node == statue:
 			_lit = true
 			return points
+		if not node is MistyMirror:
+			return points
 		heading = (node as MistyMirror).reflect(heading)
 		point = at
 		last = node
@@ -71,12 +82,15 @@ func _first_hit(point: Vector3, heading: Vector3, skip: Node3D) -> Dictionary:
 	var best_distance := INF
 	var candidates: Array[Node3D] = []
 	candidates.append_array(mirrors)
+	candidates.append_array(blockers)
 	if statue != null:
 		candidates.append(statue)
 	for node: Node3D in candidates:
 		if node == skip or not is_instance_valid(node):
 			continue
-		var offset := Vector3(node.global_position.x - point.x, 0.0, node.global_position.z - point.z)
+		var offset := Vector3(
+			node.global_position.x - point.x, 0.0, node.global_position.z - point.z
+		)
 		var along := offset.dot(heading)
 		if along < MIN_STEP_METERS or along > max_meters or along >= best_distance:
 			continue
@@ -92,42 +106,46 @@ func _trace() -> void:
 	var statue_sprite := _statue_sprite()
 	if statue_sprite != null:
 		var lit := _lit or _done
-		statue_sprite.texture = lit_statue_texture if lit and lit_statue_texture != null else (
-			_statue_dark_texture
+		statue_sprite.texture = (
+			lit_statue_texture if lit and lit_statue_texture != null else (_statue_dark_texture)
 		)
 	if _lit and not _done:
 		_done = true
-		for pillar: MistySustainPillar in sustain_pillars:
-			if is_instance_valid(pillar):
-				pillar.confirm_activation()
 		var manager := get_node_or_null("/root/GameManager")
 		if not done_flag.is_empty() and manager != null:
 			manager.call("set_story_flag", done_flag)
+	if _done:
+		for mirror: MistyMirror in mirrors:
+			mirror.settle()
 
 
 func _draw(points: PackedVector3Array) -> void:
 	for segment: Sprite3D in _segments:
 		segment.queue_free()
 	_segments.clear()
-	if beam_texture == null:
-		return
 	for index in range(points.size() - 1):
-		var start := to_local(points[index])
-		var end := to_local(points[index + 1])
-		var length := Vector2(end.x - start.x, end.z - start.z).length()
-		if length <= 0.01:
-			continue
-		var sprite := Sprite3D.new()
-		sprite.texture = beam_texture
-		sprite.axis = Vector3.AXIS_Y
-		sprite.shaded = false
-		sprite.transparent = true
-		sprite.pixel_size = BEAM_WIDTH_METERS / beam_texture.get_height()
-		sprite.scale.x = length / (beam_texture.get_width() * sprite.pixel_size)
-		sprite.position = (start + end) * 0.5 + Vector3(0.0, BEAM_HEIGHT_METERS, 0.0)
-		sprite.rotation.y = -atan2(end.z - start.z, end.x - start.x)
-		add_child(sprite)
-		_segments.append(sprite)
+		var sprite := _draw_segment(points[index], points[index + 1])
+		if sprite != null:
+			_segments.append(sprite)
+
+
+func _draw_segment(world_start: Vector3, world_end: Vector3) -> Sprite3D:
+	var start := to_local(world_start)
+	var end := to_local(world_end)
+	var length := Vector2(end.x - start.x, end.z - start.z).length()
+	if beam_texture == null or length <= 0.01:
+		return null
+	var sprite := Sprite3D.new()
+	sprite.texture = beam_texture
+	sprite.shaded = false
+	sprite.transparent = true
+	sprite.pixel_size = BEAM_WIDTH_METERS / beam_texture.get_height()
+	sprite.scale.x = length / (beam_texture.get_width() * sprite.pixel_size)
+	sprite.position = (start + end) * 0.5 + Vector3.UP * BEAM_HEIGHT_METERS
+	sprite.rotation_degrees.x = -90.0
+	sprite.rotation.y = -atan2(end.z - start.z, end.x - start.x)
+	add_child(sprite)
+	return sprite
 
 
 func _statue_sprite() -> Sprite3D:

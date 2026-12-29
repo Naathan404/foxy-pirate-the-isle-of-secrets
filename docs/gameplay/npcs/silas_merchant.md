@@ -236,6 +236,9 @@ chỉ trừ vàng, không vào túi. `SilasShopPanel` phát `offer_bought(offer_
 thành công; `SilasNpc` dùng nó cho cờ mua cung và để đóng shop rồi kể tin vừa bán. Luật đầy đủ:
 [story_quests.md](../../systems/story_quests.md#lời-đồn-từ-npc).
 
+Ở Misty, `room_09` và `room_38` bán tin về mảnh Đèn Sao (`rumor_topic`, `silas_shard_rumor_offer.tres`,
+75 vàng) sau khi Foxy đã đọc bản đồ ở `room_35`.
+
 ### Lời chào riêng của một quầy
 
 `arrival_timeline` và `arrival_flag` trên instance Silas: lần đầu nói chuyện ở quầy đó, Silas nói

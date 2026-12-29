@@ -39,6 +39,7 @@ func _ready() -> void:
 		return
 	set_process(false)
 	hurtbox.actor = self
+	add_to_group(GimmickHurtBox.GROUP)
 	hurtbox.team = CombatTeams.ENEMY
 	hurtbox.collision_layer = CombatLayers.ENEMY_HURTBOX
 	hurtbox.collision_mask = CombatLayers.PLAYER_ATTACK

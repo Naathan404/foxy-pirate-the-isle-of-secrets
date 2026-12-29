@@ -184,6 +184,9 @@ func _damage_target(
 	damage.direction = origin.direction_to(target.global_position)
 	damage.charm_push = push > 0.0
 	damage.knockback_multiplier = push
+	var gimmick := GimmickHurtBox.of(target) if target.is_in_group(GimmickHurtBox.GROUP) else null
+	if gimmick != null:
+		return gimmick.take_damage(damage)
 	return target.call("receive_damage", damage)
 
 

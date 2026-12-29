@@ -13,6 +13,8 @@ Pico sợ bị bỏ lại, che giấu sự thật rồi chủ động thú nhậ
 mắc kẹt trong việc tích vàng, Tortuga trong việc tìm sự hoàn hảo. Đây là thông tin
 cho người phát triển; không đưa twist hoặc lời thú nhận vào nội dung đầu game.
 Tài liệu hệ thống ghi rõ gameplay đã có và những điểm còn khác GDD.
+Cốt truyện riêng của Đầm lầy Sương Mù: [Misty Swamp](lore/FOXY_PIRATE_MISTY_SWAMP_STORY_2026-12-26.md)
+và [thoại Pico, Seraphina](lore/FOXY_PIRATE_MISTY_SWAMP_DIALOGUE_2026-12-26.md).
 
 
 ## Dự án · `project/`

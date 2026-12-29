@@ -10,9 +10,6 @@ extends Node3D
 ## never loses it.
 
 const ITEM_PICKUP: PackedScene = preload("res://gameplay/inventory/item_pickup.tscn")
-const PEARL_RECEIVE: PackedScene = preload(
-	"res://world/gimmick/progression/tide_pearl_receive.tscn"
-)
 const RISE_DEPTH_METERS := 2.5
 const RISE_SHAKE_PIXELS := 5.0
 const RISE_SOUND := preload("res://assets/audio/world/boulder_gate.wav")
@@ -27,6 +24,10 @@ const CHARM_OFFSET := Vector3(0.0, 0.0, 1.6)
 @export var charm_item: BaseItem
 ## Optional: the altar rises only once this raid is cleared.
 @export var raid: RaidLockdown
+## Shot played when the pearl is taken.
+@export var receive_scene: PackedScene = preload(
+	"res://world/gimmick/progression/tide_pearl_receive.tscn"
+)
 @export_range(0.1, 3.0, 0.05, "suffix:s") var rise_seconds: float = 1.2
 @export_range(0.1, 2.0, 0.05, "suffix:s") var take_seconds: float = 0.5
 @export_range(0.0, 1.0, 0.01) var spent_light_ratio: float = 0.25
@@ -55,11 +56,20 @@ func _ready() -> void:
 		push_error("TrialAltar: assign a pearl flag and the pearl item.")
 		return
 	_take_area.body_entered.connect(_on_body_entered)
-	if raid != null and not raid.is_cleared():
-		_set_active(false)
-		raid.raid_cleared.connect(_rise, CONNECT_ONE_SHOT)
-		return
-	_set_active(true)
+	set_physics_process(false)
+	var standing := _is_trial_passed()
+	_set_active(standing)
+	if not standing:
+		_await_trial()
+
+
+## Runs only while Foxy stands at the altar without having been able to take the pearl yet.
+func _physics_process(_delta: float) -> void:
+	for body: Node3D in _take_area.get_overlapping_bodies():
+		if body is Player:
+			set_physics_process(not _try_take(body as Player))
+			return
+	set_physics_process(false)
 
 
 func _exit_tree() -> void:
@@ -68,6 +78,31 @@ func _exit_tree() -> void:
 
 func is_pearl_taken() -> bool:
 	return get_node("/root/GameManager").has_story_flag(pearl_flag)
+
+
+## Whether the altar already stands when Foxy walks in. Subclasses tie it to other trials.
+func _is_trial_passed() -> bool:
+	return raid == null or raid.is_cleared()
+
+
+## Called while the altar is still buried: arrange for `_rise` once the trial is passed.
+func _await_trial() -> void:
+	raid.raid_cleared.connect(_rise, CONNECT_ONE_SHOT)
+
+
+## The tally on the receipt.
+func _count_received(player: Player) -> int:
+	return player.get_node("Inventory").count_item(StringName(pearl_item.item_id)) as int
+
+
+## The small pickup note over Foxy's head.
+func _announce_pickup(inventory: Inventory) -> void:
+	inventory.notify_item_picked_up(pearl_item, 1)
+
+
+## Hook for altars whose piece looks different from its icon in the bag.
+func _dress_presentation(_presentation: Node) -> void:
+	pass
 
 
 func _set_active(active: bool) -> void:
@@ -151,28 +186,40 @@ func _lay_out_charm() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not body is Player or is_pearl_taken() or get_tree().paused:
-		return
-	var player := body as Player
+	if body is Player:
+		set_physics_process(not _try_take(body as Player))
+
+
+## Puts the pearl in the bag. False when it has to wait for a free slot.
+func _store_pearl(inventory: Inventory) -> bool:
+	return inventory.add_item(pearl_item, 1) == 0
+
+
+## Returns whether nothing is left to do here. Foxy may arrive in the middle of a Charm or a
+## victory banner; the altar then hands over the pearl as soon as she is free.
+func _try_take(player: Player) -> bool:
+	if is_pearl_taken():
+		return true
 	if player.dead or player.is_gameplay_input_blocked() or player.is_charm_casting():
-		return
+		return false
 	var inventory := player.get_node_or_null("Inventory") as Inventory
-	if inventory == null or inventory.add_item(pearl_item, 1) > 0:
-		return
+	if inventory == null or not _store_pearl(inventory):
+		return false
 	get_node("/root/GameManager").set_story_flag(pearl_flag)
 	_finish_reveal_camera()
-	inventory.notify_item_picked_up(pearl_item, 1)
+	_announce_pickup(inventory)
 	_pearl.hide()
 	_light.light_energy = _light_energy * spent_light_ratio
 	_present_pearl.call_deferred(player.get_instance_id(), _pearl.global_position)
+	return true
 
 
 func _present_pearl(player_id: int, start_world: Vector3) -> void:
 	var player := instance_from_id(player_id) as Player
 	if not is_instance_valid(player) or player.dead or get_tree().paused:
 		return
-	var presentation := PEARL_RECEIVE.instantiate()
+	var presentation := receive_scene.instantiate()
 	presentation.absorb_seconds = take_seconds
 	add_child(presentation)
-	var count := player.get_node("Inventory").count_item(StringName(pearl_item.item_id)) as int
-	presentation.begin(player, start_world, pearl_item, count)
+	presentation.begin(player, start_world, pearl_item, _count_received(player))
+	_dress_presentation(presentation)

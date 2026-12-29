@@ -71,7 +71,7 @@ static func capture(
 ## `validate()` to reject.
 static func migrate(payload: Dictionary) -> void:
 	var world: Variant = payload.get("world")
-	_move_removed_campfire_save(payload, world)
+	_move_removed_campfire_save(payload, REMOVED_CAMPFIRE_ROOM, COVE_ROOM, COVE_REST_POINT)
 	if (
 		_is_integer(payload.get("version"), VERSION_WITHOUT_ROOMS, VERSION_WITHOUT_ROOMS)
 		and world is Dictionary
@@ -183,14 +183,17 @@ static func get_rest_point_path(payload: Dictionary) -> NodePath:
 	return NodePath(String(payload.location.rest_point))
 
 
-static func _move_removed_campfire_save(payload: Dictionary, world: Variant) -> void:
+static func _move_removed_campfire_save(
+	payload: Dictionary, removed_room: String, new_room: String, rest_point: String
+) -> void:
 	var location: Variant = payload.get("location")
-	if not location is Dictionary or location.get("scene") != REMOVED_CAMPFIRE_ROOM:
+	if not location is Dictionary or location.get("scene") != removed_room:
 		return
-	location["scene"] = COVE_ROOM
-	location["rest_point"] = COVE_REST_POINT
-	if world is Dictionary and world.get("current_room") == REMOVED_CAMPFIRE_ROOM:
-		world["current_room"] = COVE_ROOM
+	location["scene"] = new_room
+	location["rest_point"] = rest_point
+	var world: Variant = payload.get("world")
+	if world is Dictionary and world.get("current_room") == removed_room:
+		world["current_room"] = new_room
 
 
 static func _migrate_misty_room_paths(payload: Dictionary, world: Dictionary) -> void:

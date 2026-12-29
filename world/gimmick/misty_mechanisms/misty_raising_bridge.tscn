@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raising_bridge.gd" id="1_script"]
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_boardwalk_vertical.tres" id="2_wood"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/misty_bridge_post.png" id="3_post"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [sub_resource type="PlaneMesh" id="Planks"]
 material = ExtResource("2_wood")
@@ -61,3 +62,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Blocker"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("GapShape")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+key = 0
+card_height_meters = 1.6
+ring = 0

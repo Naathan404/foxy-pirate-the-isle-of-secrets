@@ -16,13 +16,6 @@
       0
     ],
     [
-      -9,
-      -10,
-      3,
-      2,
-      10
-    ],
-    [
       10,
       9,
       3,
@@ -65,7 +58,7 @@
     "stumps": 3
   },
   "city": {
-    "count": 4,
+    "count": 6,
     "kinds": {
       "temple_arch": 1,
       "altar": 1,
@@ -73,8 +66,13 @@
       "column_short": 2,
       "column_fallen": 1,
       "stele": 1,
-      "wall_low": 1
+      "wall_low": 2,
+      "bench": 1,
+      "lamp_post": 1
     },
-    "street": 0.6
+    "street": 0.8
+  },
+  "forest": {
+    "count": 12
   }
 }

@@ -7,6 +7,7 @@ uniform sampler2D footprint_texture : filter_linear_mipmap, repeat_disable;
 // Crop the art to each room's footprint while preserving its world-space feature size.
 uniform vec2 surface_uv_scale = vec2(1.0);
 uniform float alpha_cutoff : hint_range(0.0, 1.0) = 0.5;
+uniform vec4 dry_ground_tint : source_color = vec4(1.0);
 uniform vec4 edge_ink_color : source_color = vec4(0.16, 0.16, 0.13, 1.0);
 uniform float edge_width_uv : hint_range(0.0, 0.02) = 0.004;
 uniform float edge_ink_strength : hint_range(0.0, 1.0) = 0.8;
@@ -28,6 +29,10 @@ uniform float cloud_coverage : hint_range(0.0, 1.0) = 0.45;
 uniform float cloud_softness : hint_range(0.01, 0.5) = 0.18;
 uniform float cloud_shadow_strength : hint_range(0.0, 1.0) = 0.25;
 
+uniform vec4 furrow_plot_a = vec4(0.0);
+uniform vec4 furrow_plot_b = vec4(0.0);
+uniform vec4 furrow_earth_color : source_color = vec4(0.42, 0.25, 0.13, 1.0);
+uniform vec4 furrow_ridge_color : source_color = vec4(0.70, 0.48, 0.25, 1.0);
 varying vec2 world_xz;
 varying float sun_visibility;
 
@@ -72,6 +77,27 @@ vec3 animate_water(vec3 original, vec2 surface_uv) {
 }
 
 
+float furrow_plot_coverage(vec4 plot, vec2 point) {
+	vec2 edge_distance = plot.zw - abs(point - plot.xy);
+	return smoothstep(0.0, 0.65, min(edge_distance.x, edge_distance.y));
+}
+
+
+vec3 paint_furrows(vec3 surface, vec2 point) {
+	float grain = texture(cloud_noise, point / 7.0).r;
+	vec2 uneven_point = point + vec2(grain - 0.5) * 0.38;
+	float coverage = max(
+		furrow_plot_coverage(furrow_plot_a, uneven_point),
+		furrow_plot_coverage(furrow_plot_b, uneven_point)
+	);
+	coverage *= 1.0 - water_coverage(surface);
+	float row = fract((uneven_point.x + uneven_point.y * 0.12) / 1.05);
+	float ridge = smoothstep(0.18, 0.34, row) * (1.0 - smoothstep(0.62, 0.9, row));
+	vec3 earth = mix(furrow_earth_color.rgb, furrow_ridge_color.rgb, ridge);
+	earth *= mix(0.76, 1.16, grain);
+	return mix(surface, earth, coverage * 0.73);
+}
+
 void fragment() {
 	vec2 surface_uv = (UV - vec2(0.5)) * surface_uv_scale + vec2(0.5);
 	// Reflect beyond the source image so enlarged corridors keep detail without clamped strips.
@@ -79,6 +105,10 @@ void fragment() {
 	vec3 surface = texture(surface_texture, surface_uv).rgb;
 	if (water_motion_enabled) {
 		surface = animate_water(surface, surface_uv);
+	}
+	surface = mix(surface * dry_ground_tint.rgb, surface, water_coverage(surface));
+	if (furrow_plot_a.z > 0.0 || furrow_plot_b.z > 0.0) {
+		surface = paint_furrows(surface, world_xz);
 	}
 	float footprint = texture(footprint_texture, UV).a;
 	vec2 edge_offset = vec2(edge_width_uv) / surface_uv_scale;

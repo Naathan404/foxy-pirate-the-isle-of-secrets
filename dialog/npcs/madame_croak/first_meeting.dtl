@@ -1,4 +1,5 @@
-madame_croak: Oh! Is that mud on your paws? Don't wipe it! Which pond is it from? #id:dialogue_npcs_madame_croak_first_meeting_01
+madame_croak: Oh! Look at the mud on your paws! Don't wipe it off. Which pond is it from? #id:dialogue_npcs_madame_croak_first_meeting_01
 foxy: Uh... the muddy one? #id:dialogue_npcs_madame_croak_first_meeting_02
-madame_croak: Hah! I'm Madame Croak. I turn odd little things into potions. #id:dialogue_npcs_madame_croak_first_meeting_03
-madame_croak: Bring me mushroom caps, firefly tails, weeds... Come, show me what you've got! #id:dialogue_npcs_madame_croak_first_meeting_04
+madame_croak: Never mind, I'll look at it later. Call me Madame Croak. Could you fetch me some mushroom caps, firefly tails and swamp weed? Two of each, dear. #id:dialogue_npcs_madame_croak_first_meeting_03
+foxy: Sure. What kind of potion are you making? #id:dialogue_npcs_madame_croak_first_meeting_04
+madame_croak: Something for bleeding and pain. I told some wounded folks to come back the next day. They should be here soon. Oh! A parrot! Let me have one of those tail feathers! #id:dialogue_npcs_madame_croak_first_meeting_05

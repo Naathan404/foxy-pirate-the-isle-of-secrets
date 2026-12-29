@@ -1,23 +1,28 @@
 class_name MistyRhythmZone
 extends Node3D
 ## A patch of ground that warns, acts, then rests, for Foxy and enemies alike: the base of the
-## Misty hazards a player learns to read and turn against enemies (rising blood, spear lanes,
-## rising roots). Subclasses decide what "acting" does; this script owns the shape, the timing,
+## Misty hazards a player learns to read and turn against enemies (spear lanes, mud hands).
+## Subclasses decide what "acting" does; this script owns the shape, the timing,
 ## who stands inside, and the ground marking that shows each phase.
 ##
 ## PERIODIC zones loop warning -> active -> rest with an offset, so neighbours can take turns.
-## ON_ENTER zones wait until someone steps in, warn, act once, then rest (recharge).
-## MANUAL zones wait for `trigger_now` (a hit on a spore sac, say), then do the same.
+## MANUAL zones wait for `set_off` (a MistyGimmickClock calls it), act once, then rest.
 
 signal phase_changed(phase: Phase)
 
 enum Phase { REST, WARNING, ACTIVE }
-enum Trigger { PERIODIC, ON_ENTER, MANUAL }
+enum Trigger { PERIODIC, MANUAL }
 
 const PLAYER_GROUP := &"player"
 const ENEMY_GROUP := &"enemy"
 const BOSS_GROUP := &"boss"
 const MARK_HEIGHT_METERS := 0.04
+const POOL_TEXTURE := preload(
+	"res://assets/sprites/biomes/misty_swamp/props/district/misty_zone_pool.png"
+)
+const LANE_TEXTURE := preload(
+	"res://assets/sprites/biomes/misty_swamp/props/district/misty_zone_lane.png"
+)
 ## The warning marking blinks this many times per second so it reads as "about to happen".
 const WARNING_BLINKS_PER_SECOND := 3.0
 
@@ -35,13 +40,16 @@ const WARNING_BLINKS_PER_SECOND := 3.0
 @export_range(0.0, 60.0, 0.05, "suffix:s") var phase_offset_seconds: float = 0.0
 @export_group("Ground Marking")
 @export var mark_color := Color(0.85, 0.15, 0.12, 1.0)
+## Painted mark, white so `mark_color` tints it. Empty uses the pool for a circle and, for a
+## box, a track whose arrows point along +Z.
+@export var mark_texture: Texture2D
 @export_range(0.0, 1.0, 0.01) var rest_alpha: float = 0.08
 @export_range(0.0, 1.0, 0.01) var warning_alpha: float = 0.4
 @export_range(0.0, 1.0, 0.01) var active_alpha: float = 0.7
 
 var phase: Phase = Phase.REST
 var _phase_left := 0.0
-var _mark_material := StandardMaterial3D.new()
+var _mark := Sprite3D.new()
 
 
 func _ready() -> void:
@@ -53,10 +61,6 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if trigger == Trigger.ON_ENTER and phase == Phase.REST and _phase_left <= 0.0:
-		if not bodies_inside().is_empty():
-			_set_phase(Phase.WARNING, warning_seconds)
-		return
 	_phase_left -= delta
 	if phase == Phase.ACTIVE:
 		_while_active(delta)
@@ -97,16 +101,11 @@ func contains(point: Vector3) -> bool:
 
 
 ## Starts the warning now if the zone is resting and recharged. Returns whether it started.
-func trigger_now() -> bool:
+func set_off() -> bool:
 	if phase != Phase.REST or _phase_left > 0.0:
 		return false
 	_set_phase(Phase.WARNING, warning_seconds)
 	return true
-
-
-## Holds the zone in its rest phase for `seconds` (a root hit at its base, for example).
-func hold_rest(seconds: float) -> void:
-	_set_phase(Phase.REST, seconds)
 
 
 ## Called every physics frame while active.
@@ -149,33 +148,30 @@ func _set_phase(new_phase: Phase, seconds: float) -> void:
 		alpha = warning_alpha
 	elif new_phase == Phase.ACTIVE:
 		alpha = active_alpha
-	_mark_material.albedo_color = Color(mark_color, alpha)
+	_mark.modulate = Color(mark_color, alpha)
 	_on_phase(new_phase)
 	phase_changed.emit(new_phase)
 
 
 func _blink_warning() -> void:
 	var wave := 0.5 + 0.5 * sin(_phase_left * TAU * WARNING_BLINKS_PER_SECOND)
-	_mark_material.albedo_color = Color(mark_color, lerpf(rest_alpha, warning_alpha, wave))
+	_mark.modulate = Color(mark_color, lerpf(rest_alpha, warning_alpha, wave))
 
 
 func _build_mark() -> void:
-	_mark_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mark_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var mark := MeshInstance3D.new()
-	mark.name = "GroundMark"
-	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var size := box_size
+	var texture := LANE_TEXTURE
 	if radius_meters > 0.0:
-		var disc := CylinderMesh.new()
-		disc.top_radius = radius_meters
-		disc.bottom_radius = radius_meters
-		disc.height = MARK_HEIGHT_METERS
-		mark.mesh = disc
-	else:
-		var plane := PlaneMesh.new()
-		plane.size = box_size
-		mark.mesh = plane
-	mark.material_override = _mark_material
-	mark.position.y = MARK_HEIGHT_METERS
-	add_child(mark)
+		size = Vector2.ONE * radius_meters * 2.0
+		texture = POOL_TEXTURE
+	if mark_texture != null:
+		texture = mark_texture
+	_mark.name = "GroundMark"
+	_mark.texture = texture
+	_mark.axis = Vector3.AXIS_Y
+	_mark.pixel_size = size.x / texture.get_width()
+	_mark.scale.z = size.y / (texture.get_height() * _mark.pixel_size)
+	_mark.shaded = false
+	_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mark.position.y = MARK_HEIGHT_METERS
+	add_child(_mark)

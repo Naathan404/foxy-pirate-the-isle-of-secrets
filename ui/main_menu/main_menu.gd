@@ -11,6 +11,9 @@ const DIFFICULTY_PANEL := preload("res://ui/main_menu/difficulty_panel.gd")
 const HALF_RATIO := 0.5
 const EMBER_BAND_HEIGHT_PIXELS := 14.0
 const NO_SLOT := -1
+## A finished Coral Valley run for playing on from there. `tools/` is left out of exported games,
+## so only people running the project see it.
+const PREPARED_SAVE_PATH := "res://tools/saves/coral_valley_complete.json"
 ## Every run needs Foxy, and Foxy brings most weapons, charms and HUD with it.
 const PLAYER_SCENE_PATH := "res://gameplay/player/foxy.tscn"
 ## The logo and the tagline float on their own slow rhythms once they have landed.
@@ -60,6 +63,8 @@ var _starting: bool = false
 var _has_valid_save: bool = false
 ## Room of the most recent save, where Continue most likely goes.
 var _newest_save_scene := ""
+## Null when this copy of the game does not come with one.
+var _prepared_save: SaveGameFile
 ## Slot the running Continue request is loading.
 var _loading_slot: int = NO_SLOT
 var _new_game_slot: int = NO_SLOT
@@ -101,7 +106,10 @@ func _ready() -> void:
 	_settings_button.pressed.connect(_open_settings)
 	_settings.closed.connect(_close_settings)
 	_quit_button.pressed.connect(_on_quit_pressed)
+	if FileAccess.file_exists(PREPARED_SAVE_PATH):
+		_prepared_save = SaveGameFile.new(PREPARED_SAVE_PATH)
 	_save_slots.slot_chosen.connect(_on_slot_chosen)
+	_save_slots.prepared_chosen.connect(_on_prepared_chosen)
 	_save_slots.erase_confirmed.connect(_on_erase_confirmed)
 	_save_slots.back_requested.connect(_close_save_slots)
 	_difficulty = DIFFICULTY_PANEL.new()
@@ -302,7 +310,7 @@ func _on_button_highlighted(button: Button) -> void:
 
 
 func _on_continue_pressed() -> void:
-	if _starting or _settings.visible or _save_slots.is_open() or not _has_valid_save:
+	if _starting or _settings.visible or _save_slots.is_open() or _continue_button.disabled:
 		return
 	_open_save_slots(SaveSlotPanel.Mode.CONTINUE)
 
@@ -333,7 +341,7 @@ func _open_save_slots(mode: SaveSlotPanel.Mode) -> void:
 	var leave_seconds := MenuSlide.leave(_get_main_controls())
 	_move_title(SLOT_STEP_TITLE_SCALE, Vector2(0.0, -SLOT_STEP_TITLE_LIFT_PIXELS))
 	_loading_slot = NO_SLOT
-	_save_slots.open(mode, _read_saves(), leave_seconds)
+	_save_slots.open(mode, _read_saves(), leave_seconds, _prepared_save != null)
 
 
 func _close_save_slots() -> void:
@@ -384,6 +392,18 @@ func _on_slot_chosen(index: int) -> void:
 			_show_load_failure(error)
 
 
+func _on_prepared_chosen(index: int) -> void:
+	var manager := get_node("/root/GameManager")
+	if _starting or not manager.select_save_slot(index):
+		return
+	_audio.play_menu_cue(_audio.MenuCue.CONFIRM)
+	_begin_start(_save_slots.get_card(index).select_button)
+	_loading_slot = NO_SLOT
+	var error: Error = manager.load_saved_game(_prepared_save)
+	if error != OK:
+		_show_load_failure(error)
+
+
 func _on_difficulty_confirmed(id: StringName) -> void:
 	var manager := get_node("/root/GameManager")
 	if _starting or not _difficulty.visible or not manager.select_save_slot(_new_game_slot):
@@ -431,8 +451,7 @@ func _show_load_failure(error: Error) -> void:
 	var reason := tr("MENU_LOAD_ERROR") % error_string(error)
 	_save_status.text = reason
 	# The slot may still parse, but this run cannot reach it; the panel keeps it locked.
-	if _loading_slot != NO_SLOT:
-		_save_slots.show_failure(_loading_slot, reason)
+	_save_slots.show_failure(_loading_slot, reason)
 
 
 func _read_saves() -> Array[SaveGameFile.ReadResult]:
@@ -455,7 +474,7 @@ func _refresh_save_summary() -> void:
 			newest = saved
 	_has_valid_save = newest != null
 	_newest_save_scene = GameSaveSnapshot.get_scene_path(newest.payload) if newest != null else ""
-	_continue_button.disabled = not _has_valid_save
+	_continue_button.disabled = not _has_valid_save and _prepared_save == null
 	var shown := newest if newest != null else damaged
 	_save_status.text = MENU_TRANSLATIONS.describe_save(shown if shown != null else saves[0])
 

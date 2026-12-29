@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_mud_hand.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_mud_hand.png" id="2_art"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+
+[node name="MistyMudHand" type="Node3D"]
+editor_description = "Mud hand (Misty rooms 11 and 28): the mud bubbles, then a hand grips whoever stands there, Foxy or enemy. No damage. Foxy swings to break free. Set off by the room's MistyGimmickClock."
+script = ExtResource("1_script")
+hand_texture = ExtResource("2_art")
+trigger = 1
+radius_meters = 2.4
+warning_seconds = 1.6
+active_seconds = 2.5
+rest_seconds = 4.0
+mark_color = Color(0.95, 0.42, 0.16, 1)
+rest_alpha = 0.22
+warning_alpha = 0.9
+active_alpha = 0.5
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+key = 0
+ring = 0
+card_height_meters = 2.7

@@ -6,8 +6,6 @@
 
 [ext_resource type="PackedScene" uid="uid://7np7lhniajm5" path="res://gameplay/enemies/mushroom/elite_mushroom.tscn" id="elite_mushroom"]
 
-[ext_resource type="PackedScene" uid="uid://dsdij5n1mx7mt" path="res://gameplay/enemies/firefly/firefly.tscn" id="firefly"]
-
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/gale_bulb.tscn" id="gale_bulb"]
 
 [ext_resource type="Material" path="res://world/biomes/misty_swamp/ground/misty_swamp_room_21_ground.tres" id="ground_variant"]
@@ -84,6 +82,8 @@
 [ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_raid_pillar.gd" id="raid_pillar"]
 
 [ext_resource type="Script" path="res://world/gimmick/raid/raid_entry_seal.gd" id="raid_entry_seal"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern_farewell.tscn" id="guest_lantern"]
+[ext_resource type="PackedScene" path="res://gameplay/enemies/venom_vine/elite_venom_vine.tscn" id="elite_venom_vine"]
 [ext_resource type="PackedScene" path="res://world/gimmick/swamp_flora/blast_gourd.tscn" id="blast_gourd"]
 
 [sub_resource type="Resource" id="Spawn_1_1"]
@@ -124,11 +124,17 @@ anchor = 1
 offset_meters = Vector2(9, -6)
 delay_seconds = 1.5
 
+[sub_resource type="Resource" id="Spawn_1_7"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(0, 6)
+delay_seconds = 1.8
+
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("raid_wave")
-intent = "Ambush: three Mushrooms burst up around Foxy one by one; a fourth and two Venom Vines rise on the dry ground behind them."
 lead_in_seconds = 0.9
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5"), SubResource("Spawn_1_6")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_1_1"), SubResource("Spawn_1_2"), SubResource("Spawn_1_3"), SubResource("Spawn_1_4"), SubResource("Spawn_1_5"), SubResource("Spawn_1_6"), SubResource("Spawn_1_7")])
+intent = "Ambush: Mushrooms burst up around Foxy one by one; another and two Venom Vines rise on the dry ground behind them."
 
 [sub_resource type="Resource" id="Spawn_2_1"]
 script = ExtResource("raid_spawn_spec")
@@ -166,23 +172,36 @@ delay_seconds = 2.6
 
 [sub_resource type="Resource" id="Spawn_2_6"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
 offset_meters = Vector2(0, -6)
 delay_seconds = 2.9
+scene = ExtResource("elite_venom_vine")
+is_elite = true
+
+[sub_resource type="Resource" id="Spawn_2_7"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(0, 6)
+delay_seconds = 3.2
+
+[sub_resource type="Resource" id="Spawn_2_8"]
+script = ExtResource("raid_spawn_spec")
+scene = ExtResource("mushroom")
+offset_meters = Vector2(-7, 0)
+delay_seconds = 3.5
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("raid_wave")
 intent = "Boss: a long rumble, two elite Mushrooms rise near the stump, then escorts close in on Foxy."
 lead_in_seconds = 1.6
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5"), SubResource("Spawn_2_6")])
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubResource("Spawn_2_2"), SubResource("Spawn_2_3"), SubResource("Spawn_2_4"), SubResource("Spawn_2_5"), SubResource("Spawn_2_6"), SubResource("Spawn_2_7"), SubResource("Spawn_2_8")])
 
 [node name="room_21" unique_id=85449717 instance=ExtResource("1_base")]
 editor_description = "21 — Raid Gốc Cây Rỗng | Raid"
 open_exits = 4
-down_destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
+down_destination_scene = "res://world/biomes/misty_swamp/map/room_17.tscn"
 
 [node name="SceneChangeTrigger" parent="Exits/DownPath" parent_id_path=PackedInt32Array(872527392) index="2" unique_id=219025603]
-destination_scene = "res://world/biomes/misty_swamp/map/room_31.tscn"
+destination_scene = "res://world/biomes/misty_swamp/map/room_17.tscn"
 
 [node name="UpPath" parent="Exits" parent_id_path=PackedInt32Array(2100215242) index="1" unique_id=505451922]
 visible = false
@@ -244,19 +263,21 @@ editor_description = "Striking it calls the raid and shuts the arrival door too.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.25, -1)
 script = ExtResource("raid_pillar")
 stage = NodePath("../Raid/Stage")
-show_status = true
 
 [node name="Announcement" type="Node" parent="." node_paths=PackedStringArray("quiet_after")]
 editor_description = "Room title card shown each time Foxy arrives (EN key; VI in gameplay_vi.tres)."
 script = ExtResource("announcement")
 title = "HOLLOW STUMP"
-subtitle = "Danger · Strike the pillar to call two waves"
+subtitle = "MISTY_21_GOAL"
 accent = Color(1, 0.42, 0.3, 1)
 quiet_after = NodePath("../Raid/Reward")
 
 [node name="AmbientFog" parent="." index="7" unique_id=2064889093 instance=ExtResource("ambient_fog")]
-fog_density = 0.3
+fog_density = 0.17
 blind_only_inside_fog_zone = false
+fog_color = Color(0.73, 0.7, 0.56, 1)
+fog_shadow_color = Color(0.511, 0.49, 0.392, 1)
+drift_velocity_mps = Vector2(0.28, 0.07)
 
 [node name="Mudfield" parent="." index="8" unique_id=2111294302 instance=ExtResource("mud_zone")]
 editor_description = "Authored pools around three walkable pockets and the south approach."
@@ -309,11 +330,11 @@ stage_id = &"misty_room_21_raid_cleared"
 locks_room = true
 manual_activation = true
 spawner = NodePath("../Spawner")
+wait_for_mushroom_brood = true
 waves = Array[ExtResource("raid_wave")]([SubResource("Wave_1"), SubResource("Wave_2")])
 
-[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground", "mud_zone", "shallow_water")]
+[node name="Spawner" type="Node3D" parent="Raid" index="1" unique_id=459605518 node_paths=PackedStringArray("spawn_ground", "shallow_water")]
 script = ExtResource("dry_spawner")
-mud_zone = NodePath("../../Mudfield")
 shallow_water = NodePath("../../ShallowWater")
 spawn_effect_scene = ExtResource("raid_burst")
 spawn_ground = NodePath("../../Environment/BaseGround/StaticBody3D")
@@ -326,12 +347,27 @@ stages = [NodePath("../Stage")]
 gates = [NodePath("../../RaidGateSouth")]
 reward_chest_scene = ExtResource("raid_chest")
 reward_position = Vector3(-2, 0.25, -2)
+open_after_chest = true
 
 [node name="EntrySeal" type="Node" parent="Raid" node_paths=PackedStringArray("lockdown", "down_gate")]
 editor_description = "Until the pillar is struck, every exit except the arrival door stays shut."
 script = ExtResource("raid_entry_seal")
 lockdown = NodePath("../Reward")
 down_gate = NodePath("../../RaidGateSouth")
+
+[node name="BlastGourds" type="Node3D" parent="."]
+
+[node name="BlastGourd1" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.252096, -3)
+
+[node name="BlastGourd2" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.252096, -4)
+
+[node name="BlastGourd3" parent="BlastGourds" instance=ExtResource("blast_gourd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252096, 7)
+
+[node name="GuestLantern" parent="." instance=ExtResource("guest_lantern")]
+position = Vector3(-1.5, 0.2520962, -7.5)
 
 [node name="Forest" type="Node3D" parent="."]
 editor_description = "Generated by build_swamp_room.py: blocking melaleuca forest."
@@ -628,25 +664,28 @@ shore_texture = ExtResource("swamp_shore")
 shore_rect = Vector4(-34.61992, -38.01719, 69.44902, 79.59615)
 shore_reach_meters = 16.0
 surface_height_meters = 0.252
-background_color = Color(0.3, 0.41, 0.41, 1.0)
-ambient_color = Color(0.6, 0.74, 0.74, 1.0)
+background_color = Color(0.3, 0.26, 0.14, 1)
+ambient_color = Color(0.6, 0.74, 0.74, 1)
 ambient_energy = 0.78
-light_color = Color(0.9, 0.9, 0.82, 1.0)
+light_color = Color(1, 0.92, 0.75, 1)
 light_energy = 0.82
-water_deep_color = Color(0.3, 0.41, 0.41, 1.0)
-water_lagoon_color = Color(0.11, 0.21, 0.21, 1.0)
-water_shallow_color = Color(0.17, 0.27, 0.24, 1.0)
-water_reef_color = Color(0.12, 0.21, 0.19, 1.0)
-water_caustic_color = Color(0.45, 0.62, 0.56, 1.0)
-water_foam_color = Color(0.26, 0.38, 0.35, 1.0)
+water_deep_color = Color(0.3, 0.26, 0.14, 1)
+water_lagoon_color = Color(0.11, 0.21, 0.21, 1)
+water_shallow_color = Color(0.17, 0.27, 0.24, 1)
+water_reef_color = Color(0.12, 0.21, 0.19, 1)
+water_caustic_color = Color(0.45, 0.62, 0.56, 1)
+water_foam_color = Color(0.26, 0.38, 0.35, 1)
 caustic_strength = 0.06
-grade_exposure = 1.0
+grade_exposure = 1
 grade_saturation = 0.84
-grade_tint = Color(0.97, 0.98, 0.93, 1.0)
+grade_tint = Color(1, 0.97, 0.88, 1)
 grade_vignette = 0.36
-leaf_color = Color(0.34, 0.42, 0.28, 0.7)
-trail_count = 6
-trail_color = Color(0.72, 0.84, 0.82, 0.09)
+leaf_color = Color(0.73, 0.7, 0.56, 0.64)
+trail_count = 2
+trail_color = Color(0.73, 0.7, 0.56, 0.055)
+wind_velocity = Vector2(20, 5)
+gust_period = 15
+leaf_count = 5
 
 [node name="Boardwalk" parent="Exits/DownPath" index="3"]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103279, 1.984058)
@@ -668,14 +707,3 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.0, 0.103279, 1.984058
 [editable path="Exits/LeftPath/SceneChangeTrigger"]
 
 [editable path="Environment/BaseGround"]
-
-[node name="BlastGourds" type="Node3D" parent="."]
-
-[node name="BlastGourd1" parent="BlastGourds" instance=ExtResource("blast_gourd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.252096, -3)
-
-[node name="BlastGourd2" parent="BlastGourds" instance=ExtResource("blast_gourd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.252096, -4)
-
-[node name="BlastGourd3" parent="BlastGourds" instance=ExtResource("blast_gourd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.252096, 7)

@@ -7,49 +7,14 @@
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_14_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_14_shore.png",
   "seed": 1414,
-  "fog": 0.34,
+  "fog": 0.22,
   "ponds": [
-    [
-      -12,
-      -12,
-      3.5,
-      2.3,
-      0
-    ],
-    [
-      11,
-      11,
-      4,
-      2.6,
-      -10
-    ],
     [
       -11,
       10,
       3,
       2,
       15
-    ],
-    [
-      12,
-      -13,
-      3,
-      2,
-      20
-    ],
-    [
-      0,
-      -16,
-      3.4,
-      2.2,
-      0
-    ],
-    [
-      2,
-      16,
-      3.2,
-      2,
-      0
     ]
   ],
   "fireflies": [
@@ -64,17 +29,29 @@
   ],
   "hub_radius": 3.5,
   "forest": {
-    "south_path_clearance": 7
+    "south_path_clearance": 7,
+    "count": 10
   },
   "city": {
-    "count": 6,
+    "count": 9,
     "kinds": {
-      "column_fallen": 2,
-      "rubble": 3,
+      "wall_a": 2,
+      "wall_b": 1,
+      "doorway": 1,
       "wall_low": 2,
+      "column_fallen": 2,
+      "rubble": 2,
       "stele": 1,
-      "root_wall": 1
+      "root_wall": 1,
+      "lamp_post": 2
     },
-    "street": 0.1
-  }
+    "street": 0.4
+  },
+  "keep_clear": [
+    [
+      -10.5,
+      -2.5,
+      2
+    ]
+  ]
 }

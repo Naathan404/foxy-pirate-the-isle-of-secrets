@@ -1,103 +1,132 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_07.tscn",
   "base": "large",
-  "theme": "xom_phai",
+  "theme": "cho_den",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_07.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_07_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_07_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_07_shore.png",
-  "seed": 707,
+  "seed": 7071,
+  "hub": [
+    0,
+    0
+  ],
+  "hub_radius": 5,
   "ponds": [
     [
-      -12,
-      -10,
-      3.5,
-      2.3,
-      0
-    ],
-    [
-      11,
-      10,
-      4,
-      2.6,
-      -10
-    ],
-    [
-      -10,
-      9,
-      3,
-      2,
-      15
-    ],
-    [
-      -3,
-      -14,
-      4,
-      2.6,
-      5
-    ],
-    [
+      -13,
       12,
-      -13,
       3,
       2,
-      20
-    ],
-    [
-      8,
-      17,
-      3.5,
-      2.2,
-      0
-    ],
-    [
-      -13,
-      0,
-      2.6,
-      2,
-      0
-    ],
-    [
-      13,
-      1,
-      2.4,
-      1.8,
-      90
-    ]
-  ],
-  "fireflies": [
-    [
-      -12,
-      -9
-    ],
-    [
-      11,
       10
     ],
     [
-      -3,
-      -14
+      13,
+      13,
+      3.2,
+      2,
+      -10
     ]
   ],
-  "hub_radius": 6.5,
+  "fireflies": [],
+  "keep_clear": [
+    [
+      -4.2,
+      -9.2,
+      3.6
+    ],
+    [
+      6.4,
+      -8.6,
+      3
+    ],
+    [
+      11.6,
+      -12.6,
+      2.76
+    ],
+    [
+      -12,
+      -13,
+      2.76
+    ],
+    [
+      -10.6,
+      -7.4,
+      2.4
+    ],
+    [
+      9.6,
+      7.4,
+      2.4
+    ],
+    [
+      -7.4,
+      8.6,
+      1.6
+    ],
+    [
+      -7.2,
+      -4.6,
+      1.4
+    ],
+    [
+      5.6,
+      -4.2,
+      1.4
+    ],
+    [
+      8.6,
+      6,
+      1.4
+    ],
+    [
+      -8.8,
+      10.2,
+      1.4
+    ],
+    [
+      -13.5,
+      -2.6,
+      1.4
+    ],
+    [
+      13.5,
+      -2.6,
+      1.4
+    ],
+    [
+      2.8,
+      13.4,
+      1.4
+    ],
+    [
+      1.2,
+      -6.4,
+      3.4
+    ],
+    [
+      1.2,
+      -4.4,
+      2.8
+    ],
+    [
+      8.4,
+      5.4,
+      2.1
+    ]
+  ],
   "forest": {
-    "south_path_clearance": 7
+    "south_path_clearance": 7,
+    "count": 10
   },
   "city": {
-    "count": 6,
+    "count": 3,
     "kinds": {
-      "faded_stilt_house": 2,
-      "faded_wall_a": 2,
-      "faded_wall_b": 1,
-      "faded_doorway": 1,
-      "faded_cradle": 1,
-      "faded_toys": 2,
-      "faded_sickbed": 1,
-      "faded_laundry": 1,
-      "faded_bookshelf": 1,
-      "faded_luggage": 1,
-      "faded_lamp_post": 1
+      "wall_low": 2,
+      "lamp_post": 1,
+      "crates": 2
     },
-    "street": 0.3
+    "street": 0.6
   }
 }

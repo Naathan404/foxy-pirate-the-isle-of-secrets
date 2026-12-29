@@ -23,6 +23,7 @@ func _ready() -> void:
 		push_error("TideLever: assign the controller and one of its zones.")
 		return
 	hurtbox.actor = self
+	add_to_group(GimmickHurtBox.GROUP)
 	hurtbox.team = CombatTeams.ENEMY
 	hurtbox.collision_layer = CombatLayers.ENEMY_HURTBOX
 	hurtbox.collision_mask = CombatLayers.PLAYER_ATTACK

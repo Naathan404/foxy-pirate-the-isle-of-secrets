@@ -64,9 +64,19 @@
   ],
   "firefly_count": 14,
   "forest": {
-    "count": 26
+    "count": 23
   },
   "backdrop": {
     "count": 14
+  },
+  "city": {
+    "count": 4,
+    "kinds": {
+      "root_wall": 2,
+      "wall_low": 2,
+      "rubble": 1,
+      "luggage": 1
+    },
+    "street": 0.3
   }
 }

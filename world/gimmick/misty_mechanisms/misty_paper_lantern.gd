@@ -17,6 +17,8 @@ const RISE_SWAY_METERS := 0.8
 var is_lit := false
 var _visual: Sprite3D
 
+@onready var _cue := $Cue as GimmickCue
+
 
 func _ready() -> void:
 	_visual = get_node_or_null("Visual") as Sprite3D
@@ -39,6 +41,8 @@ func light() -> void:
 	is_lit = true
 	if _visual != null and lit_texture != null:
 		_visual.texture = lit_texture
+	_cue.finish()
+	_cue.count_use()
 	lit.emit()
 
 
@@ -67,6 +71,7 @@ func fly(seconds: float) -> void:
 ## A festival already held: the poles stand empty.
 func show_flown() -> void:
 	is_lit = true
+	_cue.finish()
 	set_physics_process(false)
 	if _visual != null:
 		_visual.visible = false

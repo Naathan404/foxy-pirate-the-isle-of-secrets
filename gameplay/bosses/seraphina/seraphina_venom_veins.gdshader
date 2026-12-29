@@ -16,6 +16,11 @@ uniform bool is_face = false;
 uniform bool phase_eyes = false;
 uniform vec4 corrupt_tint : source_color = vec4(0.86, 0.92, 0.86, 1.0);
 uniform float pulse_speed : hint_range(0.5, 8.0) = 3.2;
+// 1 = a dark shape in the mist: only the rim still shows.
+uniform float shroud : hint_range(0.0, 1.0) = 0.0;
+// With shroud: how much of the shape can be seen.
+uniform float shroud_reveal : hint_range(0.0, 1.0) = 1.0;
+uniform vec4 shroud_color : source_color = vec4(0.05, 0.09, 0.09, 1.0);
 varying float world_height;
 
 
@@ -65,11 +70,12 @@ void fragment() {
 		float iris = smoothstep(0.34, 0.62, tex.g - tex.b) * step(0.48, UV.x);
 		base_rgb = mix(base_rgb, vec3(1.0, 0.14, 0.11) * (0.65 + 0.35 * tex.r), iris);
 	}
+	base_rgb = mix(base_rgb, shroud_color.rgb, shroud);
 	vec3 vein_emission = vein_color.rgb * vein_pattern * scale_mask * phase_glow_strength * pulse;
 	vec3 rim_emission = rim_color.rgb * rim_factor * rim_strength * rim_pulse;
 	vec3 final_rgb = base_rgb + vein_emission + rim_emission;
 	final_rgb = mix(final_rgb, vec3(1.0), hit_flash);
 
 	ALBEDO = crumble_tint(final_rgb, 0.0, burn);
-	ALPHA = tex.a;
+	ALPHA = tex.a * mix(1.0, shroud_reveal, shroud);
 }

@@ -125,8 +125,7 @@ CITY_PROPS = {
 	"altar": (2.03, False, True), "root_wall": (2.03, True, True),
 	# Placeholder district art (make_district_props.py), waiting for final images.
 	"grave_cross": (0.8, True, False), "boat_wreck": (1.6, False, False),
-	"scarecrow": (0.9, True, False), "haystack": (1.8, False, False),
-	"sluice_gate": (1.4, True, False), "topiary": (1.0, True, True),
+	"topiary": (1.0, True, True),
 	"fountain": (1.3, False, True), "bench": (1.0, False, True),
 }
 # Grey copies for the faded hamlet (Xom Phai Mau): same footprint as the coloured piece.
@@ -203,7 +202,7 @@ def prepare(layout):
 	layout.setdefault("footprint", "assets/sprites/biomes/coral_valley/coral_valley_ground.png")
 	if layout.get("cuts"):
 		layout.setdefault("out_footprint", layout["out_ground"].replace("_ground.png", "_footprint.png"))
-	# Islets hold puzzle content (hole, pillar, chest): no tree, pond or ruin on them.
+	# Islets hold puzzle content (mushroom, pillar, chest): no tree, pond or ruin on them.
 	for ix, iz, irx, irz in layout.get("islets", []):
 		layout.setdefault("keep_clear", []).append([ix, iz, max(irx, irz) + 0.5])
 	for bx, bz, yaw, length, width in layout.get("bridges", []):
@@ -604,6 +603,11 @@ def scatter(room, count, accept, spacing, attempts=40000, existing=()):
 	return placed
 
 
+def hides_an_exit(layout, x, z):
+	"""A tall tree on the camera side of a door covers Foxy as she walks in."""
+	return any(abs(x - ex) < 4.0 and 0.0 < z - ez < 12.0 for ex, ez in layout["exits"])
+
+
 def near_exit(layout, x, z, radius):
 	return any((x - ex) ** 2 + (z - ez) ** 2 < radius ** 2 for ex, ez in layout["exits"])
 
@@ -769,6 +773,8 @@ def place_scenery(room):
 		if not backdrop_cfg["min_out"] <= outside <= backdrop_cfg["max_out"]:
 			return False
 		if z > backdrop_cfg.get("skip_south_z", 20.0) or near_exit(layout, x, z, 7.0):
+			return False
+		if hides_an_exit(layout, x, z) or near_keep_clear(layout, x, z, 0.0):
 			return False
 		return True
 
@@ -1279,7 +1285,12 @@ def look_nodes(layout, theme, shore_rect, has_fog):
 	if not has_fog and layout.get("fog", theme["fog"]) > 0:
 		lines += ['[node name="SwampFog" parent="." instance=ExtResource("ambient_fog")]',
 			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)",
-			f"fog_density = {layout.get('fog', theme['fog'])}", ""]
+			f"fog_density = {layout.get('fog', theme['fog'])}"]
+		lines += [
+			f"{key} = {gd_value(key, value)}"
+			for key, value in theme.get("fog_appearance", {}).items()
+		]
+		lines.append("")
 	return lines
 
 
@@ -1306,6 +1317,19 @@ def write_material(layout):
 	if layout.get("out_footprint"):
 		template = re.sub(r'(\[ext_resource type="Texture2D" )(?:uid="[^"]*" )?path="[^"]*"( id="footprint"\])',
 			lambda m: f'{m.group(1)}path="res://{layout["out_footprint"]}"{m.group(2)}', template)
+	theme = THEMES.get(layout.get("theme"), {})
+	ground = dict(theme.get("ground", {}))
+	if "dry_ground_tint" in theme:
+		ground.setdefault("dry_ground_tint", theme["dry_ground_tint"])
+	for key, value in ground.items():
+		line = f"shader_parameter/{key} = {gd_value(key, value)}"
+		template, found = re.subn(rf"(?m)^shader_parameter/{key} = .*$", line, template)
+		if not found:
+			template = template.rstrip() + f"\n{line}\n"
+	for slot, plot in zip(("a", "b"), layout.get("furrow_plots", [])):
+		center_x, center_z, half_width, half_depth = plot
+		rect = f"Vector4({center_x}, {center_z}, {half_width}, {half_depth})"
+		template = template.rstrip() + f"\nshader_parameter/furrow_plot_{slot} = {rect}\n"
 	Path(layout["material"]).write_text(template, encoding="utf-8", newline="\n")
 
 
