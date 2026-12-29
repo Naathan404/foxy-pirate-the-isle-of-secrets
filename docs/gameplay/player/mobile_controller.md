@@ -70,6 +70,8 @@ khi người chơi chạm vào nó.
 - Túi đồ: giữ một món đồ để mở bảng thao tác thay cho chuột phải.
 - Bản đồ: có nút **Phóng to**, **Thu nhỏ** khi đang xem phòng.
 - Màn nhận Bùa và bản vẽ: chạm bất kỳ đâu thay cho phím Space.
+- Thoại của NPC, boss, Pico và phụ đề cutscene mở đầu to hơn bản máy tính 20%. Khung thoại
+  vừa đi vừa nghe lùi sang phải để chừa cần di chuyển.
 - Shop của Silas, lò rèn Tortuga và Croak: nút mua, bán, chế tạo, số lượng và **Quay lại** to hơn
   bản máy tính.
 

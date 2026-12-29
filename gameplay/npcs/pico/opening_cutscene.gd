@@ -10,6 +10,7 @@ signal finished
 enum Effect { NONE, KRAKEN_DIM, KRAKEN_REVEAL, YEARS_LATER, STORM, DREAM_LIGHT, VISION }
 
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
+const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const THUNDER := preload("res://assets/audio/world/thunder_crack.wav")
 const STORM_SOUND := preload("res://assets/audio/world/blubberbeard_storm.wav")
 const SEEN_FLAG := &"opening_cutscene_seen"
@@ -36,6 +37,8 @@ const SPEAKER_FONT_SIZE := 28
 const TITLE_FONT_SIZE := 72
 const HINT_FONT_SIZE := 20
 const SUBTITLE_WIDTH_RATIO := 0.8
+## Narrower on touch, so the larger text stays clear of the Skip button.
+const TOUCH_SUBTITLE_WIDTH_RATIO := 0.68
 const SUBTITLE_BOTTOM_MARGIN_PIXELS := 28.0
 const SUBTITLE_PADDING_PIXELS := Vector2(28.0, 14.0)
 const HINT_MARGIN_PIXELS := Vector2(24.0, 18.0)
@@ -624,7 +627,8 @@ func _build_subtitle() -> void:
 	_subtitle_box.add_theme_stylebox_override("panel", style)
 	_subtitle_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_subtitle_box)
-	var side := (1.0 - SUBTITLE_WIDTH_RATIO) * 0.5
+	var ratio := TOUCH_SUBTITLE_WIDTH_RATIO if TOUCH_UI.enabled() else SUBTITLE_WIDTH_RATIO
+	var side := (1.0 - ratio) * 0.5
 	_subtitle_box.anchor_left = side
 	_subtitle_box.anchor_right = 1.0 - side
 	_subtitle_box.anchor_top = 1.0
@@ -637,12 +641,13 @@ func _build_subtitle() -> void:
 	_speaker = Label.new()
 	_speaker.text = FOXY_NAME
 	_speaker.add_theme_font_override("font", UI_FONTS.TITLE)
-	_speaker.add_theme_font_size_override("font_size", SPEAKER_FONT_SIZE)
+	var grow := UI_STYLES.dialogue_scale()
+	_speaker.add_theme_font_size_override("font_size", roundi(SPEAKER_FONT_SIZE * grow))
 	_speaker.add_theme_color_override("font_color", SPEAKER_COLOR)
 	lines.add_child(_speaker)
 	_subtitle = Label.new()
 	_subtitle.add_theme_font_override("font", UI_FONTS.BODY)
-	_subtitle.add_theme_font_size_override("font_size", SUBTITLE_FONT_SIZE)
+	_subtitle.add_theme_font_size_override("font_size", roundi(SUBTITLE_FONT_SIZE * grow))
 	_subtitle.add_theme_color_override("font_color", NARRATION_COLOR)
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

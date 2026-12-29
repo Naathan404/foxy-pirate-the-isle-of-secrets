@@ -64,6 +64,8 @@ Các file này không có bản tương ứng ở máy tính, nên khi xung đ�
 | `gameplay/inventory/inventory_slot_ui.gd` | `_watch_long_press` | Không mở được bảng thao tác của món đồ. |
 | `gameplay/npcs/pico/opening_cutscene.gd` | Nút bỏ qua, nhóm `mobile_cutscene_ui` | Không bỏ qua được; nút điều khiển đè lên cutscene. |
 | `gameplay/npcs/pico/pico_tutorial_ui.gd` | Nhóm `mobile_dialogue_ui`, chữ `_TOUCH`, bảng mục tiêu rộng hơn | Thoại hướng dẫn nhắc phím, chạm không qua câu. |
+| `ui/shared/ui_styles.gd`, `dialog/ui/pirate_dialogue_style_touch.tres` | `dialogue_scale`, `use_dialogue_style` | Thoại nhỏ trên điện thoại. |
+| `npc_base.gd`, `stone_table.gd`, `boss_cutscene_stage.gd`, `dialogue_layout_warmup.gd` | Gọi `use_dialogue_style` trước khi mở timeline | Cuộc thoại đó giữ cỡ của máy tính. |
 | `gameplay/quests/story/quest_hud.gd`, `board_quest_hud.gd` | Bề rộng cảm ứng, biểu tượng túi đồ, `_fits` | Bảng nhiệm vụ bị nút đè. |
 | `gameplay/charms/base/charm_effect.gd` và Bùa định hướng | `is_aimed()` | Bùa không mở vòng kéo. |
 | Ba bảng shop, `trade_quantity_presets.gd`, `silas_parcel_reveal.gd`, `tortuga_forge_popup.gd` | `TOUCH_SIZE.attach` | Nút shop nhỏ lại trên điện thoại. |
@@ -130,6 +132,10 @@ Thêm bài hướng dẫn mới có yêu cầu bấm nút thì thêm khóa dòng
 | Vòng chọn theo con trỏ | Kế thừa `RadialWheel` và trả `false` ở `_uses_pointer()` khi mở bằng chạm. |
 
 **Bùa mới có hướng hoặc điểm ngắm:** trả `true` ở `is_aimed()` để nút mở vòng kéo.
+
+**Chỗ mới mở timeline Dialogic:** gọi `UI_STYLES.use_dialogue_style(styles)`, không gọi
+`change_style` trực tiếp. Sửa cỡ khung hoặc chữ trong `pirate_dialogue_style.tres` thì sửa theo
+tỉ lệ 1,2 trong `pirate_dialogue_style_touch.tres`.
 
 **Nút mới trong shop:** gọi `TOUCH_SIZE.attach(button)`
 ([`touch_button_size.gd`](../../ui/shared/touch_button_size.gd)).
@@ -214,6 +220,8 @@ Trên máy tính, vào **Cài đặt → Điều khiển → Kiểu điều khi�
 - [ ] Giữ ngón tay trên màn hình lúc thoại hoặc menu đóng lại, rồi nhả: nút Đánh vẫn ăn.
 - [ ] Bùa định hướng: giữ, kéo theo bốn hướng, nhả mới tung.
 - [ ] Bảng nhiệm vụ không đè lên nút, kể cả nhiệm vụ có câu dài nhất ở Tiếng Việt.
+- [ ] Thoại NPC, boss, Pico và cutscene to hơn; đổi về Máy tính thì cỡ cũ trở lại từ cuộc
+  thoại sau.
 - [ ] Ba shop: nút bấm được bằng ngón tay, không đè lên **Quay lại**.
 - [ ] Đổi thuốc: chạm và giữ.
 - [ ] Nút Tương tác chỉ hiện khi có thứ trong tầm; thử ở lửa trại và NPC.

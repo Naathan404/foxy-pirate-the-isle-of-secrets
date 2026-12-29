@@ -319,11 +319,11 @@ func _start_dialogue(interactor: Player, timeline_path: String = "") -> bool:
 		fsm.change_state(talk_state)
 	# Dialogic.start() clears its base style before the first text event. That
 	# event then resolves the default style again, so keep both paths aligned.
-	ProjectSettings.set_setting("dialogic/layout/default_style", UI_STYLES.DIALOGUE_STYLE_PATH)
+	ProjectSettings.set_setting("dialogic/layout/default_style", UI_STYLES.dialogue_style_path())
 	ProjectSettings.set_setting("dialogic/layout/end_behaviour", DIALOGUE_LAYOUT_KEEP_HIDDEN)
 	var styles: Node = dialogic.call(&"get_subsystem", "Styles")
 	if is_instance_valid(styles):
-		styles.call(&"change_style", UI_STYLES.DIALOGUE_STYLE_PATH)
+		UI_STYLES.use_dialogue_style(styles)
 	dialogic.connect(&"timeline_ended", _on_dialogue_ended, CONNECT_ONE_SHOT)
 	dialogic.call(&"start", resolved_timeline)
 	dialogue_started.emit(interactor)

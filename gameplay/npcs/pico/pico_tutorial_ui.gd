@@ -13,6 +13,7 @@ const TYPING_SOUND := preload("res://gameplay/ui/dialogue_typing_sound.gd")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const UI_FONTS := preload("res://ui/shared/ui_fonts.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
+const MOBILE_LAYOUT := preload("res://gameplay/player/hud/mobile_layout.gd")
 const OBJECTIVE_FEEDBACK := preload("res://gameplay/quests/quest_hud_feedback.gd")
 const OBJECTIVE_FEEDBACK_SECONDS := 3.0
 const TRACKER_MARGIN_PIXELS := Vector2(18.0, 12.0)
@@ -21,6 +22,8 @@ const CONTINUE_ICON_SIZE_PIXELS := Vector2(104.0, 32.0)
 const DIALOGUE_SIZE_PIXELS := Vector2(900.0, 196.0)
 const DIALOGUE_BOTTOM_MARGIN_PIXELS := 22.0
 const DIALOGUE_SIDE_MARGIN_PIXELS := 24.0
+## Room left between the touch stick and a box Foxy walks and talks under.
+const STICK_GAP_PIXELS := 14.0
 const NAMEPLATE_OFFSET_PIXELS := Vector2(24.0, -40.0)
 const SPEAKER_FONT_SIZE := 30
 const DIALOGUE_FONT_SIZE := 26
@@ -73,6 +76,7 @@ var _lines: PackedStringArray = []
 var _line_index := 0
 var _letters := 0.0
 var _dialogue: Control
+var _name_panel: PanelContainer
 var _speaker: Label
 var _body: RichTextLabel
 var _dialogue_body: RichTextLabel
@@ -119,6 +123,7 @@ func _ready() -> void:
 	get_node("/root/GameSettings").bindings_changed.connect(_on_bindings_changed)
 	_build_dialogue()
 	_build_floating_text()
+	_fit_dialogue()
 	if not starts_with_closed_eyes:
 		return
 	_eyes = ColorRect.new()
@@ -305,6 +310,7 @@ func say(lines: PackedStringArray, floating: bool = false, allow_movement: bool 
 	_reminder.text = ""
 	_reminder_speech_seconds = 0.0
 	_dialogue.visible = not floating
+	_layout_dialogue()
 	_floating_body.visible = floating
 	_show_line()
 
@@ -503,6 +509,7 @@ func _build_objective() -> void:
 ## The player can swap between the touch and PC controls during a lesson.
 func _on_bindings_changed() -> void:
 	_fit_objective_width()
+	_fit_dialogue()
 	_render_objective()
 
 
@@ -540,6 +547,7 @@ func _build_dialogue() -> void:
 	paper.add_child(_dialogue_body)
 	_body = _dialogue_body
 	var name_panel := PanelContainer.new()
+	_name_panel = name_panel
 	name_panel.add_theme_stylebox_override("panel", UI_STYLES.DIALOGUE_NAMEPLATE)
 	_dialogue.add_child(name_panel)
 	name_panel.position = NAMEPLATE_OFFSET_PIXELS
@@ -573,12 +581,43 @@ func _build_dialogue() -> void:
 	_dialogue.hide()
 
 
+## Text, nameplate and continue icon grow with the box on touch.
+func _fit_dialogue() -> void:
+	var grow := UI_STYLES.dialogue_scale()
+	var text_size := roundi(DIALOGUE_FONT_SIZE * grow)
+	_dialogue_body.add_theme_font_size_override("normal_font_size", text_size)
+	_speaker.add_theme_font_size_override("font_size", roundi(SPEAKER_FONT_SIZE * grow))
+	_name_panel.position = NAMEPLATE_OFFSET_PIXELS * Vector2(1.0, grow)
+	_continue_hint.size = CONTINUE_ICON_SIZE_PIXELS * grow
+	_continue_hint.position = CONTINUE_OFFSET_PIXELS * grow
+	var floating_size := roundi(FLOATING_FONT_SIZE * grow)
+	_floating_body.add_theme_font_size_override("normal_font_size", floating_size)
+	_layout_dialogue()
+
+
 func _layout_dialogue() -> void:
-	var width := minf(DIALOGUE_SIZE_PIXELS.x, _root.size.x - DIALOGUE_SIDE_MARGIN_PIXELS * 2.0)
-	_dialogue.offset_left = -width * 0.5
-	_dialogue.offset_right = width * 0.5
-	_dialogue.offset_top = -DIALOGUE_SIZE_PIXELS.y - DIALOGUE_BOTTOM_MARGIN_PIXELS
+	var box := DIALOGUE_SIZE_PIXELS * UI_STYLES.dialogue_scale()
+	var from := DIALOGUE_SIDE_MARGIN_PIXELS
+	if _allow_movement and TOUCH_UI.enabled():
+		from = maxf(from, _stick_edge() + STICK_GAP_PIXELS)
+	var to := _root.size.x - DIALOGUE_SIDE_MARGIN_PIXELS
+	var width := minf(box.x, to - from)
+	# Centred unless that would put the box over the stick.
+	var left := clampf((_root.size.x - width) * 0.5, from, to - width) - _root.size.x * 0.5
+	_dialogue.offset_left = left
+	_dialogue.offset_right = left + width
+	_dialogue.offset_top = -box.y - DIALOGUE_BOTTOM_MARGIN_PIXELS
 	_dialogue.offset_bottom = -DIALOGUE_BOTTOM_MARGIN_PIXELS
+
+
+## Right edge of the stick where the player keeps it; none when they moved it off the left half.
+func _stick_edge() -> float:
+	var bounds := MOBILE_LAYOUT.safe_bounds(self)
+	var values := MOBILE_LAYOUT.entry(get_node("/root/GameSettings"), MOBILE_LAYOUT.MOVE)
+	var radius: float = MOBILE_LAYOUT.DEFAULTS[MOBILE_LAYOUT.MOVE][2] * values.scale * 0.5
+	var center := clampf(values.center.x, radius, bounds.size.x - radius)
+	var edge := bounds.position.x + center + radius
+	return edge if edge < _root.size.x * 0.5 else 0.0
 
 
 func _build_floating_text() -> void:

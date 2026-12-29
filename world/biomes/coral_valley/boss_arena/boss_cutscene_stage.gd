@@ -111,11 +111,11 @@ func play_dialogue(timeline_path: String) -> bool:
 	):
 		push_warning("BossCutsceneStage: cannot play dialogue %s" % timeline_path)
 		return false
-	ProjectSettings.set_setting("dialogic/layout/default_style", UI_STYLES.DIALOGUE_STYLE_PATH)
+	ProjectSettings.set_setting("dialogic/layout/default_style", UI_STYLES.dialogue_style_path())
 	ProjectSettings.set_setting("dialogic/layout/end_behaviour", DIALOGUE_LAYOUT_KEEP_HIDDEN)
 	var styles: Node = dialogic.call(&"get_subsystem", "Styles")
 	if is_instance_valid(styles):
-		styles.call(&"change_style", UI_STYLES.DIALOGUE_STYLE_PATH)
+		UI_STYLES.use_dialogue_style(styles)
 	_talking = true
 	dialogic.connect(&"timeline_ended", _on_timeline_ended, CONNECT_ONE_SHOT)
 	dialogic.call(&"start", timeline_path)
