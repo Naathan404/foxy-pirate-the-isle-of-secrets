@@ -307,7 +307,7 @@ blast_damage_hp = 6.0
 touch_trigger_radius_meters = 0.0
 
 [node name="NorthwestGaleBulb" parent="." index="9" unique_id=371318388 instance=ExtResource("gale_bulb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.2941122, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.2941122, -8.5)
 
 [node name="NortheastBlastGourd" parent="." index="10" unique_id=2016852303 instance=ExtResource("mire_spore_pod")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.2941122, -1.5)

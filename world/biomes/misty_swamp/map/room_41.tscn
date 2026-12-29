@@ -207,7 +207,7 @@ transform = Transform3D(2.1922, 0, 0, 0, 2.1922, 0, -0, 0, 2.1922, 16.697, 0.294
 water_contact = 1
 
 [node name="Tree07" parent="Forest" instance=ExtResource("tree_04")]
-transform = Transform3D(1.8385, 0, 0, 0, 1.8385, 0, -0, 0, 1.8385, 10.456, 0.294, -0.19423)
+transform = Transform3D(1.8385, 0, 0, 0, 1.8385, 0, -0, 0, 1.8385, 14.4, 0.294, -0.2)
 water_contact = 1
 
 [node name="Tree08" parent="Forest" instance=ExtResource("tree_01")]

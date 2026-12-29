@@ -332,7 +332,7 @@ speed_boost_duration_seconds = 10.0
 respawn_seconds = 12.0
 
 [node name="WestGaleBulb" parent="SpeedPlants" instance=ExtResource("gale_bulb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 0.2941122, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0.2941122, 5.8)
 speed_boost_duration_seconds = 10.0
 respawn_seconds = 12.0
 
@@ -689,7 +689,7 @@ transform = Transform3D(1.0204, 0, 0, 0, 1.0204, 0, -0, 0, 1.0204, 14.667, 0.294
 water_contact = 1
 
 [node name="StiltHouse01" parent="Ruins" instance=ExtResource("city_stilt_house_b")]
-transform = Transform3D(1.0081, 0, 0, 0, 1.0081, 0, -0, 0, 1.0081, -13.463, 0.294, 13.009)
+transform = Transform3D(1.0081, 0, 0, 0, 1.0081, 0, -0, 0, 1.0081, -12.9, 0.294, 13.0)
 water_contact = 1
 
 [node name="Crates02" parent="Ruins" instance=ExtResource("city_crates_b")]
@@ -774,7 +774,7 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -5.16972, 0.119443, 0.1
 [node name="BlastGourds" type="Node3D" parent="."]
 
 [node name="BlastGourd1" parent="BlastGourds" instance=ExtResource("blast_gourd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.294112, 11.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 0.294112, 13.0)
 
 [node name="BlastGourd3" parent="BlastGourds" instance=ExtResource("blast_gourd")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.294112, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 0.294112, 12.0)

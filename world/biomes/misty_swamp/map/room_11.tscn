@@ -239,7 +239,7 @@ position = Vector3(3, 0.2941122, 2)
 position = Vector3(-1, 0.2941122, 13)
 
 [node name="MudHand4" parent="DistrictGimmicks" instance=ExtResource("mud_hand")]
-position = Vector3(11, 0.2941122, 1)
+position = Vector3(9.0, 0.2941122, 0.5)
 
 [node name="MudHand5" parent="DistrictGimmicks" instance=ExtResource("mud_hand")]
 position = Vector3(-1.5, 0.2941122, 3.5)

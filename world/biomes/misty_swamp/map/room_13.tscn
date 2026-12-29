@@ -106,7 +106,7 @@ density = 0.55
 editor_description = "Fog lanterns: three unlit lanterns stand in the thick fog; Foxy lights them to see what waits there, and the monsters' blows put them out."
 
 [node name="LanternEast" parent="DistrictGimmicks" instance=ExtResource("misty_fog_lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.2941122, 4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 0.2941122, 4.5)
 light_radius_meters = 6.5
 
 [node name="LanternMiddle" parent="DistrictGimmicks" instance=ExtResource("misty_fog_lantern")]
@@ -688,7 +688,7 @@ transform = Transform3D(0.95423, 0, 0, 0, 0.95423, 0, -0, 0, 0.95423, 16.349, 0.
 water_contact = 1
 
 [node name="LampPost07" parent="Ruins" instance=ExtResource("city_lamp_post")]
-transform = Transform3D(1.0829, 0, 0, 0, 1.0829, 0, -0, 0, 1.0829, 0.67523, 0.294, 11.443)
+transform = Transform3D(1.0829, 0, 0, 0, 1.0829, 0, -0, 0, 1.0829, -1.8, 0.294, 11.4)
 water_contact = 1
 
 [node name="LampPost08" parent="Ruins" instance=ExtResource("city_lamp_post")]

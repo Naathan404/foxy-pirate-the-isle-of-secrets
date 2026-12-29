@@ -294,7 +294,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.2941122, 14)
 light_radius_meters = 7.5
 
 [node name="WestLantern" parent="FogLanterns" index="3" unique_id=209445577 instance=ExtResource("fog_lantern")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.2941122, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0.2941122, 4.0)
 light_radius_meters = 9.75
 
 [node name="GuardianLantern" parent="FogLanterns" index="4" unique_id=1990823751 instance=ExtResource("fog_lantern")]

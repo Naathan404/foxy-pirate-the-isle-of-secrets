@@ -322,7 +322,8 @@ func _play(animation_name: StringName, restart: bool) -> bool:
 	if animation_player.assigned_animation == animation_name and not restart:
 		return true
 	if restart:
-		animation_player.stop()
+		# Keep the pose: rewinding the old clip would show its frame on a sheet already swapped.
+		animation_player.stop(true)
 	animation_player.play(animation_name)
 	return true
 
