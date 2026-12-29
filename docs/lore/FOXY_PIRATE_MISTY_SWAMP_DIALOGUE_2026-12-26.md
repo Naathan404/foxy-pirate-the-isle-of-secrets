@@ -1,6 +1,7 @@
 # Misty Swamp: thoại của Pico và Seraphina (V4.1)
 
-Chủ dự án duyệt ngày 26/12/2026. Đây là kịch bản đầy đủ, gồm cả các bản **chưa có trong game**.
+Chủ dự án duyệt ngày 26/12/2026; ngày 29/12/2026 chủ dự án viết gọn lại M03, M06, M10 và
+`M10_KEYS2` (số thứ tự trong khóa vì thế có chỗ nhảy). Đây là kịch bản đầy đủ, gồm cả các bản **chưa có trong game**.
 Lời thoại đang chạy nằm trong `dialog/localization/dialogue_{en,vi}.tres`; cách kích hoạt và code ở
 [tài liệu Pico](../gameplay/npcs/pico.md).
 
@@ -39,7 +40,8 @@ hỏi và chỉ chỗ đèn.
 
 **Phòng:** 06.
 
-**Trigger:** Sau lần đầu Foxy gặp Madame Croak.
+**Trigger:** Sau lần đầu Foxy gặp Madame Croak. Câu cuối của bà (`first_meeting_05`) là lời xin lông đuôi, Pico đáp
+ngay câu đó.
 
 **Điều kiện:** Bắt buộc, dùng chung mọi tiến trình.
 
@@ -47,10 +49,8 @@ hỏi và chỉ chỗ đèn.
 
 | Khóa | Người nói | Tiếng Việt | English |
 |---|---|---|---|
-| CROAK_MISTY_M03_001 | Croak | À, cháu bảo con vẹt kia cho ta xin một cọng lông nhé. | Oh, could you ask your parrot friend for a feather? |
 | PICO_MISTY_M03_002 | Pico | Một cọng?! Lần trước bà cũng nói thế đấy! | Just one?! That's what you said last time! |
 | FOXY_MISTY_M03_003 | Foxy | Ông đứng yên đi. Để tôi chọn cho bà ấy một cọng đẹp. | Hold still. I'll pick a nice one for her. |
-| CROAK_MISTY_M03_004 | Croak | Lông đuôi ấy cháu. | A tail feather, dear. |
 | PICO_MISTY_M03_005 | Pico | Tân binh! Ngươi đứng về phe nào thế hả?! | Rookie! Whose side are you on?! |
 
 **Diễn xuất:** Foxy giả vờ tiến lại gần. Pico vội bay ra xa.
@@ -137,7 +137,7 @@ Không xác nhận số phận bất kỳ thành viên nào trong thủy thủ �
 
 **Phòng:** 35, cổng thành phố.
 
-**Trigger:** Sau khi lắp đủ bốn mảnh Đèn Sao và Foxy đã nói xong hai câu star_lit.
+**Trigger:** Sau khi lắp đủ bốn mảnh Đèn Sao và Foxy đã nói xong câu star_lit.
 
 **Điều kiện:** Bắt buộc, dùng chung mọi tiến trình.
 
@@ -145,16 +145,13 @@ Không xác nhận số phận bất kỳ thành viên nào trong thủy thủ �
 
 | Khóa | Người nói | Tiếng Việt | English |
 |---|---|---|---|
-| PICO_MISTY_M06_001 | Pico | Đúng rồi! Hồi lễ hội, cả con phố sáng như thế này đấy! | That's it! The whole street used to light up like this during the festival! |
-| FOXY_MISTY_M06_002 | Foxy | Chắc thủy thủ đoàn của ông chẳng bỏ qua dịp nào để ăn chơi nhỉ? | I bet your crew never missed a good party. |
-| PICO_MISTY_M06_003 | Pico | Nhắc mới nhớ, tên đầu bếp của ta từng để một đàn chim biển chén sạch cả thùng cá. | That reminds me. My cook once let a flock of gulls eat an entire barrel of fish. |
-| FOXY_MISTY_M06_004 | Foxy | Thế mà ông vẫn cho hắn làm đầu bếp à? | And you still let him cook? |
-| PICO_MISTY_M06_005 | Pico | Lần nào hắn kể, đàn chim cũng đông thêm. Lần cuối ta nghe thì đủ che kín mặt trời rồi! | The flock got bigger every time he told that story. By the last telling, there were enough gulls to blot out the sun! |
-| FOXY_MISTY_M06_006 | Foxy | Hahaha! | Ha ha ha! |
+| PICO_MISTY_M06_001 | Pico | Ha! Hồi lễ hội, cả con phố sáng rực thế này đấy! Thủy thủ đoàn của ta chẳng bỏ lỡ lần nào. | Ha! The whole street used to light up like this during the festival! My crew never missed one. |
+| FOXY_MISTY_M06_002 | Foxy | Chắc lại kéo nhau đến ăn chực chứ gì? | Let me guess. You were all there for the free food? |
+| PICO_MISTY_M06_003 | Pico | Ăn chực gì chứ! Tên đầu bếp của ta từng để đàn chim biển chén sạch cả thùng cá. Lần nào hắn kể, đàn chim cũng đông thêm. Lần cuối thì che kín cả mặt trời! | Free food?! My cook once let a flock of gulls eat an entire barrel of fish. The flock got bigger every time he told the story. By the last telling, it blotted out the sun! |
+| FOXY_MISTY_M06_004 | Foxy | Hahaha! Thế mà ông vẫn cho hắn làm đầu bếp à? | Ha ha ha! And you still let him cook? |
 | PICO_MISTY_M06_007 | Pico | ...Ngươi thấy buồn cười thật à? | ...You really think that's funny? |
-| FOXY_MISTY_M06_008 | Foxy | Chứ sao! Thế lỡ tôi lạc trong sương thì ai thắp đèn cho tôi? | Of course! So if I get lost in the mist, who's going to light a lantern for me? |
-| PICO_MISTY_M06_009 | Pico | Ta chứ ai! Không thắp được thì ta gọi. Gọi đến khi nào ngươi nghe thấy thì thôi. | Me, obviously! If I can't light one, I'll call for you until you hear me. |
-| FOXY_MISTY_M06_010 | Foxy | Với cái giọng của ông thì chắc cả hòn đảo nghe thấy mất! | With that voice of yours, the whole island's going to hear you! |
+| FOXY_MISTY_M06_008 | Foxy | Chứ sao! Này, thế lỡ tôi lạc trong sương thì ông nhớ gọi tôi đấy nhé! | Of course! Hey, if I ever get lost in the mist, make sure you call for me! |
+| PICO_MISTY_M06_009 | Pico | Khỏi phải nhắc! Ta sẽ gọi đến khi nào ngươi nghe thấy thì thôi! | You don't have to tell me! I'll keep calling until you hear me! |
 
 **Diễn xuất:**
 
@@ -351,25 +348,17 @@ Foxy bắt đầu nghi ngờ Pico và nhìn lại mục đích của chính mìn
 | Khóa | Người nói | Tiếng Việt | English |
 |---|---|---|---|
 | PICO_MISTY_M10_001 | Pico | Foxy! Ta đếm tới tám trăm rồi đấy! ...Ngươi có bị thương ở đâu không? | Foxy! I counted all the way to eight hundred! ...Are you hurt? |
-| FOXY_MISTY_M10_002 | Foxy | Tôi không sao. | I'm fine. |
-| PICO_MISTY_M10_003 | Pico | Sao thế? Có chuyện gì trong đó à? | What's wrong? Did something happen in there? |
-| FOXY_MISTY_M10_004 | Foxy | Bà ấy nói con mình đang chờ ở nhà. Bà ấy đã hứa sẽ trở về. | She said her child was waiting at home. She'd promised to come back. |
-| PICO_MISTY_M10_005 | Pico | Người ở lại cứ nghĩ ngày mai người mình chờ sẽ trở về. | When you're the one waiting, you keep thinking they'll come home tomorrow. |
-| FOXY_MISTY_M10_006 | Foxy | Sao ông biết? | How would you know? |
-| PICO_MISTY_M10_007 | Pico | Ta đoán thôi. | Just a guess. |
-| FOXY_MISTY_M10_008 | Foxy | Bà ấy cần chìa khóa để cứu con. Còn tôi chỉ muốn được nổi danh. | She needed that key to save her child. I just wanted to make a name for myself. |
-| FOXY_MISTY_M10_009 | Foxy | Bà ấy đâu phải kẻ như Blubberbeard. | She wasn't like Blubberbeard. |
-| FOXY_MISTY_M10_010 | Foxy | Khoan đã... Bà ấy từng là người. Vậy những con quái vật tôi đã đánh cũng từng là người sao? | Wait... She was a person once. Were all those monsters I've fought people, too? |
-| PICO_MISTY_M10_011 | Pico | ...Chắc vậy. | ...Probably. |
-| FOXY_MISTY_M10_012 | Foxy | Ông biết chuyện này từ trước rồi, đúng không? | You already knew, didn't you? |
-| PICO_MISTY_M10_013 | Pico | Về thôi, Foxy. Trời lạnh rồi. | Come on, Foxy. It's getting cold. |
-| FOXY_MISTY_M10_014 | Foxy | Ông vẫn chưa trả lời tôi. | You still haven't answered me. |
+| FOXY_MISTY_M10_002 | Foxy | Tôi không sao. Bà ấy chỉ muốn cứu con mình thôi. Đến tận lúc đó vẫn nghĩ con đang đợi ở nhà. | I'm fine. She just wanted to save her child. Even at the end, she still thought her child was waiting back home. |
+| PICO_MISTY_M10_005 | Pico | Chờ lâu đến mấy, người ta vẫn cứ hy vọng ngày mai sẽ gặp lại nhau. ...Ta đoán thế. | No matter how long you've waited, you still hope tomorrow will be the day you see them again. ...I suppose. |
+| FOXY_MISTY_M10_010 | Foxy | Bà ấy đâu giống Blubberbeard. Khoan đã... Vậy những con quái vật ngoài kia cũng từng là người sao? | She wasn't like Blubberbeard. Wait... Were all those monsters out there people once, too? |
+| PICO_MISTY_M10_011 | Pico | ...Có lẽ vậy. | ...Perhaps. |
+| FOXY_MISTY_M10_012 | Foxy | Ông biết chuyện này từ trước rồi, đúng không? | You knew about this all along, didn't you? |
+| PICO_MISTY_M10_013 | Pico | ...Về thôi, Foxy. Trời lạnh rồi. | ...Come on, Foxy. It's getting cold. |
 
 **Diễn xuất bắt buộc:**
 
 - Câu 001 bắt đầu bằng giọng trách móc vui vẻ. Khi nhận thấy vẻ mặt Foxy, Pico chuyển sang lo lắng.
-- Sau câu 008, Pico định nói gì đó nhưng lại thôi. Chèn một khoảng lặng trước khi Foxy tiếp tục câu 009.
-- Sau câu 009, Foxy nhìn lại phía phòng Boss rồi mới nhận ra chân tướng ở câu 010.
+- Sau câu 005, Foxy nhìn lại phía phòng Boss rồi mới nói câu 010.
 - Pico tránh ánh mắt Foxy khi trả lời câu 011.
 - Foxy không nổi giận ở câu cuối. Cậu chỉ nhận ra Pico đang cố tình né tránh.
 
@@ -406,16 +395,11 @@ Khoảng lặng sau câu 008 là một nhịp diễn xuất riêng, không cần
 
 | Khóa | Người nói | Tiếng Việt | English |
 |---|---|---|---|
-| PICO_MISTY_M10_KEYS2_001 | Pico | ...Để khi khác đi, Foxy. | ...Not now, Foxy. |
-| FOXY_MISTY_M10_KEYS2_002 | Foxy | Được rồi. Nhưng tôi muốn tìm hiểu xem có cách nào giúp họ không. | All right. But I want to find out if there's a way to help them. |
-| PICO_MISTY_M10_KEYS2_003 | Pico | Ngươi vẫn muốn tiếp tục chuyến đi chứ? | You still want to keep going, don't you? |
-| FOXY_MISTY_M10_KEYS2_004 | Foxy | Tất nhiên. Tôi còn chưa trở thành hải tặc huyền thoại mà. | Of course. I'm not a legendary pirate yet. |
-| FOXY_MISTY_M10_KEYS2_005 | Foxy | Khi xong chuyện ở đây, ông có muốn cùng tôi ra khơi không? | When we're done here, would you like to sail with me? |
-| PICO_MISTY_M10_KEYS2_006 | Pico | Cùng ngươi á? | With you? |
-| FOXY_MISTY_M10_KEYS2_007 | Foxy | Ừ. Nhưng lần này tôi làm thuyền trưởng nhé. | Yeah. But I'm the captain this time. |
-| PICO_MISTY_M10_KEYS2_008 | Pico | Cứ tìm hết chìa khóa trước đi, tân binh. | Let's find those keys first, rookie. |
+| FOXY_MISTY_M10_KEYS2_002 | Foxy | Tôi vẫn muốn trở thành hải tặc huyền thoại. Nhưng giờ tôi cũng muốn tìm cách giúp những người ở đây. | I still want to become a legendary pirate. But now I want to find a way to help the people here, too. |
+| FOXY_MISTY_M10_KEYS2_005 | Foxy | À này, khi xong chuyện trên đảo, ông ra khơi cùng tôi nhé? Lần này tôi làm thuyền trưởng! | Oh, and when we're done here, how about sailing with me? I'm the captain this time! |
+| PICO_MISTY_M10_KEYS2_006 | Pico | Cùng ngươi á? ...Cứ tìm hết chìa khóa trước đi, tân binh! | With you? ...Let's find those keys first, rookie! |
 
-**Diễn xuất:** Pico bất ngờ và vui trước lời mời, nhưng không nhận lời hẳn.
+**Diễn xuất:** Có một khoảng lặng sau câu cuối của bản thường rồi Foxy mới nói tiếp câu 002. Pico bất ngờ và vui trước lời mời, nhưng không nhận lời hẳn.
 
 **Quy tắc:** Nếu lời mời đã xuất hiện ở đây, không phát lại cảnh mời Pico ra khơi tại Vịnh Lưu Lạc hoặc bất kỳ khu vực nào khác.
 

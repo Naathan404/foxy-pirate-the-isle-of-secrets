@@ -45,7 +45,7 @@ mang đủ thì bà lấy đúng số đó, thuốc sôi và cửa hàng ở `ro
   không có `croak_order_given` thì cửa hàng vẫn mở như trước, và nói chuyện với bà một lần là bà nhờ tìm hoa sen sương.
 - Rời phòng hoặc gục giữa thoại thì không mất nguyên liệu và chưa tính xong.
 - Nhiệm vụ phụ `croak_order` ghi lại số lượng ở từng bước: đổi `first_order` thì sửa cả
-  `story_quests.tres`, chữ `CROAK_ORDER_STEP_*` và câu `first_meeting_06`, `waiting_*`.
+  `story_quests.tres`, chữ `CROAK_ORDER_STEP_*` và câu `first_meeting_03`, `waiting_*`.
 - Thoại theo cốt truyện Misty §5: mẻ thuốc là để cho mấy người bị thương đã hẹn hôm sau quay lại lấy.
   Thuốc vừa ra màu lạ là bà bỏ mặc họ để thử công thức mới, và vẫn tưởng mới hẹn hôm qua. Không
   nói rõ họ là ai, không để ai giải thích chấp niệm của bà.

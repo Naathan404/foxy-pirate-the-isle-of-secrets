@@ -46,8 +46,8 @@ const BEATS := {
 	"PICO_MISTY_M03_005": Beat.DODGE,
 	"FOXY_MISTY_M05_002": Beat.PAUSE,
 	"FOXY_MISTY_M07_006": Beat.PAUSE,
-	"FOXY_MISTY_M10_009": Beat.PAUSE,
 	"FOXY_MISTY_M10_010": Beat.LOOK_BACK,
+	"FOXY_MISTY_M10_KEYS2_002": Beat.PAUSE,
 }
 
 const FLIGHT_SECONDS := 2.0
@@ -316,7 +316,6 @@ func _play(cue: Dictionary) -> void:
 	ui.starts_with_closed_eyes = false
 	scene.add_child(ui)
 	ui.speech_changed.connect(pico.set_speaking)
-	_connect_guest(room, ui)
 	await _bring_together(room, flag, pico, player)
 	if not is_instance_valid(ui):
 		return
@@ -465,12 +464,6 @@ func _spawn_waiting_pico(room: Node) -> void:
 	_waiting_pico = (load(PICO_PATH) as PackedScene).instantiate() as Node3D
 	_waiting_scene.add_child(_waiting_pico)
 	_waiting_pico.global_position = spot.global_position
-
-
-## Madame Croak moves her mouth for her own lines.
-func _connect_guest(room: Node, ui: CanvasLayer) -> void:
-	for node in room.find_children("*", "CroakNpc", true, false):
-		ui.guest_speech_changed.connect((node as CroakNpc).croak_visual.set_talking)
 
 
 func _campfire_points(room: Node) -> Array[Vector3]:

@@ -2,8 +2,6 @@ extends CanvasLayer
 ## Tutorial reuses inventory fonts and the existing dialogue paper/nameplate.
 
 signal dialogue_finished
-## Someone who is neither Foxy nor Pico starts or stops talking, e.g. Madame Croak.
-signal guest_speech_changed(active: bool)
 signal speech_changed(active: bool, mood: PICO_MOODS.Mood)
 ## Emitted during `open_eyes()` once the eyelids no longer hide the scene.
 signal eyes_nearly_open
@@ -59,7 +57,6 @@ const FOXY_PREFIX := "FOXY_"
 const FOXY_NAME := "DIALOGUE_NAME_FOXY"
 const PICO_NAME := "DIALOGUE_NAME_PICO"
 const GUEST_NAMES := {
-	"CROAK_": "DIALOGUE_NAME_CROAK",
 	"MOTHER_": "DIALOGUE_NAME_MISTY_MOTHER",
 	"FATHER_": "DIALOGUE_NAME_MISTY_FATHER",
 	"CHILD_": "DIALOGUE_NAME_MISTY_CHILD",
@@ -101,7 +98,6 @@ var _eyes: ColorRect
 var _veil: ColorRect
 var _root: Control
 var _speech_active := false
-var _guest_speech_active := false
 var _speech_mood := PICO_MOODS.Mood.NORMAL
 var _reminder_speech_seconds := 0.0
 var _typing_sound: TYPING_SOUND
@@ -441,7 +437,6 @@ func _format_input_hints(text: String) -> String:
 
 
 func _set_speech_active(active: bool) -> void:
-	_set_guest_speech_active(active and _is_guest_line())
 	active = active and _is_pico_line()
 	var mood := (
 		PICO_MOODS.mood_of(_lines[_line_index]) if active and talking else PICO_MOODS.Mood.NORMAL
@@ -461,10 +456,6 @@ func _is_pico_line() -> bool:
 	return not _floating and _speaker_name(_lines[_line_index]) == PICO_NAME
 
 
-func _is_guest_line() -> bool:
-	return talking and _speaker_name(_lines[_line_index]) in GUEST_NAMES.values()
-
-
 func _speaker_name(line: String) -> String:
 	if line.begins_with(FOXY_PREFIX):
 		return FOXY_NAME
@@ -472,13 +463,6 @@ func _speaker_name(line: String) -> String:
 		if line.begins_with(prefix):
 			return GUEST_NAMES[prefix]
 	return PICO_NAME
-
-
-func _set_guest_speech_active(active: bool) -> void:
-	if active == _guest_speech_active:
-		return
-	_guest_speech_active = active
-	guest_speech_changed.emit(active)
 
 
 func _build_objective() -> void:

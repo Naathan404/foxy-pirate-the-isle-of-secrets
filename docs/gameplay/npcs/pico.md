@@ -468,7 +468,7 @@ Lời thoại: [kịch bản V4.1](../../lore/FOXY_PIRATE_MISTY_SWAMP_DIALOGUE_2
 | M03 | 06 | Gặp Bà Croak lần đầu, sau khi bà nhờ việc; bà đã về Vịnh thì không phát | `pico_misty_m03_heard` |
 | M04 | 01 | Nghỉ ở lửa trại (tùy chọn) | `pico_misty_m04_heard` |
 | M05 | 24 | Nhận mảnh Đèn Sao | `pico_misty_m05_heard` |
-| M06 | 35 | Đèn Sao sáng, sau hai câu của Foxy | `pico_misty_m06_heard` |
+| M06 | 35 | Đèn Sao sáng, sau câu của Foxy | `pico_misty_m06_heard` |
 | M07 | 37 | Nghỉ ở lửa trại (tùy chọn) | `pico_misty_m07_heard` |
 | M08 | 02 | Nghỉ ở lửa trại (tùy chọn); chưa nghe M04 thì dùng `M08_NEW` | `pico_misty_m08_heard` |
 | M09 | 03 | Lần đầu vào phòng, Seraphina còn sống | `pico_misty_m09_heard` |
@@ -485,7 +485,7 @@ Lời thoại: [kịch bản V4.1](../../lore/FOXY_PIRATE_MISTY_SWAMP_DIALOGUE_2
 - Rời phòng, tải lại hoặc gục giữa chừng thì cảnh **không** được tính là đã nghe. M02, M03, M05, M06 phát
   lại khi trở lại phòng, M04, M07, M08 khi nghỉ lại.
 - `PicoTalkSpot` (phòng 01, 02, 24) là chỗ Pico đứng; `subject` là thứ hai người nói tới.
-- Khung thoại đọc người nói từ đầu khóa: `FOXY_`, `CROAK_`, còn lại là Pico.
+- Khung thoại đọc người nói từ đầu khóa: `FOXY_`, các tên trong `GUEST_NAMES`, còn lại là Pico.
 
 ### Pico bay vào, đậu và bay ra
 
