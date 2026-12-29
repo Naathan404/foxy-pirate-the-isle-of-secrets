@@ -311,6 +311,15 @@ nay có một trò riêng, không phòng nào khác có.
   0,6 giây, hạ con này thì sang con khác. Không có quái thì quay sang Foxy; lội xuống bùn là thoát.
 - 18 giây sau có tổ mới. Thay ba Bầu Nổ cũ của phòng.
 
+**11, 28 · Tay Bùn** — Dùng chung · `misty_mud_hand` (29/12/2026, thay mạch phun mượn của Coral)
+- Sáu ổ bùn mỗi phòng. Khi còn quái, `MistyGimmickClock` cho từng ổ sủi bọt lần lượt (11: 3,5 s; 28: 3 s). Phòng sạch quái thì yên.
+- Sủi bọt 1,6 giây rồi tay bùn trồi lên, nắm chân mọi kẻ đứng trong 1,8 m: cả Foxy lẫn quái. Không gây sát thương. Bỏ qua Đom Đóm đang bay.
+- Quái bị giữ 2,5 giây, đứng yên chịu đòn. Foxy bị giữ thì không lướt được, vẫn đánh được; vung vũ khí 2 lần là thoát.
+- Hình tay bùn và bọt bùn là hình tạm.
+
+**25 · Chuông Neo** — Dùng chung · Raid · `misty_anchor_bell` (29/12/2026, thay cột thu lôi mượn của Coral)
+- Hai chuông ở bờ nam, đông và tây. Đánh chuông thì quái trong 9 m choáng 2 giây; 10 giây sau đánh lại được.
+
 **26 · Bướu Rễ Siết** — Dùng chung · Raid · `misty_root_knot`
 - Đánh vào bướu: rễ phóng ra, kéo mọi quái trong 9 m về cách bướu 2 m và giữ 2,5 giây. Kéo được cả
   Dây Leo (Móc Thủy Triều thì không). Nghỉ 12 giây. Không có quái trong tầm thì không tốn lượt.

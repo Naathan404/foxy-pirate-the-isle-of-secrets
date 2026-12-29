@@ -22,6 +22,7 @@ const SCENES = {
 	blood_vent: "res://world/gimmick/misty_mechanisms/misty_blood_vent.tscn",
 	blood_rock: "res://world/gimmick/misty_mechanisms/misty_blood_rock.tscn",
 	blood_tide: "res://world/gimmick/misty_mechanisms/misty_blood_tide.tscn",
+	mud_hand: "res://world/gimmick/misty_mechanisms/misty_mud_hand.tscn",
 	spear_lane: "res://world/gimmick/misty_mechanisms/misty_spear_lane.tscn",
 	root_wall: "res://world/gimmick/misty_mechanisms/misty_root_wall.tscn",
 	spore_sac: "res://world/gimmick/misty_mechanisms/misty_spore_sac.tscn",

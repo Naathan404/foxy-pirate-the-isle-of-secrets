@@ -147,7 +147,7 @@ Làm theo skill `raid-room`, thêm các điểm riêng của Misty:
 Node `MistyGimmickClock` gọi `set_off()` của từng gimmick trong danh sách, lần lượt, theo `first_delay_seconds`
 và `interval_seconds`. Chỉ đếm khi phòng còn quái sống, nên không quấy lúc Foxy đi qua phòng đã dọn. Gimmick tự
 chạy phải báo trước (1,6 giây) và không trừ lượt dùng của người chơi. Đang dùng ở 19, 20, 26, 27; ba vạch giáo ở 14
-và mạch phun ở 28 tự lặp theo nhịp riêng. Đặt gimmick trong tầm quái đi tới, không sát mép đảo.
+tự lặp theo nhịp riêng; ổ Tay Bùn ở 11 và 28 do `MistyGimmickClock` gọi. Đặt gimmick trong tầm quái đi tới, không sát mép đảo.
 
 ## Mẫu ghép theo loại phòng
 

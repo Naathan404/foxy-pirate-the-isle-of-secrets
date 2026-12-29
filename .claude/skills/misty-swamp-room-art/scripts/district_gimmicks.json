@@ -31,48 +31,6 @@
       ]
     },
     "11": {
-      "storm": {
-        "note": "Bubbling sailor graves: three beats of small vents on a fixed rhythm. They hurt Foxy and the mushrooms alike, teaching the player to read warning rings and lure enemies in.",
-        "profile": "misty_grave_geyser",
-        "targeting": "pattern",
-        "set": {
-          "initial_delay_seconds": 3,
-          "min_interval_seconds": 2.8,
-          "max_interval_seconds": 2.8
-        },
-        "pattern": [
-          [
-            [
-              -6,
-              -6
-            ],
-            [
-              9,
-              9
-            ]
-          ],
-          [
-            [
-              -8,
-              9
-            ],
-            [
-              6,
-              -6
-            ]
-          ],
-          [
-            [
-              -1,
-              13
-            ],
-            [
-              -12,
-              -1
-            ]
-          ]
-        ]
-      },
       "pieces": [
         {
           "name": "GhostHaulers",
@@ -81,8 +39,57 @@
             18,
             -8
           ]
+        },
+        {
+          "name": "MudHand1",
+          "kind": "mud_hand",
+          "at": [
+            -6,
+            -6
+          ]
+        },
+        {
+          "name": "MudHand2",
+          "kind": "mud_hand",
+          "at": [
+            3,
+            2
+          ]
+        },
+        {
+          "name": "MudHand3",
+          "kind": "mud_hand",
+          "at": [
+            -1,
+            13
+          ]
+        },
+        {
+          "name": "MudHand4",
+          "kind": "mud_hand",
+          "at": [
+            11,
+            1
+          ]
+        },
+        {
+          "name": "MudHand5",
+          "kind": "mud_hand",
+          "at": [
+            -1.5,
+            3.5
+          ]
+        },
+        {
+          "name": "MudHand6",
+          "kind": "mud_hand",
+          "at": [
+            9,
+            9
+          ]
         }
-      ]
+      ],
+      "note": "Mud hands that grip whoever stands there, set off in turn by the room's GimmickClock (kept by hand); a skiff of mist"
     },
     "12": {
       "note": "Rafts on winches (misty_new_gimmicks.md): a lagoon cuts off the south-west islet and its chest. Turning a winch flips its raft and the rafts beside it; float all three to cross",
@@ -737,41 +744,39 @@
       ]
     },
     "25": {
-      "note": "Lightning rods on the stilt platforms",
+      "note": "Mooring bells of the stilt village: ringing one stuns the raiders near it",
       "pieces": [
         {
-          "name": "WestRod",
-          "kind": "lightning_rod",
+          "name": "WestBell",
+          "kind": "anchor_bell",
           "at": [
             -11,
             8
-          ]
+          ],
+          "set": {
+            "echo_meters": 9,
+            "echo_seconds": 1.5,
+            "rest_seconds": 8.5,
+            "holds_pillars": "false",
+            "stun_seconds": 2
+          }
         },
         {
-          "name": "EastRod",
-          "kind": "lightning_rod",
+          "name": "EastBell",
+          "kind": "anchor_bell",
           "at": [
             11,
             8
-          ]
+          ],
+          "set": {
+            "echo_meters": 9,
+            "echo_seconds": 1.5,
+            "rest_seconds": 8.5,
+            "holds_pillars": "false",
+            "stun_seconds": 2
+          }
         }
-      ],
-      "storm": {
-        "note": "During the raid the storm charges one rod at a time; lure raiders next to the glowing rod.",
-        "profile": "rod_lightning",
-        "targeting": "rods",
-        "stage": "Raid/Stage",
-        "first_wave": 1,
-        "rods": [
-          "WestRod",
-          "EastRod"
-        ],
-        "set": {
-          "initial_delay_seconds": 3,
-          "min_interval_seconds": 5,
-          "max_interval_seconds": 6.5
-        }
-      }
+      ]
     },
     "27": {
       "note": "Sleep spores (misty_new_gimmicks.md): hit a sac and everyone in 3.5 m sleeps 2 s; bursts chain to sacs within 4 m. Pairs sit on the approach lanes so a wave can be put to sleep before it reaches the pillar",

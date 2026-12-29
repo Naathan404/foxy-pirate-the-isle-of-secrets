@@ -52,7 +52,7 @@ Tuyến chính:
 
 | Phòng | Loại | Vai trò | Gimmick | Độ khó | Dựng |
 | --- | --- | --- | --- | --- | --- |
-| 11 | Gimmick | Ngắm cảnh + dạy | Bãi mộ gỗ thủy thủ, nấm lân quang dẫn mắt. Ba nhịp **mộ sủi**: mạch phun nhỏ theo nhịp cố định (PATTERN, 2,8 s), 0,5 máu, báo trước 1,6 s. Ba Nấm có sẵn: dạy người chơi đọc vòng báo trước và dụ Nấm vào vòng | ★1 | ✔ |
+| 11 | Gimmick | Ngắm cảnh + dạy | Bãi mộ gỗ thủy thủ, nấm lân quang dẫn mắt. Sáu ổ **Tay Bùn** sủi bọt lần lượt khi còn quái, nắm chân ai đứng đó (không mất máu): dạy người chơi đọc vòng báo trước và dụ Nấm vào | ★1 | ✔ |
 | 24 | Raid | Dùng chung | Raid 4 đợt như cũ. Thêm mộ sủi nhịp chậm **trong lúc Raid** (từ đợt 2): dụ quái vào vòng để mạch phun đánh hộ | ★4 | ✔ |
 | 41 | Trung gian | Giải đố | Giữ ba trụ Duy Trì bắn cung. Thêm xác thuyền làm dấu mốc. Không quái mới: nghỉ sau Raid 24 | ★2 | (giữ) |
 
@@ -77,7 +77,7 @@ Tuyến chính:
 | Phòng | Loại | Vai trò | Gimmick | Độ khó | Dựng |
 | --- | --- | --- | --- | --- | --- |
 | 34 | Trung gian | Ngắm cảnh | Nhà sàn đứng trong nước chàm, dây phơi, nôi. Giữ nhiệm vụ hạ quái lấy rương | ★1 | ✔ prop |
-| 25 | Raid | Dùng chung | Giữ sương dày + ba Đèn Soi Sương (quái dập đèn, Foxy thắp lại). Thêm **Cột thu lôi**: bão chọn một cột, dụ quái đứng cạnh | ★4 | ✔ |
+| 25 | Raid | Dùng chung | Giữ sương dày + ba Đèn Soi Sương (quái dập đèn, Foxy thắp lại). Hai **Chuông Neo**: đánh chuông làm choáng quái quanh đó | ★4 | ✔ |
 | 12 | Gimmick | Hỗ trợ | Giữ dải bùn xen bờ khô. Thêm hai Bầu Nổ trên bờ khô: bắn qua bùn vào quái đứng bên kia | ★2 | ✔ |
 
 ### Phố lễ hội (35, 36, 22)
@@ -159,12 +159,10 @@ Kiểm tra:
 
 | Phòng | Số vòng / 20 s | Ghi chú |
 | --- | --- | --- |
-| 11 | 12 | Nhịp cố định, 0,5 máu |
 | 44 | 16 | Nhịp cố định, học được, 1 máu |
 | 14 | 10 | Quanh Foxy (bản đầu 4: quá nhẹ cho ★5) |
 | 22 | 4 | Quanh Foxy, thêm áp lực khi giữ trụ |
 | 24 | 5 / 60 s | Raid, từ đợt 2 (đo với quái bị hạ mỗi 3 s; Raid thật dài hơn nên nhiều vòng hơn) |
-| 25 | 2–3 / 40–60 s | Raid; cột nạp sét rồi mới đánh |
 
 ## 5. Lore nháp (chờ người phụ trách lore duyệt, KHÔNG đưa vào game)
 
