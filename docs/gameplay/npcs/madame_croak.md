@@ -57,7 +57,8 @@ câu tạm biệt. Việc này dẫn người chơi tới phòng 16, ngay dướ
 
 - Bông hoa: `world/gimmick/mist_lotus/`, trên mặt nước cạnh cầu bắc của phòng 16. Là nụ tới khi giải xong
   phòng 16; chỉ hái được khi bà đã nhờ.
-- Hái xong Pico tới nói một câu rồi mang hoa về (`PicoMistyEncounter.croak_lotus`), Foxy nhận sổ ngay.
+- Hái xong Pico tới nói hai câu rồi mang hoa về (`PicoMistyEncounter.croak_lotus`), Foxy nhận sổ ngay.
+  Câu sau nhắc Foxy ghé bà mua thuốc và nâng cấp; cửa hàng đã mở từ việc đầu tiên, hoa không mở thêm món nào.
   Thoát game giữa lúc đó thì Pico tới lại khi Foxy trở lại phòng 16.
 - Cờ: `croak_lotus_asked`, `croak_lotus_picked`, `croak_lotus_sent`. Nhiệm vụ phụ: `croak_lotus`.
 - Save cũ đã xong việc đầu tiên: sổ khóa lại tới khi đưa hoa.

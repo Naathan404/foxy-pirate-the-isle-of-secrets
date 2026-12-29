@@ -440,15 +440,21 @@ Trạng thái dựng lại từ cờ mỗi lần vào `room_05`, nên sống qua
   nó (`shown_on_hud` của `StoryQuest`). Hỏi Silas xong, thẻ "Nhiệm vụ mới: Mở Cổng Thủy Triều" mới hiện.
 - Cổng mở khi cảnh P06 còn chờ thì các cảnh đó bị bỏ, khóa phòng được gỡ và P09 phát như thường.
 
-## Misty Swamp — Pico dạy thực vật đầm lầy
+## Misty Swamp — Pico dạy về bùn (phòng 29)
 
 Script `gameplay/npcs/pico/pico_misty_plants_guide.gd` gắn vào node `PicoMistyPlantsGuide`
-của `room_29.tscn`. Lần đầu Foxy vào phòng (sau loading), Pico bay tới, khóa điều khiển và
-cửa, nói về bùn (chậm hẳn, không lướt được), lấy Bông Bật Gió làm ví dụ (chém 3 nhát để tăng
-tốc, băng qua bùn như đất khô và không bị nọc quái làm chậm vài giây), rồi dặn Foxy tự thử các loại cây khác. Xong thì đặt
-story flag `pico_misty_plants_taught`, trả điều khiển và Pico bay đi. Lời thoại: khóa
-`PICO_MISTY_PLANTS_*` / `FOXY_MISTY_PLANTS_*` trong `dialog/localization/dialogue_{en,vi}.tres`.
-Số liệu (3 nhát, 5 giây, tốc độ 1,3 lần) lấy từ `gale_bulb.gd`; đổi ở đó thì sửa lời thoại.
+của `room_29.tscn`. Lần đầu vào đầm từ Vịnh, cả cảnh là một mạch:
+
+1. Cái bóng trong sương bảo Foxy quay về rồi trườn đi (`seraphina_mist_warning.gd`).
+2. Script đó gọi `play_after_warning()`: Pico bay xuống ngay, Foxy vẫn bị giữ và cửa vẫn khóa. Pico nói
+   bóng gió về kẻ trong sương, lảng sang chuyện bùn, rồi chỉ Bông Bật Gió vừa mọc lên.
+3. Pico cất cánh, Foxy hỏi với theo. Pico bay khuất thì quái mới trồi lên.
+
+Pico không gọi tên Seraphina và không nói đó là ai. Xong lời dặn thì đặt cờ `pico_misty_plants_taught`.
+Lời thoại: khóa `PICO_MISTY_MIST_*` / `FOXY_MISTY_MIST_*` trong `dialog/localization/dialogue_{en,vi}.tres`.
+
+Lượt chơi không qua cảnh cái bóng (vào phòng từ phía tây, hoặc rời phòng trước khi Pico tới): Pico bay
+xuống khi Foxy tới gần bông hoa, mở đầu bằng hai câu `PICO_MISTY_PLANTS_*` chỉ nói về bùn.
 
 ## Misty Swamp — chuyện kể M02–M10
 

@@ -1,23 +1,29 @@
+class_name PicoMistyPlantsGuide
 extends Node
-## First visit to a Misty Swamp mud room: Pico flies in, warns about the mud and names the Gale
-## Bulb as the first swamp plant, then leaves Foxy to try the others herself.
+## First visit to a Misty Swamp mud room: Pico flies in, warns about the mud and points out the
+## Gale Bulb. SeraphinaMistWarning calls him in right after its scene; otherwise he comes once
+## Foxy nears the plant.
 
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const COMPLETED := &"pico_misty_plants_taught"
 const FLIGHT_SECONDS := 2.0
 const PLANT_START_SCALE := 0.05
 const PLANT_GROW_SECONDS := 0.9
-const INTRO_LINES := [
+## Right after the shape in the mist has left: he dodges the matter and changes the subject.
+const AFTER_WARNING_LINES: PackedStringArray = [
+	"PICO_MISTY_MIST_001",
+	"FOXY_MISTY_MIST_002",
+	"PICO_MISTY_MIST_003",
+]
+## Runs that never met the shape, or left before Pico came.
+const MUD_LINES: PackedStringArray = [
 	"PICO_MISTY_PLANTS_001",
 	"PICO_MISTY_PLANTS_002",
-	"FOXY_MISTY_PLANTS_003",
 ]
-const PLANT_LINES := [
-	"PICO_MISTY_PLANTS_004",
-	"FOXY_MISTY_PLANTS_005",
-	"PICO_MISTY_PLANTS_006",
-	"FOXY_MISTY_PLANTS_007",
-]
+const PLANT_LINES: PackedStringArray = ["PICO_MISTY_MIST_004"]
+## Called after Pico while he is already flying off.
+const PARTING_LINES: PackedStringArray = ["FOXY_MISTY_MIST_005"]
+const PARTING_DELAY_SECONDS := 0.5
 
 @export var room: BaseRoom
 @export var player: Player
@@ -42,6 +48,7 @@ var _manager: Node
 var _ui: CanvasLayer
 var _pico: Node3D
 var _owns_control := false
+var _has_started := false
 var _plant_layers := {}
 
 
@@ -68,12 +75,25 @@ func _begin() -> void:
 		await _manager.state_changed
 		if not _can_continue():
 			return
-	while _can_continue() and not _is_near_plant():
+	while _can_continue() and not _has_started and not _is_near_plant():
 		await get_tree().physics_frame
-	while _can_continue() and _is_fighting():
+	while _can_continue() and not _has_started and _is_fighting():
 		await get_tree().physics_frame
-	if not _can_continue() or _manager.has_story_flag(COMPLETED):
+	if _has_started or not _can_continue():
 		return
+	await _teach(MUD_LINES, PackedStringArray())
+
+
+## Pico comes down at once and talks about the shape Foxy has just met. Returns once he is out
+## of view and Foxy is free again.
+func play_after_warning() -> void:
+	if _has_started or not _can_continue():
+		return
+	await _teach(AFTER_WARNING_LINES, PARTING_LINES)
+
+
+func _teach(intro_lines: PackedStringArray, parting_lines: PackedStringArray) -> void:
+	_has_started = true
 	_owns_control = true
 	player.hold_for_dialogue()
 	player.blocked = true
@@ -93,17 +113,28 @@ func _begin() -> void:
 	_pico.fly_to(perch, FLIGHT_SECONDS)
 	await _pico.landed
 	_pico.face_toward(player.global_position)
-	_ui.say(PackedStringArray(INTRO_LINES))
+	_ui.say(intro_lines)
 	await _ui.dialogue_finished
 	await _grow_plant()
-	_ui.say(PackedStringArray(PLANT_LINES))
+	_ui.say(PLANT_LINES)
 	await _ui.dialogue_finished
 	_manager.set_story_flag(COMPLETED)
-	_restore_control()
-	_ui.hide()
+	if parting_lines.is_empty():
+		_restore_control()
+	_send_pico_off()
+	if not parting_lines.is_empty():
+		await create_tween().tween_interval(PARTING_DELAY_SECONDS).finished
+		_ui.say(parting_lines)
+		await _ui.dialogue_finished
+		_restore_control()
+	if is_instance_valid(_pico):
+		await _pico.tree_exited
+	queue_free()
+
+
+func _send_pico_off() -> void:
 	await _pico.depart_from(player.global_position)
 	_pico.queue_free()
-	queue_free()
 
 
 func _can_continue() -> bool:

@@ -128,7 +128,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.2520962, 2.5)
 respawn_seconds = 12.0
 
 [node name="PicoMistyPlantsGuide" type="Node" parent="." index="11" unique_id=1224500775 node_paths=PackedStringArray("room", "player", "plant")]
-editor_description = "First visit: Pico warns about mud, names the Gale Bulb and tells Foxy to try the other swamp plants. Flag pico_misty_plants_taught."
+editor_description = "First visit: after the shape in the mist, Pico warns about mud and points out the Gale Bulb. Flag pico_misty_plants_taught."
 script = ExtResource("plants_guide")
 room = NodePath("..")
 player = NodePath("../Foxy")
@@ -167,12 +167,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.2521, -1)
 [node name="BossCutsceneStage" type="Node" parent="." index="14" unique_id=260185927]
 script = ExtResource("cutscene_stage")
 
-[node name="SeraphinaMistWarning" type="Node" parent="." index="15" unique_id=7327407 node_paths=PackedStringArray("shade", "stage", "enemies_root")]
-editor_description = "First arrival from the hub: a shape in the mist tells Foxy to turn back, then the room's enemies climb out. Flag seraphina_mist_warning_seen."
+[node name="SeraphinaMistWarning" type="Node" parent="." index="15" unique_id=7327407 node_paths=PackedStringArray("shade", "stage", "enemies_root", "pico_guide")]
+editor_description = "First arrival from the hub: a shape in the mist tells Foxy to turn back, Pico talks it away, then the room's enemies climb out. Flag seraphina_mist_warning_seen."
 script = ExtResource("mist_warning")
 shade = NodePath("../SeraphinaMistShade")
 stage = NodePath("../BossCutsceneStage")
 enemies_root = NodePath("../RoomEnemies")
+pico_guide = NodePath("../PicoMistyPlantsGuide")
 
 [node name="Announcement" type="Node" parent="." index="16" unique_id=110689651]
 script = ExtResource("announcement")

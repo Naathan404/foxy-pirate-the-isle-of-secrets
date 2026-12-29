@@ -1,8 +1,8 @@
 class_name SeraphinaMistWarning
 extends Node
 ## Foxy's first steps into Misty Swamp: a shape in the mist tells her to turn back and slithers
-## off, and only then do the room's enemies climb out of the ground. Plays once per run; later
-## visits find the enemies in place.
+## off, Pico flies down to talk it away, and only once he has left do the room's enemies climb out
+## of the ground. Plays once per run; later visits find the enemies in place.
 
 const SEEN_FLAG := &"seraphina_mist_warning_seen"
 ## Runs that already went past this room do not get its opening afterwards.
@@ -42,6 +42,7 @@ const SHAKE_SECONDS := 0.3
 @export var shade: SeraphinaMistShade
 @export var stage: BossCutsceneStage
 @export var enemies_root: Node3D
+@export var pico_guide: PicoMistyPlantsGuide
 ## The scene starts when Foxy gets this close to the shape's spot.
 @export_range(5.0, 25.0, 0.5, "suffix:m") var trigger_radius_meters: float = 13.5
 @export_range(3.0, 20.0, 0.5, "suffix:m") var talk_distance_meters: float = 9.0
@@ -56,8 +57,8 @@ var _hidden_enemies: Array[EnemyBase] = []
 
 func _ready() -> void:
 	set_physics_process(false)
-	if shade == null or stage == null or enemies_root == null:
-		push_error("SeraphinaMistWarning: assign the shade, the stage and the enemies.")
+	if shade == null or stage == null or enemies_root == null or pico_guide == null:
+		push_error("SeraphinaMistWarning: assign the shade, stage, enemies and Pico's guide.")
 		return
 	if _has_passed():
 		_remove_scene()
@@ -117,7 +118,11 @@ func _play() -> void:
 		await shade.tree_exited
 	if not is_inside_tree():
 		return
+	# Pico takes hold of Foxy in the same frame, so she never gets loose in between.
 	stage.finish(RELEASE_CAMERA_SECONDS)
+	await pico_guide.play_after_warning()
+	if not is_inside_tree():
+		return
 	for enemy in _hidden_enemies:
 		_raise(enemy)
 		await create_tween().tween_interval(RISE_STAGGER_SECONDS).finished
