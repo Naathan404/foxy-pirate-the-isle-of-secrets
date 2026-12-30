@@ -74,27 +74,27 @@ texture_margin_right = 14.0
 
 [sub_resource type="AtlasTexture" id="Atlas_q_slot"]
 atlas = ExtResource("q_slot")
-region = Rect2(133, 93, 962, 1022)
+region = Rect2(54.303, 37.971, 392.778, 417.276)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_e_slot"]
 atlas = ExtResource("e_slot")
-region = Rect2(159, 93, 962, 1022)
+region = Rect2(64.919, 37.971, 392.778, 417.276)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_potion_slot"]
 atlas = ExtResource("potion_slot")
-region = Rect2(140, 42, 966, 1128)
+region = Rect2(57.161, 17.148, 394.411, 460.555)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_space_slot"]
 atlas = ExtResource("space_slot")
-region = Rect2(177, 26, 898, 1151)
+region = Rect2(72.268, 10.616, 366.648, 469.946)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_sub_slot"]
 atlas = ExtResource("sub_slot")
-region = Rect2(152, 139, 945, 963)
+region = Rect2(62.061, 56.753, 385.837, 393.187)
 filter_clip = true
 
 [node name="PlayerHUD" type="CanvasLayer" unique_id=400788151]

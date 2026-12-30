@@ -111,36 +111,42 @@ Số liệu mặc định ở `fog.md`; phòng được phép chỉnh trên inst
 
 | Thứ | Cách hoạt động | Nối |
 | --- | --- | --- |
-| Trụ Duy Trì `misty_sustain_pillar.tscn` | Sáng `light_seconds` sau mỗi đòn; `required_weapon` giới hạn vũ khí | Đưa vào `sustain_pillars` của Trụ Đồng Bộ hoặc `RoomReward`. Khoảng cách giữa các trụ phải đi hoặc bắn kịp trong thời gian sáng |
-| Trụ Dồn Lực `misty_burst_pillar.tscn` | Cần `required_damage` trong `window_seconds` | Đưa vào `burst_pillars`; chỗ đứng rộng quanh trụ |
-| Trụ Đồng Bộ `misty_sync_pillar.tscn` | Đủ mọi điều kiện thì mở `exit_seal`, đặt cờ, sinh rương | `sustain_pillars` / `burst_pillars` / `guardian_pillars`, `exit_seal`, `completion_flag`, `chest_scene` + `chest_marker` |
+| Trụ Duy Trì `misty_sustain_pillar.tscn` | Sáng `light_seconds` sau mỗi đòn, vũ khí hay bùa nào cũng được | Đưa vào `sustain_pillars` của Trụ Đồng Bộ hoặc `RoomReward`. Khoảng cách giữa các trụ phải đi hoặc bắn kịp trong thời gian sáng |
+| Trụ Đồng Bộ `misty_sync_pillar.tscn` | Đủ mọi điều kiện thì mở `exit_seal`, đặt cờ, sinh rương | `sustain_pillars` / `guardian_pillars`, `exit_seal`, `completion_flag`, `chest_scene` + `chest_marker` |
 | Trụ gọi Raid | Chém để bắt đầu trận | Instance `misty_sync_pillar.tscn`, đổi `script` sang `misty_raid_pillar.gd`, gán `stage` |
 | Trụ Hộ Mệnh `misty_guardian_pillar.tscn` | Thủ trụ `defense_seconds` giây | `defense_waves`, `spawn_offsets` tính từ trụ, `lockdown_room`, `reward_scene` + `reward_marker`; sân khô và thoáng bốn phía |
 | Đèn Soi Sương `misty_fog_lantern.tscn` | Đòn Foxy bật/tắt, đòn quái dập | `light_radius_meters` mặc định 5; phòng sương dày đang dùng 7,5–11. Đặt trên hướng quái tiến vào |
 | `ExitSeal` (`world/gimmick/progression/exit_seal.gd`) | Đóng một cửa tới khi mở | `room`, `exit` (Bắc 1, Đông 2, Nam 4, Tây 8), `open_flag`, `hide_path_while_sealed` cho lối bí mật |
 | `RoomReward` (`misty_room_reward.gd`) | Sinh một rương khi đủ điều kiện | `Marker3D` đặt đúng chỗ rương (đất khô, thoáng); `enemies`, `sustain_pillars`, `exit_seal`, `sync_pillar`, `completion_flag`, vàng và vật phẩm. Điều kiện là trụ mà không khóa cửa thì dùng `sync_pillar` (room_30) |
 
-Nhãn trạng thái của trụ (`show_status`) đang là chuỗi tiếng Việt viết cứng trong code; đừng thêm
-nhãn mới kiểu đó (`AGENTS.md`, mục Localization).
+Gimmick không có chữ nổi: trạng thái đọc qua vòng dưới chân và thẻ phím của `GimmickCue`
+([`docs/world/gimmick_cues.md`](../../../../docs/world/gimmick_cues.md)). Không đặt đồ trang trí
+cùng hình với gimmick của phòng.
 
 ### Raid
 
 Làm theo skill `raid-room`, thêm các điểm riêng của Misty:
 
 - Ba kiểu kích hoạt; layout chốt phòng nào dùng kiểu nào:
-  - **Trụ** (26, 27): `Stage.manual_activation = true`, `locks_room = true`. Không có cổng đá;
-    cửa chỉ bị khóa vô hình.
-  - **Trụ có cổng đá** (21, 24, 25): vào phòng thì mọi cửa trừ cửa đi vào bị chặn, chém trụ thì
+  - **Trụ Hộ Mệnh** (27): chém trụ thì cổng đá (`gates` của trụ) chặn hai cửa; giữ được trụ và mở rương
+    thì đá hạ, trụ vỡ thì đá hạ ngay.
+  - **Trụ có cổng đá** (21, 24, 25, 26): vào phòng thì mọi cửa trừ cửa đi vào bị chặn, chém trụ thì
     chặn hết (`Raid/EntrySeal`, `connections.md` mục 2b).
   - **Bị động, chặn đá** (kiểu Coral): `EntryArea` lùi 7 m khỏi mép cửa, một `RaidBoulderGate`
     mỗi cửa mở, không có trụ. Số đo và cách đặt ở `connections.md` mục 2.
 - `Raid/Spawner` đặt `spawn_ground` là `Environment/BaseGround/StaticBody3D`.
-- Có bùn hoặc nước (G5): dùng `misty_dry_raid_spawner.gd`, gán **cả** `mud_zone` và
-  `shallow_water`. Nó chỉ nhận một `MudZone`; phòng nhiều mảng bùn thì gộp thành một node
-  `extra_circles`. Phòng mẫu: room_26, 21, 24.
+- Có bùn hoặc nước (G5): dùng `misty_dry_raid_spawner.gd`, gán `shallow_water`.
+  Nó tự né mọi `MudZone` trong phòng. Phòng mẫu: room_26, 21, 24.
 - Node `MudZone` có lõi bùn ngay tại gốc theo `size`, kể cả khi dùng `extra_circles`: đừng đặt trụ
   hay rương đúng tâm node.
 - `Raid/Reward` (`raid_lockdown.gd`) đặt `reward_position` trên đất khô, không trùng trụ.
+
+### Gimmick tự chạy (`misty_gimmick_clock.gd`)
+
+Node `MistyGimmickClock` gọi `set_off()` của từng gimmick trong danh sách, lần lượt, theo `first_delay_seconds`
+và `interval_seconds`. Chỉ đếm khi phòng còn quái sống, nên không quấy lúc Foxy đi qua phòng đã dọn. Gimmick tự
+chạy phải báo trước (1,6 giây) và không trừ lượt dùng của người chơi. Đang dùng ở 19 và 26; vạch giáo ở 14 và 17
+tự lặp theo nhịp riêng; ổ Tay Bùn ở 11 và 28 do `MistyGimmickClock` gọi. Đặt gimmick trong tầm quái đi tới, không sát mép đảo.
 
 ## Mẫu ghép theo loại phòng
 

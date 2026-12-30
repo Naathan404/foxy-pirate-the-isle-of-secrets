@@ -63,7 +63,8 @@ func _on_player_entered(player: Player) -> void:
 func _start_dialogue_or_fight() -> void:
 	if _started:
 		return
-	if not get_node("/root/GameManager").has_story_flag(INTRO_FLAG):
+	var is_first_meeting: bool = not get_node("/root/GameManager").has_story_flag(INTRO_FLAG)
+	if is_first_meeting and not encounter.is_rematch:
 		stage.dialogue_finished.connect(_on_dialogue_finished, CONNECT_ONE_SHOT)
 		if stage.play_dialogue(TIMELINE):
 			return

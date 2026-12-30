@@ -1,6 +1,11 @@
 extends CharmEffect
 ## Erupt widening ranks from a snapshot of Foxy's facing at cast time.
 
+const HITTABLE_GROUPS: Array[StringName] = [
+	&"enemy",
+	&"training_dummy",
+	GimmickHurtBox.GROUP,
+]
 const SPIKE := preload("res://gameplay/charms/active/glacial_spike.tscn")
 const ICE := Color("8cecff")
 const SLAM_FLASH_RADIUS := 0.78
@@ -130,7 +135,7 @@ func _hit_hurtbox(hurtbox: HurtBox, site: Vector3) -> void:
 	var target := hurtbox.actor as Node3D
 	if not is_instance_valid(target) or target == actor or target in _struck:
 		return
-	if not target.is_in_group(&"enemy") and not target.is_in_group(&"training_dummy"):
+	if not HITTABLE_GROUPS.any(target.is_in_group):
 		return
 	if _damage_target(target, _damage, site, 0.4) <= 0.0:
 		return

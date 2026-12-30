@@ -15,7 +15,11 @@ Silas khôn lỏi, thực dụng, niềm nở khi thấy lợi nhuận; ông nh�
 
 Trong code, P05a của Pico nối sau lần đầu nói chuyện với Silas, trước mở quầy;
 P05b nối sau lượt ghé đầu tiên, khi quà Charm và hướng dẫn gắn đã xong; ngay trong phòng Silas.
-Sau Blubberbeard, Silas dùng `after_blubberbeard.dtl`, cờ `silas_after_blubberbeard_heard`.
+P05D nối sau một lượt ghé về sau (chuyện tàu buôn thưa dần).
+Lời chào một lần, theo thứ tự ưu tiên trong `_returning_timeline()`: lời chào riêng của quầy
+(`arrival_timeline`); `after_blubberbeard.dtl` sau Blubberbeard (`silas_after_blubberbeard_heard`);
+`gold_question.dtl` từ lượt quay lại thứ ba (`silas_gold_question_heard`); `unpaid_rescue.dtl` khi Foxy
+đã tới Misty Swamp (`silas_unpaid_rescue_heard`), sau đó câu này nhập vào nhóm lời chào thường.
 Chưa có tuyến SILAS_KEY_02/03/04 theo số chìa; không mô tả chúng là đã triển khai.
 Note riêng là `data/notes/silas_old_ledger.tres`; các đoạn `---` phân chia từng giai đoạn.
 
@@ -236,6 +240,9 @@ chỉ trừ vàng, không vào túi. `SilasShopPanel` phát `offer_bought(offer_
 thành công; `SilasNpc` dùng nó cho cờ mua cung và để đóng shop rồi kể tin vừa bán. Luật đầy đủ:
 [story_quests.md](../../systems/story_quests.md#lời-đồn-từ-npc).
 
+Ở Misty, `room_09` và `room_38` bán tin về mảnh Đèn Sao (`rumor_topic`, `silas_shard_rumor_offer.tres`,
+75 vàng) sau khi Foxy đã đọc bản đồ ở `room_35`.
+
 ### Lời chào riêng của một quầy
 
 `arrival_timeline` và `arrival_flag` trên instance Silas: lần đầu nói chuyện ở quầy đó, Silas nói
@@ -250,8 +257,8 @@ Mist Curse has amplified his desire for wealth into endless hoarding. His chest-
 contains salvaged goods; paying customers matter more to him than their allegiance.
 Dialogue is localized in both English and Vietnamese.
 
-`silas_npc_data.tres` configures the first-meeting timeline and three pools: 10 returning
-greetings, 3 fresh-shipment greetings and 6 farewells. The first meeting introduces Silas,
+`silas_npc_data.tres` configures the first-meeting timeline and three pools: 7 returning
+greetings, 2 fresh-shipment greetings and 3 farewells. The first meeting introduces Silas,
 his salvage trade and the suggestion to explore and check back. Returning lines cover the
 Mist Curse, his shell, dead pirates' Charms, gold and the changing stock. He never claims
 he will leave his stall. The existing single greeting/farewell paths remain fallbacks.
@@ -259,6 +266,7 @@ he will leave his stall. The existing single greeting/farewell paths remain fall
 `SilasProgressStore.next_dialogue_path` draws each pool without replacement and prevents an
 immediate repeat at the cycle boundary. Bags survive leaving/re-entering the room in the
 current session. New Game/Continue reset them; save formats are unchanged.
+Lines no longer in a pool are dropped from a bag before the next draw.
 
 The NPC resolves the visit's stock **before** choosing its greeting and holds that catalog
 until the shop opens. `has_new_shipment` compares sorted available offer IDs with the last
@@ -282,6 +290,7 @@ binary Godot tại `user://silas_progress.save`:
 
 | Key | Ý nghĩa |
 | --- | --- |
+| `return_visits` | Số lượt ghé sau lần gặp đầu; thiếu thì tính là 0. |
 | `met_silas` | Đã hoàn thành `first_meeting`; lần sau dùng `greeting`. |
 | `bow_purchased` | Không cho mua weapon Bow lần hai. |
 | `parcels` | Kiện đã mở trong đợt này (`opened_mask`), bộ đếm bảo đảm bùa, tổng số kiện đã mở và `seed`. Save cũ không có key này bắt đầu từ đầu. |

@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_cloaked_statue_lit.png" id="3_lit"]
 
 [node name="MistyMirrorBeam" type="Node3D"]
-editor_description = "Temple light (Misty room 40): a beam from here reflects off MistyMirror pedestals; resting on the cloaked statue it lights the statue and keeps the listed Sustain pillars lit for good."
+editor_description = "Falling light (Misty rooms 15 and 40): a beam from here reflects off MistyMirror pedestals and stops at blockers; resting on the cloaked statue it lights the statue and sets done_flag."
 script = ExtResource("1_script")
 beam_texture = ExtResource("2_beam")
 lit_statue_texture = ExtResource("3_lit")

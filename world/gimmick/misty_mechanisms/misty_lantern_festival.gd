@@ -5,6 +5,7 @@ extends Node3D
 ## is a little brighter. No reward: the moment is the point.
 
 const BRIGHTER_AMBIENT := 1.25
+const LIGHT_COLOR := Color(1.0, 0.72, 0.36)
 
 @export var lanterns: Array[MistyPaperLantern] = []
 @export_range(1.0, 15.0, 0.5, "suffix:s") var rise_seconds: float = 5.0
@@ -12,17 +13,21 @@ const BRIGHTER_AMBIENT := 1.25
 
 var _done := false
 
+@onready var _cue := $Cue as GimmickCue
+
 
 func _ready() -> void:
 	var manager := get_node_or_null("/root/GameManager")
 	_done = not done_flag.is_empty() and manager != null and manager.call("has_story_flag", done_flag)
 	if _done:
+		_cue.finish()
 		for lantern: MistyPaperLantern in lanterns:
 			lantern.show_flown.call_deferred()
 		_brighten.call_deferred()
 		return
 	for lantern: MistyPaperLantern in lanterns:
 		lantern.lit.connect(_on_lantern_lit)
+	_show_progress()
 
 
 func is_done() -> bool:
@@ -34,7 +39,10 @@ func lit_count() -> int:
 
 
 func _on_lantern_lit() -> void:
-	if _done or lit_count() < lanterns.size():
+	if _done:
+		return
+	if lit_count() < lanterns.size():
+		_show_progress()
 		return
 	_done = true
 	var manager := get_node_or_null("/root/GameManager")
@@ -42,6 +50,14 @@ func _on_lantern_lit() -> void:
 		manager.call("set_story_flag", done_flag)
 	for lantern: MistyPaperLantern in lanterns:
 		lantern.fly(rise_seconds * randf_range(0.85, 1.0))
+	_brighten()
+	_cue.finish()
+	_cue.announce("MISTY_35_FLY")
+
+
+func _show_progress() -> void:
+	_cue.dial(lit_count() / float(maxi(lanterns.size(), 1)), LIGHT_COLOR)
+	_cue.say("MISTY_35_PROGRESS", GimmickCue.Press.NONE, [lit_count(), lanterns.size()])
 
 
 func _brighten() -> void:

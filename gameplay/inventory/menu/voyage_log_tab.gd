@@ -230,7 +230,7 @@ func _select_board() -> void:
 func _render_detail() -> void:
 	var quest := _selected
 	_track.visible = quest != null and _quests.get_status(quest) == ACTIVE
-	_show_map.visible = quest != null and not quest.map_room.is_empty()
+	_show_map.visible = quest != null and not _quests.get_map_room(quest).is_empty()
 	if quest == null:
 		_render_board_detail()
 		return
@@ -285,6 +285,8 @@ func _render_steps(quest: StoryQuest, completed: bool) -> void:
 		_steps.remove_child(child)
 		child.queue_free()
 	for step: QuestStep in quest.steps:
+		if not _quests.is_step_known(quest, step):
+			continue
 		var done: bool = _quests.is_step_done(quest, step)
 		_add_step(ICONS.STEP_DONE if done else ICONS.STEP_TODO, step.text)
 	if completed:
@@ -315,8 +317,9 @@ func _on_track_pressed() -> void:
 
 func _on_map_pressed() -> void:
 	if _selected != null:
-		if not _selected.map_room.is_empty():
-			map_requested.emit(_selected.map_room)
+		var room: String = _quests.get_map_room(_selected)
+		if not room.is_empty():
+			map_requested.emit(room)
 		return
 	var step := _board.get_current_step()
 	if step != null and not step.room.is_empty():

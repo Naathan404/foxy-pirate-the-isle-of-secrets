@@ -5,16 +5,15 @@
 [ext_resource type="Shape3D" path="res://world/gimmick/misty_mechanisms/pillar_hit_shape.tres" id="hit_shape"]
 [ext_resource type="Shape3D" path="res://world/gimmick/misty_mechanisms/pillar_movement_shape.tres" id="movement_shape"]
 [ext_resource type="Script" uid="uid://b8m5hmv0uuvns" path="res://world/gimmick/misty_mechanisms/misty_sync_pillar.gd" id="script"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
-[node name="MistySyncPillar" unique_id=1354581661 node_paths=PackedStringArray("sustain_pillars", "burst_pillars", "guardian_pillars", "visual_root", "fragment_source") instance=ExtResource("base")]
+[node name="MistySyncPillar" unique_id=1354581661 node_paths=PackedStringArray("sustain_pillars", "guardian_pillars", "visual_root", "fragment_source") instance=ExtResource("base")]
 script = ExtResource("script")
 sustain_pillars = []
-burst_pillars = []
 guardian_pillars = []
 sustain_overlap_seconds = 0.5
 chest_scene = null
 completion_flag = &""
-show_status = false
 max_hp = 100000.0
 visual_root = NodePath("Visual/Sprite3D")
 ground_shadow = true
@@ -44,11 +43,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = ExtResource("movement_shape")
 disabled = false
 
-[node name="Status" type="Label3D" parent="." index="4" unique_id=341440228]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.125, 0)
-visible = false
-pixel_size = 0.006
-billboard = 1
-text = "Sync"
-font_size = 44
-outline_size = 8
+[node name="Cue" parent="." instance=ExtResource("cue")]
+key = 0
+card_height_meters = 4.0
+ring = 3
+ring_diameter_meters = 3.2

@@ -68,6 +68,14 @@ const MESSAGES := {
 	"MENU_DAMAGED": ["Damaged save", "Bản lưu bị lỗi"],
 	"MENU_NOTHING_SAVED": ["Nothing saved here yet.", "Chưa có bản lưu tại đây."],
 	"MENU_FRESH_VOYAGE": ["Start a new voyage in this slot.", "Bắt đầu hành trình mới ở ô này."],
+	"MENU_PREPARED_TITLE": ["Coral Valley complete", "Đã xong Thung lũng San Hô"],
+	"MENU_PREPARED_DETAIL":
+	[
+		"Head straight for Misty Swamp. Saves to Slot %d.",
+		"Sang thẳng Đầm lầy Sương Mù. Lưu vào ô %d."
+	],
+	"MENU_PREPARED_NO_SLOT":
+	["Erase a save to free a slot first.", "Hãy xóa một bản lưu để có ô trống."],
 	"MENU_SAVED_AT": ["Saved %s", "Đã lưu lúc %s"],
 	"MENU_SAVE_PROGRESS":
 	["HP %s · %d gold · Places explored: %d", "HP %s · %d vàng · Đã khám phá: %d nơi"],

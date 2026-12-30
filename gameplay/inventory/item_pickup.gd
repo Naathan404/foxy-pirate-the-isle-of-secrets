@@ -15,7 +15,8 @@ const ICON_BOUNDS_ALPHA_THRESHOLD := 0.5
 ## The icon is shrunk by this factor before its outline is traced. Tracing a full 1254 px icon
 ## took 100-200 ms the first time each item dropped; the box it yields is off by at most this
 ## many pixels, which does not change how the icon is sized in the world.
-const ICON_BOUNDS_DOWNSCALE := 8
+## Icons are scanned at about this size, whatever their import size.
+const ICON_BOUNDS_SCAN_PIXELS := 160
 ## Foxy has to be this close before a refused pickup explains itself.
 const REFUSAL_NOTICE_RADIUS_METERS := 1.6
 
@@ -164,9 +165,10 @@ static func _measure_icon_bounds(texture: Texture2D) -> Rect2i:
 		return full_rect
 	if image.is_compressed():
 		image.decompress()
+	var longest_side := maxi(image.get_width(), image.get_height())
+	var downscale := maxi(1, roundi(float(longest_side) / ICON_BOUNDS_SCAN_PIXELS))
 	var small_size := Vector2i(
-		maxi(1, image.get_width() / ICON_BOUNDS_DOWNSCALE),
-		maxi(1, image.get_height() / ICON_BOUNDS_DOWNSCALE)
+		maxi(1, image.get_width() / downscale), maxi(1, image.get_height() / downscale)
 	)
 	image.resize(small_size.x, small_size.y, Image.INTERPOLATE_NEAREST)
 	var mask := BitMap.new()
@@ -182,9 +184,7 @@ static func _measure_icon_bounds(texture: Texture2D) -> Rect2i:
 				bounds = bounds.expand(Vector2i(point))
 	if not bounds.has_area():
 		return full_rect
-	var scaled := Rect2i(
-		bounds.position * ICON_BOUNDS_DOWNSCALE, bounds.size * ICON_BOUNDS_DOWNSCALE
-	)
+	var scaled := Rect2i(bounds.position * downscale, bounds.size * downscale)
 	return scaled.intersection(full_rect)
 
 

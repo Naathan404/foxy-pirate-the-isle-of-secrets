@@ -10,6 +10,7 @@ signal started
 signal wave_started(number: int)
 signal cleared
 
+const MUSHROOM_BROOD := preload("res://gameplay/enemies/mushroom/mushroom_brood.gd")
 const MUSIC_GROUP := &"intense_raid_music"
 
 ## Story flag set when this stage is cleared. Unique per stage, e.g.
@@ -34,6 +35,7 @@ const MUSIC_GROUP := &"intense_raid_music"
 ## other story flag the win depends on, so a loaded game never holds the win without it.
 @export var saved_with_flags: Array[StringName] = []
 @export var spawner: RaidGroundSpawner
+@export var wait_for_mushroom_brood := false
 ## Only for waves with `arrives_on_ebb`: the room's tide that brings them.
 @export var tide: FlatTideController
 ## The tide's own clock runs this much faster from the start of the fight until the stage
@@ -85,6 +87,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _active:
 		_watch_stranded_brood(delta)
+		if wait_for_mushroom_brood and _living.is_empty():
+			_try_advance()
 		return
 	if is_instance_valid(trigger_chest) and not trigger_chest.is_opened():
 		return
@@ -106,6 +110,11 @@ func is_cleared() -> bool:
 func start_manually() -> void:
 	if manual_activation and _is_configured():
 		_start()
+
+
+## Counts `node` among the enemies of the wave until it is gone: a coffin that must be broken.
+func hold_for(node: Node) -> void:
+	_track(node)
 
 
 func _is_waiting_for_flag() -> bool:
@@ -237,10 +246,12 @@ func _try_advance() -> void:
 	# Leaving the room (death, exit) frees every enemy; that is not a cleared wave.
 	if not is_inside_tree():
 		return
-	if not _active or _advancing or not _spawn_complete:
+	if not _active or _advancing or not _spawn_complete or spawner.has_extras_on_the_way():
 		return
 	var has_next := _wave_index + 1 < waves.size()
 	# The last wave has to be wiped out; earlier ones may hand over early.
+	if not has_next and wait_for_mushroom_brood and MUSHROOM_BROOD.has_live_brood(get_tree()):
+		return
 	var may_remain := waves[_wave_index + 1].enemies_left_to_start if has_next else 0
 	if _living.size() > may_remain:
 		return
@@ -254,7 +265,7 @@ func _try_advance() -> void:
 	set_physics_process(false)
 	_set_tide_speed(1.0)
 	var manager := get_node("/root/GameManager")
-	manager.story_flags[stage_id] = true
+	manager.set_story_flag(stage_id)
 	var kept: Array[StringName] = [stage_id, required_flag]
 	kept.append_array(saved_with_flags)
 	manager.keep_flags_in_save(kept)

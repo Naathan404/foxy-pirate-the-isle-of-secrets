@@ -64,6 +64,31 @@
     ]
   ],
   "forest": {
-    "count": 40
-  }
+    "count": 30
+  },
+  "city": {
+    "count": 8,
+    "kinds": {
+      "stilt_house": 2,
+      "wall_low": 2,
+      "root_wall": 2,
+      "fence": 2,
+      "lamp_post": 2,
+      "laundry": 1,
+      "doorway": 1
+    },
+    "street": 0.45
+  },
+  "view_spots": [
+    [
+      -9,
+      8,
+      4.5
+    ],
+    [
+      8,
+      -8,
+      4.5
+    ]
+  ]
 }

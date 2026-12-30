@@ -7,22 +7,8 @@
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_20_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_20_shore.png",
   "seed": 2020,
-  "fog": 0.34,
+  "fog": 0.17,
   "ponds": [
-    [
-      -12,
-      -12,
-      3,
-      2,
-      0
-    ],
-    [
-      13,
-      10,
-      3.5,
-      2.2,
-      0
-    ],
     [
       12,
       -13,
@@ -36,13 +22,6 @@
       3.2,
       2,
       0
-    ],
-    [
-      15,
-      -1,
-      2.4,
-      1.8,
-      90
     ]
   ],
   "fireflies": [
@@ -74,20 +53,24 @@
     ]
   ],
   "city": {
-    "count": 9,
+    "count": 11,
     "kinds": {
-      "faded_stilt_house": 2,
+      "faded_stilt_house": 3,
       "faded_wall_a": 2,
       "faded_wall_b": 1,
-      "faded_doorway": 1,
+      "faded_doorway": 2,
       "faded_cradle": 1,
       "faded_toys": 2,
       "faded_sickbed": 1,
       "faded_laundry": 1,
       "faded_bookshelf": 1,
       "faded_luggage": 1,
-      "faded_lamp_post": 1
+      "faded_lamp_post": 2,
+      "faded_fence": 1
     },
-    "street": 0.3
+    "street": 0.55
+  },
+  "forest": {
+    "count": 14
   }
 }

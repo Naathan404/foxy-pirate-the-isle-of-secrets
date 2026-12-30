@@ -35,6 +35,7 @@ const WAYSTONE_ARRIVE := preload("res://assets/audio/ui/charm_reveal.wav")
 ## Loaded at runtime: its quest resources name classes that in turn name this autoload.
 const STORY_QUEST_TRACKER_PATH := "res://gameplay/quests/story/story_quest_tracker.gd"
 const PICO_CORAL_ENCOUNTER_PATH := "res://gameplay/npcs/pico/pico_coral_encounter.tscn"
+const PICO_MISTY_ENCOUNTER_PATH := "res://gameplay/npcs/pico/pico_misty_encounter.tscn"
 const ROOM_TRAVEL_HOLD_GROUP := &"room_travel_hold"
 const SAVE_DIRECTORY := "user://saves"
 const SAVE_SLOT_COUNT := 3
@@ -77,6 +78,7 @@ var unsaved_progress: Node
 var gold_wallet: GoldWallet = GoldWallet.new()
 var death_recovery: Node
 var pico_coral_encounter: Node
+var pico_misty_encounter: Node
 var quest_board := QuestBoardProgress.new()
 ## Main objectives, side quests and rumors; see `story_quest_tracker.gd`.
 var story_quests: Node
@@ -138,6 +140,8 @@ func _ready() -> void:
 	death_recovery.setup(self)
 	pico_coral_encounter = (load(PICO_CORAL_ENCOUNTER_PATH) as PackedScene).instantiate()
 	add_child(pico_coral_encounter)
+	pico_misty_encounter = (load(PICO_MISTY_ENCOUNTER_PATH) as PackedScene).instantiate()
+	add_child(pico_misty_encounter)
 	unsaved_progress = UNSAVED_PROGRESS.new()
 	unsaved_progress.name = "UnsavedProgress"
 	add_child(unsaved_progress)
@@ -315,11 +319,12 @@ func capture_progress_for_exit() -> Dictionary:
 
 
 ## Starts the transition to the saved campfire. Returns OK when it was accepted; the result
-## of the load itself arrives through `saved_game_loaded`.
-func load_saved_game() -> Error:
+## of the load itself arrives through `saved_game_loaded`. A `source` other than the active slot
+## is only read; the run starts from it and rests save into the active slot.
+func load_saved_game(source: SaveGameFile = save_slot) -> Error:
 	if _transition_pending:
 		return ERR_BUSY
-	var saved := save_slot.read()
+	var saved := source.read()
 	if saved.error != OK:
 		return saved.error
 	var scene_path := GameSaveSnapshot.get_scene_path(saved.payload)
@@ -734,7 +739,8 @@ func _transition_scene(
 		room_travel_finished.emit(current_path)
 	if not load_payload.is_empty():
 		if error == OK:
-			run_save_slot = save_slot
+			# A ready-made save starts a run in a slot that has no file yet.
+			run_save_slot = save_slot if save_slot.exists() else null
 			unsaved_progress.mark_loaded(int(load_payload.saved_at_unix))
 		# A rejected save is an expected outcome reported to the menu, not an engine fault.
 		if error != OK:

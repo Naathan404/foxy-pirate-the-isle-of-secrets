@@ -7,7 +7,7 @@ radius = 0.6
 height = 3.0
 
 [node name="MistyCloakedStatue" type="Node3D"]
-editor_description = "Faceless cloaked statue (Misty room 40): the target of MistyMirrorBeam, which swaps Visual to the lit art while the beam rests on it."
+editor_description = "Faceless cloaked statue (Misty rooms 15 and 40): the target of MistyMirrorBeam, which swaps Visual to the lit art while the beam rests on it."
 
 [node name="Visual" type="Sprite3D" parent="."]
 offset = Vector2(0, 149.5)

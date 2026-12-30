@@ -117,10 +117,10 @@ Mọi đoạn thoại của hai guide đều khóa di chuyển của Foxy tới 
 | --- | --- | --- | --- | --- |
 | 09 A safe fire | Cove | Mở cảnh: Foxy xuất hiện ở đầu nam Lối Xác Tàu trong màn đen, tự đi lên phía bắc 8,5 m (55% tốc độ chạy) trong khi màn hình sáng dần 2,6 s, người chơi chưa điều khiển được. Sau đó Pico bay theo, đáp cạnh Foxy, kể về Cove và dạy lửa trại; Pico dẫn đường tới lửa trại theo từng chặng (`campfire_stops`), chỉ bay tiếp khi Foxy tới trong 7 m hoặc đã đi vượt lên; mũi tên `CampfireBeacon` chỉ vào lửa trại tới khi Foxy nghỉ | Bắt đầu nghỉ ở lửa trại (Rest hoặc Rest and Save) | `pico_cove_rested` (đặt trước khi ghi save) |
 | 10 The waystone | Cove | Pico dẫn Foxy tới trụ đá dịch chuyển, giải thích rồi ném 20 đồng vàng (xu bay vào sau khi hết thoại); Foxy sửa trụ | Trụ sửa xong (`built.hub_waystone`) | |
-| 11 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico kể trụ vỡ, sương nuốt đường tới Coral Valley, thứ Foxy cần ở đâu đó bên kia, mục tiêu là khám phá Coral Valley, và công thức 3 Pebble, 5 Fiber, 3 Wood Log | `pico_cove_gate_shown` |
+| 11 The Tide Pillar | Cove | Sau màn nghỉ, Pico giải thích hồi máu, thế giới hồi lại và hồi sinh ở lửa trại, rồi bay từng chặng dọc đường Đông, chờ Foxy tới gần | Foxy tới gần Pico ở Tide Pillar (6 m): Pico chỉ sang Coral Valley, nói màn sương là một lời nguyền và hẹn kể sau (cảnh `mist_campfire`), rồi đưa công thức 3 Pebble, 5 Fiber, 3 Wood Log | `pico_cove_gate_shown` |
 | 12 Gather materials | Grove | Lần đầu vào Grove, Pico bay vào dạy: đá cho Pebble, cỏ cho Fiber, cây to cho Wood Log, đi qua đồ rơi để nhặt. Khung mục tiêu đếm từng loại theo túi đồ; nhặt được thì Pico nhắc còn thiếu bao nhiêu | Túi đủ cả ba loại | `pico_grove_taught` (bài dạy chỉ một lần) |
 | 13 Mend the pillar | Cove | Pico chờ cạnh Tide Pillar; tương tác với trụ, bấm Repair | Trụ sửa xong (`built.water_pillar`) | |
-| Tour | Cove | Đóng menu sửa, Pico mừng rồi camera lướt qua lò rèn, trụ Lửa, trụ Cỏ, trụ Gió, mỗi nơi một câu; quay lại Foxy, Pico chốt mục tiêu: thu thập, về sửa đảo, đẩy lùi sương nguyền, khởi đầu ở Coral Valley rồi bay đi | Hết thoại | `pico_cove_completed` |
+| Tour | Cove | Đóng menu sửa, Pico mừng rồi camera lướt qua lò rèn, trụ Lửa, trụ Cỏ, trụ Gió, mỗi nơi một câu; quay lại Foxy, Pico chỉ đường sang Coral Valley, giới thiệu Blubberbeard và chiếc chìa khóa cổ rồi bay đi | Hết thoại | `pico_cove_completed` |
 
 - Trụ đá dịch chuyển: số vàng Pico ném đúng bằng phần còn thiếu so với giá sửa trong
   `data/buildings/hub_waystone.tres`, nên thoát giữa chừng không nhận dư. Đổi giá thì sửa cả
@@ -393,6 +393,9 @@ Space hiện hết câu hoặc qua câu.
 | --- | --- |
 | P05a / P05b | Trong phòng Silas: hết lời chào đầu rồi mới mở quầy; sau lượt ghé đầu tiên, khi đã nhận quà Charm và xong hướng dẫn gắn |
 | P05C | Silas kể tin đồn đầu tiên sau khi Pico dặn hỏi lão (`pico_ask_silas_pearls`), ngay trong phòng Silas. `p05c_clue_ask` rồi thẻ "Xem tin đồn"; `pico_voyage_highlight.gd` làm sáng lần lượt tab Hải trình, tin đồn vừa nghe, **Theo dõi**, **Hiện trên bản đồ** (bấm bản đồ trước khi Theo dõi không tính). Đóng bản đồ thì `p05c_after_log`, rồi thẻ "Mở bản đồ": Foxy tự nhấn phím bản đồ rồi đóng. Sau đó `p05c_after_map`: câu `%d` đếm số chỗ có ngọc Silas chưa kể và Foxy chưa đến gần (`RumorTeller.untold(…, true)`), bằng 0 thì bỏ; câu này và câu sau nói từ giờ phải mua tin ở quầy Silas hoặc tự đi tìm. Phòng khóa suốt cảnh, chạm lối ra thì Pico gọi lại (`voyage_nudges` / `map_nudges`). Cờ `pico_p05c_heard` |
+| P05D (`p05d_silas_customers`) | Đóng quầy ở một lượt ghé Silas sau P05b mà Pico không có cảnh nào khác: chuyện tàu buôn thưa dần. Cờ `pico_p05d_heard` |
+| Màn sương (`mist_campfire`) | Lần đầu nghỉ ở một lửa trại Coral Valley, thường là `room_01`: màn sương, lời nguyền, điều ước. Ở `room_05` cảnh chờ tới khi chuyện bệ Ngọc Triều xong; không phát ở phòng boss. Cờ `pico_coral_mist_heard` |
+| Ước mơ (`dream_before_boss`) | Lần đầu bước vào `room_07` khi chưa hạ Blubberbeard. Cờ `pico_coral_dream_heard` |
 | P06A | `room_05`, ngay sau khi Foxy đọc chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn gần bệ và ở lại cạnh Foxy |
 | P06B–F | Nghỉ ở lửa trại `room_05` sau P06A, tự phát: tâm sự về quá khứ (B), màn hình tối rồi sáng lại không chữ, rồi rẽ theo số ngọc trong túi. Đủ ngọc: F rồi tạm biệt. Thiếu ngọc: C (có 1–4) hoặc D (chưa có), rồi E dặn xem Hải trình, chờ Foxy xem, rồi E hỏi Silas và tạm biệt |
 | P08a / P08b | Trong ngục `room_33`: hết lời gặp đầu qua song sắt; hết lời cảm ơn sau khi giải cứu |
@@ -401,6 +404,9 @@ Space hiện hết câu hoặc qua câu.
 | P10b | Về Vịnh Lưu Lạc sau khi hạ Blubberbeard, phát một lần |
 | Thạch bàn (`seal_opening` + một đoạn kết) | Lần đầu Foxy bấm vào Thạch bàn sau khi xong tour Vịnh (`pico_cove_completed`), kể cả khi lần đầu đó là lúc mang chìa về. Cảnh thay cho câu Foxy tự nói ở lần đó; cờ `pico_seal_heard`. Đoạn kết theo Chìa Thủy Triều: chưa hạ Blubberbeard → `seal_before_boss`; đang mang chìa → `seal_with_key`, thoại xong thì màn đặt chìa chạy tiếp; đã hạ boss nhưng chìa còn trong hang → `seal_key_left`. Chìa đã đặt sẵn (save cũ) thì không phát |
 | Sổ quái Coral (`coral_journal_complete`) | Đã mở đủ 8 mục quái Coral trong Nhật ký (Cua, Cua Ẩn Sĩ, Thùng, Xương San Hô và bản tinh anh của từng loại, danh sách cố định `CORAL_JOURNAL_NOTES`). Phát ở lần vào phòng an toàn (`BaseRoom.safe_room`) kế tiếp, kể cả Vịnh. Nếu phòng đó còn cảnh Pico khác chờ, đang có bài học khi gục ngã, hoặc là `room_05` lúc chuyện bệ Ngọc Triều chưa xong, cảnh hoãn sang lần vào phòng an toàn sau; cờ `pico_coral_journal_heard` |
+
+Hai cảnh Màn sương và Ước mơ trước đây nằm trong phần mở đầu. Save bản 9 trở về trước đã nghe ở đó thì
+được ghi cờ khi đọc (`MOVED_TALK_FLAGS`). Người bấm bỏ qua hướng dẫn vẫn nghe hai cảnh này.
 
 P10 đổi câu cuối của Foxy thành "quay lại lấy chìa khóa" nếu Foxy rời hang mà chưa nhặt Chìa Thủy Triều.
 
@@ -440,13 +446,65 @@ Trạng thái dựng lại từ cờ mỗi lần vào `room_05`, nên sống qua
   nó (`shown_on_hud` của `StoryQuest`). Hỏi Silas xong, thẻ "Nhiệm vụ mới: Mở Cổng Thủy Triều" mới hiện.
 - Cổng mở khi cảnh P06 còn chờ thì các cảnh đó bị bỏ, khóa phòng được gỡ và P09 phát như thường.
 
-## Misty Swamp — Pico dạy thực vật đầm lầy
+## Misty Swamp — Pico dạy về bùn (phòng 29)
 
 Script `gameplay/npcs/pico/pico_misty_plants_guide.gd` gắn vào node `PicoMistyPlantsGuide`
-của `room_29.tscn`. Lần đầu Foxy vào phòng (sau loading), Pico bay tới, khóa điều khiển và
-cửa, nói về bùn (chậm hẳn, không lướt được), lấy Bông Bật Gió làm ví dụ (chém 3 nhát để tăng
-tốc, băng qua bùn như đất khô và không bị nọc quái làm chậm vài giây), rồi dặn Foxy tự thử các loại cây khác. Xong thì đặt
-story flag `pico_misty_plants_taught`, trả điều khiển và Pico bay đi. Lời thoại: khóa
-`PICO_MISTY_PLANTS_*` / `FOXY_MISTY_PLANTS_*` trong `dialog/localization/dialogue_{en,vi}.tres`.
-Số liệu (3 nhát, 5 giây, tốc độ 1,3 lần) lấy từ `gale_bulb.gd`; đổi ở đó thì sửa lời thoại.
+của `room_29.tscn`. Lần đầu vào đầm từ Vịnh, cả cảnh là một mạch:
 
+1. Cái bóng trong sương bảo Foxy quay về rồi trườn đi (`seraphina_mist_warning.gd`).
+2. Script đó gọi `play_after_warning()`: Pico bay xuống ngay, Foxy vẫn bị giữ và cửa vẫn khóa. Pico nói
+   bóng gió về kẻ trong sương, lảng sang chuyện bùn, rồi chỉ Bông Bật Gió vừa mọc lên.
+3. Pico cất cánh, Foxy hỏi với theo. Pico bay khuất thì quái mới trồi lên.
+
+Sau phòng 29, cái bóng còn hiện ba lần không thoại, mỗi lần gần Foxy hơn: phòng 32, 37, 40
+(`seraphina_glimpse.gd`, cờ `seraphina_glimpse_XX_seen`). Đã gặp boss thì các lần này không hiện nữa.
+
+Pico không gọi tên Seraphina và không nói đó là ai. Xong lời dặn thì đặt cờ `pico_misty_plants_taught`.
+Lời thoại: khóa `PICO_MISTY_MIST_*` / `FOXY_MISTY_MIST_*` trong `dialog/localization/dialogue_{en,vi}.tres`.
+
+Lượt chơi không qua cảnh cái bóng (vào phòng từ phía tây, hoặc rời phòng trước khi Pico tới): Pico bay
+xuống khi Foxy tới gần bông hoa, mở đầu bằng hai câu `PICO_MISTY_PLANTS_*` chỉ nói về bùn.
+
+## Misty Swamp — chuyện kể M02–M10
+
+Lời thoại: [kịch bản V4.1](../../lore/FOXY_PIRATE_MISTY_SWAMP_DIALOGUE_2026-12-26.md). Code:
+`gameplay/npcs/pico/pico_misty_encounter.gd` (con của `GameManager`); khóa thoại từng cảnh khai trong
+`pico_misty_encounter.tscn`.
+
+| Cảnh | Phòng | Phát khi | Cờ đã nghe |
+| --- | --- | --- | --- |
+| M02 | 35 | Đọc xong bia Đèn Sao | `pico_misty_m02_heard` |
+| M03 | 06 | Gặp Bà Croak lần đầu, sau khi bà nhờ việc; bà đã về Vịnh thì không phát | `pico_misty_m03_heard` |
+| M04 | 01 | Nghỉ ở lửa trại (tùy chọn) | `pico_misty_m04_heard` |
+| M05 | 24 | Nhận mảnh Đèn Sao | `pico_misty_m05_heard` |
+| M06 | 35 | Đèn Sao sáng, sau câu của Foxy | `pico_misty_m06_heard` |
+| M07 | 37 | Nghỉ ở lửa trại (tùy chọn) | `pico_misty_m07_heard` |
+| M08 | 02 | Nghỉ ở lửa trại (tùy chọn); chưa nghe M04 thì dùng `M08_NEW` | `pico_misty_m08_heard` |
+| M09 | 03 | Lần đầu vào phòng, Seraphina còn sống | `pico_misty_m09_heard` |
+| M10 | 03 | Đã hạ Seraphina và có Chìa Flora; đủ hai chìa thì nối lời mời ra khơi | `pico_misty_m10_heard` |
+| Thủy thủ | mọi phòng yên | Đã xem chiếc xuồng ở 11 hoặc đã gặp một thủy thủ (`pico_misty_errands.gd`) | `misty_crew_pico_heard` |
+| Xuồng (sau khi gặp thủy thủ trước) | mọi phòng yên | Lần đầu đứng cạnh xuồng ở 11 khi Pico đã nói chuyện thủy thủ | `misty_crew_boat_pico_heard` |
+| Đèn đợi khách | mọi phòng yên | Vừa thắp chiếc đèn đầu tiên (`pico_misty_errands.gd`) | `misty_guest_lantern_pico_heard` |
+| Quên chìa | 03 | Rời phòng boss khi chưa nhặt Chìa Flora; nói lại mỗi lần | không có |
+
+- Sau M09 Pico ở lại `PicoTalkSpot` của phòng 03 cho tới khi M10 xong.
+- Lời mời ra khơi chỉ có một lần trong cả hành trình: cờ `pico_sail_invited`. Vùng khác muốn mời phải
+  kiểm tra và đặt chính cờ này.
+- Cảnh chỉ bắt đầu khi Foxy rảnh tay 0,4 giây liền: không thoại khác, cửa hàng, thẻ nhật ký hay bài
+  học khi gục ngã. Từ lúc Pico bay vào, Foxy đứng yên và cửa phòng giữ tới câu cuối.
+- Rời phòng, tải lại hoặc gục giữa chừng thì cảnh **không** được tính là đã nghe. M02, M03, M05, M06 phát
+  lại khi trở lại phòng, M04, M07, M08 khi nghỉ lại.
+- `PicoTalkSpot` (phòng 01, 02, 24) là chỗ Pico đứng; `subject` là thứ hai người nói tới.
+- Khung thoại đọc người nói từ đầu khóa: `FOXY_`, các tên trong `GUEST_NAMES`, còn lại là Pico.
+
+### Pico bay vào, đậu và bay ra
+
+- `find_perch` (`pico_perch_finder.gd`) chọn chỗ đậu ít chồng hình nhất với mọi sprite trên màn hình,
+  tránh khung thoại, lửa trại, nước sâu và chỗ có va chạm.
+- `arrive_beside` luôn bắt đầu ngoài khung hình, cùng phía với chỗ đậu nên không lướt qua Foxy.
+- `depart_from` bay tới khi khuất hẳn khung hình mới xong, kể cả khi camera chạy theo Foxy.
+
+### Thoại trước trận Seraphina
+
+`SeraphinaIntroTalk` trong `room_05`: lần đầu, trận chờ tới hết sáu câu, trong lúc đó hai bên không bị
+đánh. Cờ `seraphina_intro_seen` đặt sau câu cuối; các lần sau `BossEncounter` vào trận như thường.

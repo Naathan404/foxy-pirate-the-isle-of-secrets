@@ -85,8 +85,9 @@ Không truyền số phòng thì script kiểm cả 45 phòng. Sau đó, nếu c
 ## 2. Raid chặn đá bị động (kiểu Coral Valley)
 
 Foxy đi vào sâu trong phòng thì cổng đá trồi lên ở mọi cửa, quái trồi từ đất theo đợt. Dọn hết
-đợt cuối thì đá chìm xuống, cửa mở và rương rơi xuống. Khác với Raid gọi bằng trụ (26, 27),
-kiểu này không cần chém gì để bắt đầu. Hiện chưa phòng Misty nào dùng kiểu bị động: 21, 24, 25
+đợt cuối thì rương rơi xuống; **đập mở rương thì đá mới chìm và cửa mới mở** (`open_after_chest = true`,
+bắt buộc cho mọi Raid Misty, người dùng chốt 27/12/2026). Khác với Raid gọi bằng trụ (26, 27),
+kiểu này không cần chém gì để bắt đầu. Phòng Misty mẫu: 19, 36 và 28; 21, 24, 25
 dùng kiểu trụ có cổng đá (mục 2b), số đo cổng ở dưới vẫn áp dụng.
 
 Phòng nào dùng kiểu nào là quyết định của bảng layout (cột Loại và mục "Cơ chế của năm phòng
@@ -96,7 +97,7 @@ tài liệu.
 ### 2b. Trụ gọi Raid có cổng đá (21, 24, 25, 26)
 
 Vừa vào phòng, mọi cửa trừ cửa Foxy đi qua đã bị đá chặn. Chém trụ thì cửa đó đóng nốt; dọn
-xong thì mở hết, và các lần vào sau không chặn nữa.
+xong và mở rương thì mở hết, và các lần vào sau không chặn nữa.
 
 - `Stage.manual_activation = true`, không có `EntryArea`; trụ là `misty_sync_pillar.tscn` đổi
   script sang `misty_raid_pillar.gd`, gán `stage`.
@@ -124,13 +125,15 @@ Coral `room_16`/`room_18`. Các điểm riêng của Misty:
    - Cửa đông/tây giữ nguyên basis: `Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, x, 0.1, 0)`.
    - Cửa bắc/nam xoay 90°: `Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, x, 0.1, z)`.
    - Ví dụ cho Large: tây x −17,4, đông x 17,5, bắc z −19,6, nam (−0,5, 20,6).
+   - **Điểm trồi của quái cách cổng đá ít nhất 3,5 m**, nếu không quái kẹt trong hoặc ngoài đá
+     (phòng 27 từng bị).
    - Gán mọi cổng vào `Lockdown.gates`. Node `RaidLockdown` của Misty đang tên `Raid/Reward`;
      giữ tên đó.
 4. **Không vẽ đè lên cổng:** thêm `[x, z, 2.5]` của từng cổng vào `keep_clear` trong layout
    JSON, rồi dựng lại phòng để cây, gốc mục và sậy tránh chỗ đó. Bùn và vũng không được phủ
    chỗ đá trồi lên.
-5. **Spawner** vẫn theo luật đất khô: `misty_dry_raid_spawner.gd` gán `mud_zone` và
-   `shallow_water` (G5 trong `placement.md`).
+5. **Spawner** vẫn theo luật đất khô: `misty_dry_raid_spawner.gd` tự né mọi
+   `MudZone` trong phòng, chỉ cần gán `shallow_water` (G5 trong `placement.md`).
 6. **Thẻ báo nguy hiểm** (không bắt buộc, giống Coral): đặt `start_title` của Lockdown, hiện
    lúc cửa đóng. Có thể thêm một `Announcement` khi vào phòng với `quiet_after = Raid/Reward`,
    để thẻ thôi hiện sau khi phòng đã dọn (mục 3).
@@ -156,10 +159,10 @@ và `room_16` (thẻ nguy hiểm).
 
 ### Phòng nào có thẻ
 
-Chỉ dùng cho phòng đặc biệt, để thẻ còn có giá trị: Secret (ví dụ 09), Raid, NPC, Boss, phòng
-mở đầu vùng, hoặc phòng có cảnh quan riêng. Phòng trung gian và Mobs thường không có. Nếu
-layout không ghi phòng nào có thẻ, đề xuất danh sách cho người dùng duyệt trước khi thêm hàng
-loạt.
+Mọi phòng Misty có trò hoặc việc cần làm đều có thẻ (từ 25/12/2026), kể cả phòng trung gian:
+người chơi mới đọc một câu là biết phòng này chơi gì. Chỉ phòng boss (05) không có thẻ, vì tên
+boss đã hiện trên thanh máu. Phòng chơi xong là hết trò thì đặt `quiet_flag` hoặc `quiet_after` để thẻ thôi
+hiện. Biome khác vẫn chỉ dùng thẻ cho phòng đặc biệt.
 
 ### Dựng
 

@@ -6,24 +6,23 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_spear_flying.png" id="4_spear"]
 
 [node name="MistySpearLane" type="Node3D"]
-editor_description = "Old spear cluster (Misty room 14): someone steps into the lane, it warns 0.8 s, then spears fly down the lane (2 HP Foxy, 8 HP enemies) and reload for 6 s."
+editor_description = "Old spear cluster (Misty room 14): someone steps into the lane, it warns 1.05 s, then spears fly down the lane (2 HP Foxy, 8 HP enemies) and reload for 6 s."
 script = ExtResource("1_script")
-trigger = 1
 box_size = Vector2(2.2, 20)
-warning_seconds = 0.8
-active_seconds = 0.35
+warning_seconds = 1.05
+active_seconds = 0.95
 rest_seconds = 6.0
-mark_color = Color(0.9, 0.12, 0.08, 1)
+mark_color = Color(1, 0.79, 0.4, 1)
 rest_alpha = 0.18
 warning_alpha = 0.6
 active_alpha = 0.75
 spear_texture = ExtResource("4_spear")
-spear_pixel_size = 0.010701
+spear_pixel_size = 0.024
 empty_cluster_texture = ExtResource("3_empty")
 
 [node name="Cluster" type="Sprite3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.6)
-pixel_size = 0.010701
+pixel_size = 0.016
 billboard = 2
 shaded = true
 alpha_cut = 1

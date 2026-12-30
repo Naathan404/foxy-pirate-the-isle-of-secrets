@@ -79,7 +79,7 @@ và pause khi hoàn tất hoặc bị hủy do node rời scene. Việc lưu ra 
 | --- | --- | --- |
 | `ExitSeal` | `exit_seal.gd` | Giữ một cửa của phòng đóng tới khi được mở, rồi nhớ bằng `open_flag`. Lúc đóng: tắt chuyển phòng, tường biên khép qua lối đi, và (tùy chọn) dựng `RaidBoulderGate` trên cầu tàu hoặc giấu luôn cầu tàu. Gán `breakable` (một `DestructibleProp`) thì phá vật đó là mở cửa. |
 | `TidePearlGate` | `tide_pearl_gate.gd` / `.tscn` | Một `ExitSeal` có bệ đá, ba hốc ngọc và vùng tương tác. Đếm và lấy ngọc từ `Inventory`. |
-| `TrialAltar` | `trial_altar.gd` / `.tscn` | Bệ giữ một ngọc (`pearl_flag`), tùy chọn một Charm (`charm_item`). Gán `raid` (`RaidLockdown`) thì bệ chìm dưới đất tới khi Raid dọn xong. Lúc chìm, thân bệ rời không gian vật lý nên không chặn điểm quái trồi. |
+| `TrialAltar` | `trial_altar.gd` / `.tscn` | Bệ giữ một ngọc (`pearl_flag`), tùy chọn một Charm (`charm_item`). Gán `raid` (`RaidLockdown`) thì bệ chìm dưới đất tới khi Raid dọn xong. Lúc chìm, thân bệ rời không gian vật lý nên không chặn điểm quái trồi. Lớp con đổi điều kiện trồi lên (`_is_trial_passed`, `_await_trial`) và cảnh nhận (`receive_scene`), như bệ mảnh đèn của [Misty](misty_star_lantern.md). |
 | `SecretReefWall` | `secret_reef_wall.tscn` / `.gd` | Dãy đá nứt rộng bằng miệng cầu tàu, có ánh lấp lánh, dùng làm `breakable` cho lối bí mật (`room_11`). Là một `DestructibleProp` chung một thanh máu: đánh vào đâu cũng tính, `extra_rocks` cùng nảy, đổ bóng và vỡ với tảng giữa (`visual_root`). |
 | `GuardedReefWall` | `guarded_reef_wall.gd`, `slag_heap_wall.tscn` | `SecretReefWall` chỉ phá được khi Raid của phòng (`lockdown`) đã dọn xong; trước đó không nhận sát thương và không lấp lánh (`glints`). Dùng ở `room_34`, lối vào kho lậu `room_37`. |
 | Vật phẩm | `data/items/quest/tide_pearl.tres` | "Tide Pearl", loại nhiệm vụ, tối đa 3. |
@@ -127,6 +127,9 @@ Mọi cảnh khóa di chuyển của Foxy tới hết thoại. P09 và P10 có t
 | --- | --- | --- |
 | P05a | Lần đầu nói chuyện với Silas xong; sau Pico mới mở quầy | Ngay phòng Silas |
 | P05b | Lượt ghé đầu tiên: đóng quầy, nhận quà Charm và xong hướng dẫn gắn | Ngay phòng Silas |
+| P05D | Đóng quầy ở một lượt ghé Silas về sau | Ngay phòng Silas |
+| Màn sương | Lần đầu nghỉ ở lửa trại Coral (ở `room_05` thì chờ chuyện bệ ngọc xong) | Thường là `room_01` |
+| Ước mơ | Lần đầu vào phòng khi chưa hạ boss | `room_07` |
 | P06A | Đọc xong chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn cạnh bệ | `room_05` |
 | P06B–E | Nghỉ ở lửa trại sau P06A (bắt buộc: bệ chưa nhận ngọc và phòng bị khóa tới lúc đó); mở Nhật ký Pico | `room_05` |
 | P08a | Nói chuyện lần đầu với Tortuga qua song sắt xong | `room_33` |

@@ -114,21 +114,32 @@ func _physics_process(delta: float) -> void:
 	if _ghost_clock <= 0.0:
 		_ghost_clock = GHOST_EVERY_SECONDS
 		_drop_after_image(actor.global_position)
+	if collision != null:
+		_strike_blocker(collision.get_collider() as Node)
 	if collision != null or moved <= 0.0001 or _remaining <= 0.001:
 		_finish()
 
 
-## Every enemy within the strike radius of the segment Foxy just covered takes the strike once.
+## Every enemy and gimmick within the strike radius of the segment Foxy just covered takes the
+## strike once.
 ## Measured flat on the ground, so a height difference between Foxy and the enemy does not
 ## make the lunge pass through without hitting.
 func _strike_along(from: Vector3, to: Vector3) -> void:
 	var middle := (from + to) * 0.5
 	var reach := from.distance_to(to) * 0.5 + _hit_radius + STRIKE_HEIGHT_SLACK_METERS
-	for target in _targets_in_radius(middle, reach):
+	for target in _targets_in_radius(middle, reach, GimmickHurtBox.GROUP):
 		if absf(target.global_position.y - middle.y) > STRIKE_HEIGHT_SLACK_METERS:
 			continue
 		if _flat_distance_to_segment(target.global_position, from, to) <= _hit_radius:
 			_strike(target)
+
+
+## A gimmick with a wide body stops the lunge before its centre comes within the strike radius.
+func _strike_blocker(node: Node) -> void:
+	while node != null and not node.is_in_group(GimmickHurtBox.GROUP):
+		node = node.get_parent()
+	if node != null:
+		_strike(node as Node3D)
 
 
 static func _flat_distance_to_segment(point: Vector3, from: Vector3, to: Vector3) -> float:

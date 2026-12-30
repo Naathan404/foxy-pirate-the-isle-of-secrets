@@ -89,7 +89,8 @@ logo trượt về cột trái và các nút trượt vào; nút mặc định n
 Bốn nút:
 
 - **Continue** và **New Game** mở bước chọn file save (`SaveSlotPanel`, ba
-  `SaveSlotCard`). Continue chỉ bật khi có slot hợp lệ; `SaveStatus` ghi save mới nhất
+  `SaveSlotCard`). Continue bật khi có slot hợp lệ hoặc có
+  [bản lưu làm sẵn](save_system.md#bản-lưu-làm-sẵn); `SaveStatus` ghi save mới nhất
   hoặc lý do không tải được. Chọn slot xong, `MainMenu` gọi
   `GameManager.select_save_slot()` rồi `load_saved_game()` hoặc
   `start_new_game(gameplay_scene)`. Xem [Save/Load](save_system.md).

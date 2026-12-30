@@ -7,18 +7,61 @@ còn Croak đổi nguyên liệu thành thuốc, bán bốn loại thuốc độ
 
 | Nơi | Điều kiện |
 |---|---|
-| Misty Swamp `room_06` (`MadameCroak`) | Luôn có |
-| Hub `Landmarks/CroakWitch`, cạnh lều (`lives_at_cove = true`) | Đã gặp bà (`madame_croak_met`), giống Silas |
+| Misty Swamp `room_06` (`MadameCroak`), phòng thứ ba tính từ Hub | Tới khi bà về Hub |
+| Hub `Landmarks/CroakWitch`, cạnh lều (`lives_at_cove = true`) | Đã giao đủ nguyên liệu cho bà (xem [Việc đầu tiên](#việc-đầu-tiên-mẻ-thuốc-nấu-dở)) **và** đã hạ Seraphina, thứ tự nào cũng được |
 
-Bà vẫn ở `room_06` sau khi đã có mặt ở Hub. Lore §5.4 ghi bà về Hub sau Boss; game designer
-chốt cho về ngay sau lần gặp đầu.
+Lần gặp đầu là bắt buộc: mọi đường vào đầm đều qua `room_06`, và khi Foxy bước vào vùng
+`CroakGreeting` (`greeting_area`) mà chưa có cờ `madame_croak_met`, bà tự gọi Foxy lại. Đang nhảy
+hoặc đang hiện thẻ nhật ký thì bà đợi xong mới gọi; trong lúc đợi các cửa phòng tạm đóng.
+
+Bà chỉ ở một nơi: về Hub rồi thì `room_06` còn lều trống, vạc nguội và đồ đạc. Bà đổi chỗ khi Foxy vào
+phòng, không biến mất trước mặt. Trước 26/12/2026 bà về Hub ngay sau việc đầu tiên;
+save đã gặp bà ở Hub (`croak_met_at_hub`) thì bà vẫn ở đó.
 
 Không cần sửa lều để bà về Hub. Sửa lều (`data/buildings/croak_hut.tres`, cờ
 `built.croak_hut`) chỉ giảm 10% **tiền vàng** khi pha, mua và nâng cấp; nguyên liệu giữ nguyên.
 Menu sửa lều mở được từ khi bà đã về; trước đó lều vẫn là tàn tích để xem xét.
 
-Lượt nói chuyện: thoại chào → cửa hàng → thoại tạm biệt. Lần gặp đầu mở cửa hàng luôn, không
-có nhiệm vụ thu thập đi trước, và mở ghi chú "Công thức của bà Croak" trong nhật ký.
+Lượt nói chuyện: thoại chào → cửa hàng → thoại tạm biệt. Lần gặp đầu bà chỉ nhờ việc, chưa mở
+cửa hàng. Trang nhật ký "Sổ công thức của Bà Croak" là thưởng của việc thứ hai, hoa sen sương (mở
+theo cờ `croak_lotus_sent`).
+
+## Chỗ ở trong phòng 06
+
+`world/biomes/misty_swamp/objects/croak/croak_camp.tscn`: lều (khung lành của `croak_hut.png`), vạc cạnh
+bà, bàn pha thuốc và luống thảo dược phía tây lối đi, thùng hàng sau lửa trại. Không món nào vỡ được.
+Vạc bốc hơi tím từ khi cửa hàng mở (`CroakNpc.is_serving`) tới khi bà dọn đi. Dời món nào thì sửa cả `keep_clear`
+trong `layouts/room_06.json` để dựng lại phòng không mọc cây đè lên.
+
+## Việc đầu tiên: mẻ thuốc nấu dở
+
+Bà cần **2 Mũ nấm, 2 Đuôi đom đóm, 2 Cỏ đầm lầy** (`first_order` trong catalog). Nói chuyện khi đã
+mang đủ thì bà lấy đúng số đó, thuốc sôi và cửa hàng ở `room_06` mở. Chưa đủ thì bà nhắc món đầu tiên còn thiếu.
+
+- Cả ba thứ kiếm được ở ngoại ô, trước cổng Đèn Sao phòng 35: Nấm rơi mũ (50%), Đom đóm rơi đuôi (80%),
+  lau sậy rơi cỏ. Đi một lượt 29, 27, 42, 30 được trung bình 2 mũ nấm, 2,4 đuôi và rất nhiều cỏ; nghỉ
+  lửa trại thì quái trở lại. Không giao cũng không chặn đường đi tiếp.
+- Cờ `croak_order_given` (sau thoại đầu) và `croak_order_done` (sau khi giao). Save cũ đã gặp bà mà
+  không có `croak_order_given` thì cửa hàng vẫn mở như trước, và nói chuyện với bà một lần là bà nhờ tìm hoa sen sương.
+- Rời phòng hoặc gục giữa thoại thì không mất nguyên liệu và chưa tính xong.
+- Nhiệm vụ phụ `croak_order` ghi lại số lượng ở từng bước: đổi `first_order` thì sửa cả
+  `story_quests.tres`, chữ `CROAK_ORDER_STEP_*` và câu `first_meeting_03`, `waiting_*`.
+- Thoại theo cốt truyện Misty §5: mẻ thuốc là để cho mấy người bị thương đã hẹn hôm sau quay lại lấy.
+  Thuốc vừa ra màu lạ là bà bỏ mặc họ để thử công thức mới, và vẫn tưởng mới hẹn hôm qua. Không
+  nói rõ họ là ai, không để ai giải thích chấp niệm của bà.
+
+## Việc thứ hai: hoa sen sương
+
+Lần đầu đóng vạc sau khi xong việc đầu tiên, bà nhờ tìm một bông hoa sen sương (`lotus_ask.dtl`) thay cho
+câu tạm biệt. Việc này dẫn người chơi tới phòng 16, ngay dưới Đèn Sao ở 35.
+
+- Bông hoa: `world/gimmick/mist_lotus/`, trên mặt nước cạnh cầu bắc của phòng 16. Là nụ tới khi giải xong
+  phòng 16; chỉ hái được khi bà đã nhờ.
+- Hái xong Pico tới nói hai câu rồi mang hoa về (`PicoMistyEncounter.croak_lotus`), Foxy nhận sổ ngay.
+  Câu sau nhắc Foxy ghé bà mua thuốc và nâng cấp; cửa hàng đã mở từ việc đầu tiên, hoa không mở thêm món nào.
+  Thoát game giữa lúc đó thì Pico tới lại khi Foxy trở lại phòng 16.
+- Cờ: `croak_lotus_asked`, `croak_lotus_picked`, `croak_lotus_sent`. Nhiệm vụ phụ: `croak_lotus`.
+- Save cũ đã xong việc đầu tiên: sổ khóa lại tới khi đưa hoa.
 
 ## Dữ liệu
 
@@ -137,7 +180,7 @@ hai PNG tab nhiều màu cũ (tổng 32.632 byte) và bản giữ chỗ đã b�
 ## Mã nguồn
 
 - `gameplay/npcs/croak/`: NPC và hình tạm (`CroakVisual`).
-- `gameplay/croak/`: `CroakPanel` (hai tab), `CroakSkillTree`, `CroakService` (thanh toán), `CroakUpgrades`,
+- `gameplay/croak/`: `CroakOrder` (việc đầu tiên), `CroakPanel` (hai tab), `CroakSkillTree`, `CroakService` (thanh toán), `CroakUpgrades`,
   resource và shader đổi sắc đỏ của art menu dùng chung sang tím.
 - `PotionEffects` tính lượng hồi; `PotionText` trình bày cùng số liệu đó.
   `PotionComponent.recovery_multiplier` áp dụng lúc uống.

@@ -39,8 +39,12 @@ var _visual_base_position: Vector3 = Vector3.ZERO
 var _sway_jolt_tween: Tween
 var _collapse_tween: Tween
 
+## Ring and card for new players; the ring also shows the hits given and the regrowth.
+@onready var _cue := get_node_or_null("Cue") as GimmickCue
+
 
 func _ready() -> void:
+	add_to_group(GimmickHurtBox.GROUP)
 	max_hp = float(maxi(hits_required, 1))
 	super._ready()
 	if is_instance_valid(visual_root):
@@ -54,6 +58,8 @@ func _process(delta: float) -> void:
 	var step := maxf(delta, 0.0)
 	if _dormant:
 		_respawn_remaining = maxf(0.0, _respawn_remaining - step)
+		if _cue != null:
+			_cue.recover(1.0 - _respawn_remaining / respawn_seconds)
 		if _respawn_remaining <= 0.0:
 			_regrow()
 		return
@@ -107,6 +113,8 @@ func receive_damage(damage: DamageContext) -> float:
 	var applied := super.receive_damage(hit_damage)
 	if applied > 0.0 and not _destroyed and not _dormant:
 		_play_partial_hit_sway(damage)
+		if _cue != null:
+			_cue.dial(1.0 - _health.get_current_hp() / _health.get_max_hp())
 	return applied
 
 
@@ -134,6 +142,9 @@ func _set_idle_fx_active(_active: bool) -> void:
 
 func _trigger_flora_effect(target_player: Player, damage: DamageContext) -> void:
 	_apply_flora_effect(target_player, damage)
+	if _cue != null:
+		_cue.finish()
+		_cue.count_use()
 	activated.emit(target_player)
 
 
@@ -270,6 +281,8 @@ func _regrow() -> void:
 		var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tween.tween_property(visual_root, "scale", _visual_scale, REBLOOM_DURATION_SECONDS)
 	_set_idle_fx_active(true)
+	if _cue != null:
+		_cue.reset()
 	respawned.emit()
 
 

@@ -43,6 +43,7 @@ var _cost_chip: TortugaCostChip
 var _prompt_tween: Tween
 var _presented := false
 var _enter_offset := 0.0
+var _lift := PlayerCardLift.new()
 
 
 func _ready() -> void:
@@ -56,7 +57,7 @@ func _ready() -> void:
 	_refresh_input()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var interactor := _get_interactor()
 	var available := _enabled and interactor != null and not interactor.blocked
 	# A journal card is on screen: the conversation waits until it is gone.
@@ -75,6 +76,9 @@ func _process(_delta: float) -> void:
 	var screen_size := get_viewport().get_visible_rect().size
 	available = available and Rect2(Vector2.ZERO, screen_size).has_point(screen_anchor)
 	var desired := screen_anchor - Vector2(_prompt.size.x * 0.5, _prompt.size.y + PROMPT_GAP_PIXELS)
+	desired.y -= _lift.advance(
+		camera, interactor, Rect2(desired, _prompt.size), delta, not _prompt.visible
+	)
 	var maximum := (screen_size - _prompt.size - Vector2.ONE * SCREEN_MARGIN_PIXELS).max(
 		Vector2.ONE * SCREEN_MARGIN_PIXELS
 	)

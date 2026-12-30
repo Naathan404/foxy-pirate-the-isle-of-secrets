@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_paper_lantern.png" id="2_art"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_paper_lantern_lit.png" id="3_lit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_lantern_flying.png" id="4_fly"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistyPaperLantern" type="Node3D"]
 editor_description = "Paper lantern on a pole (Misty room 35): lights when Foxy walks past; MistyLanternFestival sends them all up once every one is lit."
@@ -18,3 +19,12 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture = ExtResource("2_art")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_PAPER_LANTERN"
+key = 0
+card_range_meters = 4.5
+card_height_meters = 3.2
+learn_key = &"paper_lantern"
+ring = 2
+ring_diameter_meters = 2.4

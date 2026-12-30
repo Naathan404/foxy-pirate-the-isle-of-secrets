@@ -3,6 +3,14 @@
 Soạn lại 19/12/2026 theo gimmick bản 2 ([`misty_new_gimmicks.md`](../world/misty_new_gimmicks.md))
 và khung 3 phòng mỗi khu (1 đánh, 1 giải đố, 1 thường). Bản này thay danh sách cũ.
 
+> **29/12/2026:** người dùng cho bỏ bớt gimmick, nên ảnh của bù nhìn, vại màu, túi bào tử, bụi rào, cây chết đổ,
+> cổng cống, thùng pháo hoa, thuyền độc mộc, tổ ong, cành khô, cây thẹn và câu cá đã rời khỏi game. Đừng vẽ thêm cho
+> các món đó. Danh sách đang dùng: [`misty_new_gimmicks.md`](../world/misty_new_gimmicks.md).
+
+> **29/12/2026:** người dùng cho bỏ bớt gimmick, nên ảnh của bù nhìn, vại màu, túi bào tử, bụi rào, cây chết đổ,
+> cổng cống, thùng pháo hoa, thuyền độc mộc, tổ ong, cành khô, cây thẹn và câu cá đã rời khỏi game. Đừng vẽ thêm cho
+> các món đó. Danh sách đang dùng: [`misty_new_gimmicks.md`](../world/misty_new_gimmicks.md).
+
 ## Tình trạng (19/12/2026)
 
 Đã nhận gói 116 ảnh từ Codex. Bản gốc ở `output/imagegen/misty_2026-12-19/` (không commit).
@@ -41,9 +49,9 @@ Thứ tự ưu tiên:
 
 | Phòng | Tên file đề xuất | Món | Cao (m) | Kiểu | Trạng thái | Ảnh tạm hiện tại |
 | --- | --- | --- | --- | --- | --- | --- |
-| 24 | `misty_shove_coffin` | Quan tài gỗ thủy thủ, nắp đóng, dây thừng quấn | 1,0 (dài 2) | đứng | nguyên, nứt | rương hành lý |
+| 24 | `misty_shove_coffin` | Quan tài gỗ thủy thủ, nắp đóng, dây thừng quấn | 1,7 (dài 3,4) | đứng | nguyên, nứt | rương hành lý |
 | 22 | `misty_firework_crate` | Thùng pháo hoa gỗ, ngòi thò ra, giấy đỏ bạc màu | 1,1 | đứng | — | thùng hàng |
-| 18 | `misty_blood_vent` | Miệng mạch máu: khe đá nứt có máu trào | — | nằm, 1,6 m | chảy, đã bịt đá | hố chui tô đỏ |
+| 18 | `misty_blood_vent` | Miệng mạch máu: khe đá nứt có máu trào | — | nằm, 1,6 m | chảy, đã bịt đá | — |
 | 18 | `misty_blood_rock` | Tảng đá đỏ tròn, lăn được | 1,0 | đứng | — | đá tròn thành phố |
 | 14 | `misty_spear_cluster` | Cụm giáo cũ cắm đất, mũi chĩa về một hướng | 2,2 | đứng | đầy giáo, trống (đang nạp) | hàng rào cọc |
 | 14 | `misty_spear_flying` | Một ngọn giáo bay, nhìn ngang | dài 1,6 | đứng | — | khối hộp nâu |
@@ -57,9 +65,6 @@ Thứ tự ưu tiên:
 | 41 (giải đố) | `misty_anchor_bell` | Chuông đồng treo trên cột buồm gãy | 3,5 | đứng | yên, đang rung |
 | 41 | `misty_soft_mound` | Ụ đất xốp có thể đào | — | nằm, 1,5 m | kín, đã đào |
 | 11 (thường) | `misty_ghost_haulers` | Bóng sương vài người kéo xuồng vào bờ | 2,0 | đứng | 3–4 dáng |
-| 19 (đánh) | `misty_scarecrow` | Bù nhìn áo rách, nón lá, tay tre | 2,7 | đứng | đứng, đang quay (3 khung), gãy |
-| 31 (thường) | `misty_haystack` | Đụn rơm ướt, xẹp, đủ to cho Foxy chui vào | 2,0 | đứng | — |
-| 15 (giải đố) | `misty_sluice_gate` | Cổng cống gỗ có tay quay | 2,8 | đứng | đóng, mở |
 | 33 (đánh) | `misty_regrow_hedge` | Bụi cảnh cắt tỉa trong chậu đá | 2,4 | đứng | nguyên, bị chém (gốc trơ), đang mọc |
 | 16 (giải đố) | `misty_bird_statue` | Tượng chim đá trên bệ | 2,2 | đứng | thường, đang sáng (bị nước bắn) |
 | 01 (thường) | `misty_park_bench` | Ghế đá công viên nứt | 1,5 | đứng | — |

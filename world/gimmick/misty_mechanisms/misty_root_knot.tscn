@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/gimmick/misty_mechanisms/misty_root_knot.gd" id="script"]
+[ext_resource type="Script" path="res://world/gimmick/gimmick_hurt_box.gd" id="hurtbox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_root_knot.png" id="ready"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_root_knot_spent.png" id="spent"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
+
+[sub_resource type="BoxShape3D" id="Hit"]
+size = Vector3(2.4, 1.8, 1.6)
+
+[sub_resource type="CylinderShape3D" id="Trunk"]
+height = 1.4
+radius = 0.85
+
+[node name="MistyRootKnot" type="Node3D"]
+editor_description = "Strangling roots (Misty room 26): a hit drags every enemy within 9 m to the knot and holds them 2.5 s. Ready again after 12 s."
+script = ExtResource("script")
+spent_texture = ExtResource("spent")
+
+[node name="Visual" type="Sprite3D" parent="."]
+offset = Vector2(0, 83.5)
+pixel_size = 0.0115
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("ready")
+
+[node name="HurtBox" type="Area3D" parent="." node_paths=PackedStringArray("actor", "art")]
+collision_layer = 24
+collision_mask = 0
+monitoring = false
+script = ExtResource("hurtbox")
+actor = NodePath("..")
+art = NodePath("../Visual")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBox"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Hit")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("Trunk")
+
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_26_KNOT"
+card_height_meters = 2.7
+ring_diameter_meters = 3.4
+learn_key = &"root_knot"

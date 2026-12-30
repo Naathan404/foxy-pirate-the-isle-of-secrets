@@ -114,6 +114,8 @@ func try_hit(hurtbox: HurtBox) -> void:
 	_hit_actors[target_id] = true
 
 	var target = hurtbox.actor
+	if not is_instance_valid(_damage.source):
+		_damage.source = self
 	# Each target needs its own snapshot for charm modifiers and proc results.
 	var damage := _damage.create_hit_copy(target)
 	damage_prepared.emit(damage, target)

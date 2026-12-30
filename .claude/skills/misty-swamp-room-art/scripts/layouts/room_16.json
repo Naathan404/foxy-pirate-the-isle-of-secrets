@@ -14,13 +14,6 @@
       3,
       2,
       0
-    ],
-    [
-      3,
-      -16,
-      3,
-      2,
-      -5
     ]
   ],
   "fireflies": [
@@ -112,13 +105,6 @@
       0,
       7,
       3.2
-    ],
-    [
-      0,
-      -8.5,
-      0,
-      7,
-      3.2
     ]
   ],
   "keep_clear": [
@@ -132,11 +118,11 @@
     "count": 9,
     "kinds": {
       "topiary": 3,
-      "bench": 2,
       "column": 1,
       "wall_low": 1,
       "lamp_post": 2,
-      "doorway": 1
+      "doorway": 1,
+      "stele": 1
     },
     "street": 0.6
   }

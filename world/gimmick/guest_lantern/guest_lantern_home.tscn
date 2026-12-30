@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_child.tscn" id="Child"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_father.tscn" id="Father"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_mother.tscn" id="Mother"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_cradle.png" id="cradle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/city/misty_city_toys.png" id="toys"]
+
+[node name="GuestLanternHome" instance=ExtResource("base")]
+editor_description = "Room 02: the lantern by the cradle, lit last. The family leaves one place empty."
+lit_flag = &"misty_guest_lantern_home"
+not_yet_lines = PackedStringArray("FOXY_MISTY_LANTERN_LEFT_001")
+memory_lines = PackedStringArray("CHILD_MISTY_LANTERN_HOME_001", "MOTHER_MISTY_LANTERN_HOME_002")
+parting_lines = PackedStringArray("HIDDEN_MISTY_LANTERN_HOME_003")
+
+[node name="Father" parent="Figures" instance=ExtResource("Father")]
+position = Vector3(-5.6, 0, 0.2)
+
+[node name="Mother" parent="Figures" instance=ExtResource("Mother")]
+position = Vector3(-3.7, 0, -1.2)
+
+[node name="Child" parent="Figures" instance=ExtResource("Child")]
+position = Vector3(-2.6, 0, 0.6)
+
+[node name="Cradle" type="Sprite3D" parent="."]
+position = Vector3(-3.7, 0, 0.2)
+offset = Vector2(0, 101.5)
+pixel_size = 0.0088
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("cradle")
+
+[node name="Toys" type="Sprite3D" parent="."]
+position = Vector3(-1.7, 0, 0.7)
+offset = Vector2(0, 88.5)
+pixel_size = 0.0074
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture = ExtResource("toys")
+
+[node name="FoxyMark" parent="." index="3"]
+position = Vector3(-0.6, 0, 3.7)
+
+[node name="CameraFocus" parent="." index="4"]
+position = Vector3(-2.2, 0, 1.4)

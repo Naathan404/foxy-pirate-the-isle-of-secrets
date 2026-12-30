@@ -448,11 +448,14 @@ func _resolve_slam(at: Vector3, tentacle: KrakenTentacle) -> void:
 		CharmFeel.sound(actor, CharmFeel.HIT_SOUND, at, -10.0)
 
 
-## Only weak scenery breaks; sturdier props (a campfire, a boat) are left alone. A chest takes
-## the burst like a target instead, so it opens the normal way and its loot drops.
+## Only weak scenery breaks; sturdier props (a campfire, a boat) are left alone. A chest or a
+## gimmick takes the burst like a target instead, so it opens the normal way and its loot drops.
 func _shatter_props(at: Vector3, radius: float, damage: float) -> void:
 	var break_max_hp := definition.get_param_float(&"prop_break_max_hp")
 	for node in _hurtbox_actors_at(at, radius):
+		if node.is_in_group(GimmickHurtBox.GROUP):
+			_damage_target(node, damage, at, 0.0)
+			continue
 		var prop := node as DestructibleProp
 		if prop == null or prop is TrainingDummy:
 			continue

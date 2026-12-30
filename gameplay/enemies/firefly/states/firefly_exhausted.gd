@@ -2,6 +2,7 @@ extends EnemyState
 ## Trạng thái rơi xuống đất và nằm nghỉ kiệt sức: mở HurtBox để Foxy tiêu diệt.
 
 const IMPACT_SQUASH_SECONDS := 0.16
+const BELL_FALL_SECONDS := 0.45
 
 var _falling: bool = true
 var _fall_elapsed: float = 0.0
@@ -40,13 +41,17 @@ func _enter() -> void:
 		firefly, desired_spot, firefly.home_position.y, firefly.landing_clearance_meters, firefly.ai
 	)
 	firefly.exhausted_window_damage_taken = 0.0
-	firefly.exhausted_remaining_seconds = firefly.exhausted_duration_seconds
+	if not firefly.grounded_by_bell:
+		firefly.exhausted_remaining_seconds = firefly.exhausted_duration_seconds
 	firefly.play_firefly_animation(&"exhausted", false, true)
 
 
 func _exit() -> void:
 	var firefly := enemy as FireflyEnemy
-	if firefly != null and is_instance_valid(firefly.visual):
+	if firefly == null:
+		return
+	firefly.grounded_by_bell = false
+	if is_instance_valid(firefly.visual):
 		firefly.visual.scale = Vector3.ONE
 		firefly.visual.rotation.z = 0.0
 		if is_instance_valid(firefly.visual.sprite):
@@ -60,7 +65,9 @@ func _update(delta: float) -> void:
 	var step := maxf(0.0, delta)
 
 	if _falling:
-		var fall_duration := maxf(0.2, firefly.fall_to_ground_seconds)
+		var fall_duration := (
+			BELL_FALL_SECONDS if firefly.grounded_by_bell else maxf(0.2, firefly.fall_to_ground_seconds)
+		)
 		_fall_elapsed += step
 		var progress := clampf(_fall_elapsed / fall_duration, 0.0, 1.0)
 		var fall_curve := clampf(progress * progress * (1.85 - 0.85 * progress), 0.0, 1.0)

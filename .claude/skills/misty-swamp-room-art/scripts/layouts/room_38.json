@@ -1,165 +1,132 @@
 {
   "scene": "world/biomes/misty_swamp/map/room_38.tscn",
   "base": "vertical",
-  "theme": "dao_dam",
+  "theme": "cho_den",
   "probe": ".claude/skills/misty-swamp-room-art/scripts/layouts/probe/room_38.json",
   "material": "world/biomes/misty_swamp/ground/misty_swamp_room_38_ground.tres",
   "out_ground": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_38_ground.png",
   "out_shore": "assets/sprites/biomes/misty_swamp/ground/rooms/misty_swamp_room_38_shore.png",
-  "seed": 3838,
+  "seed": 3891,
+  "hub": [
+    0,
+    0
+  ],
+  "hub_radius": 3.4,
   "ponds": [
     [
       7,
-      -22,
-      2.5,
-      2.5,
+      -29,
+      2.2,
+      2.2,
       0
     ],
     [
-      8,
-      13,
-      2.5,
-      3,
-      0
-    ],
-    [
-      -8,
-      -24,
-      2,
-      2,
+      -6.4,
+      25,
+      2.2,
+      2.6,
       0
     ]
   ],
-  "fireflies": [
+  "fireflies": [],
+  "keep_clear": [
     [
-      -9,
-      -20
+      -6,
+      -6.6,
+      2.8080000000000003
     ],
     [
-      9,
-      12
+      6.6,
+      -3.4,
+      2.8800000000000003
     ],
     [
-      -9,
-      9
+      6.4,
+      5.4,
+      2.25
+    ],
+    [
+      -6.8,
+      2.4,
+      1.36
+    ],
+    [
+      -6.8,
+      -16,
+      2.16
+    ],
+    [
+      6.6,
+      -15,
+      2.16
+    ],
+    [
+      -6.6,
+      14.4,
+      2.04
+    ],
+    [
+      6.8,
+      -23,
+      2.4
+    ],
+    [
+      -7.4,
+      -1.2,
+      1.4
+    ],
+    [
+      4,
+      1.4,
+      1.4
+    ],
+    [
+      4.6,
+      -12.6,
+      1.4
+    ],
+    [
+      -5,
+      10.6,
+      1.4
+    ],
+    [
+      -3.4,
+      -21,
+      1.4
+    ],
+    [
+      3.4,
+      -13,
+      1.4
+    ],
+    [
+      3.2,
+      10.6,
+      1.4
+    ],
+    [
+      -3.4,
+      18,
+      1.4
+    ],
+    [
+      3.4,
+      24,
+      1.4
+    ],
+    [
+      -3.2,
+      -3.2,
+      3.4
+    ],
+    [
+      -3.2,
+      -1.4,
+      2.2
     ]
   ],
-  "hub_radius": 3.5,
   "forest": {
-    "count": 28,
     "south_path_clearance": 7
-  },
-  "city": {
-    "count": 7,
-    "kinds": {
-      "stilt_house": 3,
-      "fence": 2,
-      "crates": 2,
-      "laundry": 1,
-      "cart": 1,
-      "herb_bed": 1,
-      "wall_low": 1,
-      "lamp_post": 1,
-      "luggage": 1,
-      "stele": 1,
-      "root_wall": 1
-    },
-    "street": 0.3,
-    "ring": "vanh_ngoai"
-  },
-  "cuts": [
-    {
-      "polygon": [
-        [
-          -20,
-          -20
-        ],
-        [
-          -3,
-          -17.5
-        ],
-        [
-          -1,
-          -13
-        ],
-        [
-          -4,
-          -9
-        ],
-        [
-          -20,
-          -8
-        ]
-      ],
-      "wobble": 0.8
-    },
-    {
-      "polygon": [
-        [
-          20,
-          -3
-        ],
-        [
-          3,
-          -1
-        ],
-        [
-          1.5,
-          4
-        ],
-        [
-          4,
-          8.5
-        ],
-        [
-          20,
-          9.5
-        ]
-      ],
-      "wobble": 0.8
-    },
-    {
-      "polygon": [
-        [
-          -20,
-          13
-        ],
-        [
-          -3,
-          15
-        ],
-        [
-          -2,
-          19
-        ],
-        [
-          -5,
-          22.5
-        ],
-        [
-          -20,
-          23
-        ]
-      ],
-      "wobble": 0.8
-    }
-  ],
-  "hub": [
-    -6,
-    2
-  ],
-  "trail_via": {
-    "0": [
-      [
-        6,
-        18
-      ]
-    ],
-    "1": [
-      [
-        6,
-        -13
-      ]
-    ]
   }
 }

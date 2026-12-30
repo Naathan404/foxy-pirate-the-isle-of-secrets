@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/buildings/merchant_tent.png" id="art"]
+[ext_resource type="PackedScene" path="res://gameplay/buildings/building_ground_shadow.tscn" id="ground_shadow"]
+
+[sub_resource type="BoxShape3D" id="Footprint"]
+size = Vector3(6, 2, 1.8)
+
+[node name="SilasStall" type="Sprite3D" groups=["scenery_fade"]]
+editor_description = "Silas's stall in a Misty black market. Scenery only; Silas himself opens the shop."
+offset = Vector2(0, 345)
+pixel_size = 0.0092
+billboard = 1
+shaded = true
+alpha_cut = 1
+texture = ExtResource("art")
+region_enabled = true
+region_rect = Rect2(1086, 0, 1086, 724)
+modulate = Color(0.82, 0.74, 0.96, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 1, 0)
+shape = SubResource("Footprint")
+
+[node name="GroundShadow" parent="." instance=ExtResource("ground_shadow")]

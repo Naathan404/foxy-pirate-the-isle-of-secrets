@@ -13,6 +13,11 @@ const ICON_BOB_PIXELS := 4.0
 const RECEIPT_SHAKE_PIXELS := 2.0
 const RECEIPT_SHAKE_SECONDS := 0.2
 
+@export_group("Text")
+@export var heading_key := "GAME_TEXT_0104"
+@export var title_key := "GAME_TEXT_0836"
+## Holds one %d for the tally.
+@export var count_key := "TIDE_PEARL_COUNT"
 @export_group("Timeline")
 @export_range(0.1, 2.0, 0.05, "suffix:s") var focus_seconds := 0.65
 @export_range(0.1, 2.0, 0.05, "suffix:s") var lift_seconds := 0.65
@@ -70,14 +75,20 @@ func begin(player: Player, start_world: Vector3, item: BaseItem, count: int) -> 
 			+ _camera.global_basis.y * local_target.y
 		)
 	_icon.texture = item.icon
-	_heading.setup(TEXT.text("GAME_TEXT_0104"), TEXT.text("GAME_TEXT_0836"))
-	_caption.text = TEXT.text("TIDE_PEARL_COUNT") % count
+	_heading.setup(TEXT.text(heading_key), TEXT.text(title_key))
+	_caption.text = TEXT.text(count_key) % count
 	_player.clear_gameplay_input()
 	_prepare_idle()
 	_player.tree_exiting.connect(_finish, CONNECT_ONE_SHOT)
 	get_tree().paused = true
 	AudioManager.play_ui(UI_SOUNDS.CHARM_AWAKEN, -8.0)
 	_update_presentation()
+
+
+## Replaces the bag icon and the colour of the effects; call after `begin`.
+func set_look(icon: Texture2D, accent: Color) -> void:
+	_icon.texture = icon
+	_effects.accent = accent
 
 
 func _process(delta: float) -> void:

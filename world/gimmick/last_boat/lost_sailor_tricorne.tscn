@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/last_boat/lost_sailor.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_ghost_sailor_tricorne.png" id="art"]
+
+[node name="LostSailor" instance=ExtResource("base")]
+member = 2
+
+[node name="Figure" parent="."]
+offset = Vector2(0, 88.5)
+texture = ExtResource("art")

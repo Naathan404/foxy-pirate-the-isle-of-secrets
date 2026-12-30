@@ -9,6 +9,7 @@ enum DefenseState { READY, DEFENDING, RESETTING, COMPLETED }
 const DEFAULT_ATTACKER := preload("res://gameplay/enemies/mushroom/mushroom.tscn")
 const RESET_SECONDS := 1.25
 const COMPLETION_COLOR := Color(1.0, 0.84, 0.30)
+const BROKEN_COLOR := Color(1.0, 0.35, 0.28)
 
 @export_group("Defense")
 @export_range(1.0, 120.0, 0.5, "suffix:s") var defense_seconds: float = 30.0
@@ -24,6 +25,8 @@ const COMPLETION_COLOR := Color(1.0, 0.84, 0.30)
 @export var reward_scene: PackedScene
 @export var reward_marker: Marker3D
 @export var lockdown_room: BaseRoom
+## Raised with the lock. Both stay until the reward chest is opened, or the pillar breaks.
+@export var gates: Array[RaidBoulderGate] = []
 @export var completion_flag: StringName
 
 var _state: DefenseState = DefenseState.READY
@@ -32,7 +35,6 @@ var _spawn_clock: float = 0.0
 var _spawn_index: int = 0
 var _attackers: Node3D
 
-@onready var _status: Label3D = $Status
 @onready var _game_manager := get_node("/root/GameManager")
 
 
@@ -84,17 +86,17 @@ func _finish_destroy() -> void:
 	_state = DefenseState.RESETTING
 	_remaining = RESET_SECONDS
 	_set_art_active(false)
-	_status.text = tr("Pillar broken · try again")
+	_cue.finish()
+	_cue.announce("Pillar broken · try again")
 	_clear_attackers()
-	if lockdown_room != null:
-		lockdown_room.set_exits_locked(false)
+	_set_room_locked(false)
 	defense_failed.emit()
 
 
 func _start_defense() -> void:
 	_state = DefenseState.DEFENDING
-	if lockdown_room != null:
-		lockdown_room.set_exits_locked(true)
+	_cue.count_use()
+	_set_room_locked(true)
 	_remaining = defense_seconds
 	_spawn_clock = 0.0
 	_spawn_index = 0
@@ -103,6 +105,17 @@ func _start_defense() -> void:
 	add_child(_attackers)
 	_set_art_active(true)
 	_show_defense_status()
+
+
+func _set_room_locked(locked: bool) -> void:
+	if lockdown_room == null:
+		return
+	lockdown_room.set_exits_locked(locked)
+	for gate in gates:
+		if locked:
+			gate.raise()
+		else:
+			gate.lower()
 
 
 func _get_wave_count() -> int:
@@ -152,24 +165,28 @@ func _reset_defense() -> void:
 	_hurtbox.set_deferred("monitorable", true)
 	_movement_shape.set_deferred("disabled", false)
 	_state = DefenseState.READY
-	_status.text = tr("Hit to defend")
+	_cue.reset()
 
 
 func _complete_defense(earned_now: bool = true) -> void:
 	_state = DefenseState.COMPLETED
 	_show_completion(COMPLETION_COLOR, earned_now)
 	_clear_attackers()
-	_status.text = tr("Defended")
-	_spawn_reward(reward_scene, reward_marker)
+	_cue.finish()
+	var chest := _spawn_reward(reward_scene, reward_marker) as TreasureChest
 	if earned_now:
+		_cue.announce("MISTY_27_DEFENDED")
 		if not completion_flag.is_empty():
 			_game_manager.set_story_flag(completion_flag)
-		if lockdown_room != null:
-			lockdown_room.set_exits_locked(false)
+		if chest != null:
+			chest.destroyed.connect(_set_room_locked.bind(false), CONNECT_ONE_SHOT)
+		else:
+			_set_room_locked(false)
 		defense_completed.emit()
 
 
+## The ring counts the seconds left and reddens as the pillar loses health.
 func _show_defense_status() -> void:
-	_status.text = "%.0fs  •  %.1f / %.1f HP" % [
-		ceilf(_remaining), _health.get_current_hp(), max_hp,
-	]
+	var health := _health.get_current_hp() / max_hp
+	_cue.dial(_remaining / defense_seconds, BROKEN_COLOR.lerp(COMPLETION_COLOR, health))
+	_cue.say("MISTY_CUE_DEFEND_TIME", GimmickCue.Press.NONE, [ceili(_remaining)])

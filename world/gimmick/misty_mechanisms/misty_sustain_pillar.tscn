@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/sustain_pillar_states.png" id="art"]
 [ext_resource type="Shape3D" path="res://world/gimmick/misty_mechanisms/pillar_hit_shape.tres" id="hit_shape"]
 [ext_resource type="Shape3D" path="res://world/gimmick/misty_mechanisms/pillar_movement_shape.tres" id="movement_shape"]
+[ext_resource type="PackedScene" path="res://world/gimmick/cue/gimmick_cue.tscn" id="cue"]
 
 [node name="MistySustainPillar" node_paths=PackedStringArray("visual_root", "fragment_source") instance=ExtResource("base")]
 script = ExtResource("script")
@@ -38,11 +39,8 @@ position = Vector3(0, 0.5, 0)
 shape = ExtResource("movement_shape")
 disabled = false
 
-[node name="Status" type="Label3D" parent="."]
-position = Vector3(0, 4.125, 0)
-visible = false
-billboard = 1
-font_size = 44
-outline_size = 8
-pixel_size = 0.006
-text = "Hit to light it"
+[node name="Cue" parent="." instance=ExtResource("cue")]
+prompt = "MISTY_CUE_LIGHT"
+learn_key = &"sustain_pillar"
+card_height_meters = 4.0
+ring_diameter_meters = 3.2

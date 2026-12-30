@@ -20,7 +20,6 @@ signal completed
 @export_range(0.02, 0.5, 0.01) var arrival_distance: float = 0.12
 @export_range(0.05, 1.0, 0.01) var scan_interval: float = 0.12
 @export var require_line_of_sight: bool = true
-@export_flags_3d_physics var obstacle_mask: int = 1
 @export_range(0.0, 0.3, 0.01) var capture_seconds: float = 0.1
 
 var _permission: Callable
@@ -206,6 +205,8 @@ func _destination_for(target: Node3D) -> Vector3:
 	return target.global_position + target_offset - anchor_offset
 
 
+## Walls hold loot back. Props and gimmicks do not: on a narrow bank Foxy could never reach the
+## coins that land behind the very chest they came from.
 func _has_clear_path(target: Node3D) -> bool:
 	if not require_line_of_sight:
 		return true
@@ -215,14 +216,13 @@ func _has_clear_path(target: Node3D) -> bool:
 	var destination := target.global_position + target_offset
 	if origin.distance_squared_to(destination) < 0.0001:
 		return true
-	var query := PhysicsRayQueryParameters3D.create(origin, destination, obstacle_mask)
 	var excluded: Array[RID] = []
 	if moving_root is CollisionObject3D:
 		excluded.append((moving_root as CollisionObject3D).get_rid())
 	if target is CollisionObject3D:
 		excluded.append((target as CollisionObject3D).get_rid())
-	query.exclude = excluded
-	return moving_root.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var space := moving_root.get_world_3d().direct_space_state
+	return HarpoonThrust.solid_hit(space, origin, destination, excluded).is_empty()
 
 
 func _set_detection(value: bool) -> void:

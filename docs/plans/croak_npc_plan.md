@@ -23,7 +23,7 @@ Misty thay vì chỉ bán cho Silas, và có thêm một NPC để đưa về Hu
 
 - Phòng `misty_swamp/map/room_06` tên "Lều Ếch Phù Thủy": có lửa trại, đang đặt tạm NPC Nấm.
 - Lều Croak ở Hub, đủ ảnh đổ nát và hoàn chỉnh (`croak_hut.tscn`).
-- Trang nhật ký `madame_croak_formulas`, tự mở khi có cờ `madame_croak_met`.
+- Trang nhật ký `madame_croak_formulas`, tự mở khi có cờ `croak_order_done`.
 - 6 loại thuốc và nguyên liệu: Mushroom Cap, Fireflies Tail, Venom Vine, Misty Swamp Weed.
 - Hệ thống dùng lại được: `BaseNpc`, Dialogic, `BuildingDefinition` (sửa công trình),
   story flag (giữ qua chết và save).
@@ -33,7 +33,7 @@ Misty thay vì chỉ bán cho Silas, và có thêm một NPC để đưa về Hu
 ## Luồng người chơi
 
 1. **Gặp lần đầu (room_06):** Croak mải thí nghiệm, hỏi Foxy có mang nguyên liệu không.
-   Đặt `madame_croak_met`, nhật ký mở.
+   Đặt `madame_croak_met`.
 2. **Nhờ gom nguyên liệu:** 3 Mushroom Cap + 2 Misty Swamp Weed. Giao xong được pha thử miễn
    phí 2 bình máu nhỏ và mở quầy pha thuốc ngay trong đầm.
 3. **Sau khi hạ Seraphina:** Croak muốn chuyển về Castaway Cove (không phải được cứu khỏi giam

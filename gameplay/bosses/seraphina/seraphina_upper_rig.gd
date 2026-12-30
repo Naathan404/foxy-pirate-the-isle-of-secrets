@@ -67,6 +67,7 @@ const SPITTING := Vector4(-13.0, -2.0, -87.0, 7.0)
 
 ## How far the gaze has charged. The eyes light up with it.
 var eye_charge := 0.0
+var eye_glow_color := EYE_GLOW_COLOR
 
 var _spine := Node3D.new()
 var _head := Node3D.new()
@@ -260,7 +261,7 @@ func _light_eyes(seconds: float) -> void:
 	for eye: Sprite3D in _eyes:
 		eye.visible = eye_charge > 0.0
 		eye.scale = Vector3.ONE * lerpf(0.25, 1.0, eye_charge) * EYE_GLOW_SIZE * flicker
-		eye.modulate = Color(EYE_GLOW_COLOR, minf(1.0, eye_charge * 1.6))
+		eye.modulate = Color(eye_glow_color, minf(1.0, eye_charge * 1.6))
 
 
 func _add_eye_glow(at: Vector3) -> Sprite3D:

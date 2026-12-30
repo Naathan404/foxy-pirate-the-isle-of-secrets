@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/biomes/misty_swamp/props/district/misty_cloaked_statue.png" id="art"]
+[ext_resource type="Script" path="res://world/biomes/misty_swamp/objects/market/market_shopper.gd" id="shopper"]
+
+[node name="MarketShopper" type="Sprite3D"]
+offset = Vector2(0, 122)
+pixel_size = 0.0098
+billboard = 1
+shaded = true
+alpha_cut = 2
+modulate = Color(0.62, 0.5, 0.9, 1)
+region_enabled = true
+region_rect = Rect2(0, 0, 129, 246)
+texture = ExtResource("art")
+script = ExtResource("shopper")

@@ -160,11 +160,14 @@ Khác với Charm liên kết bằng sự kiện, Monster chủ yếu liên kế
 
 - Thùng thuốc súng: những kẻ lợi dụng công sức người khác và đánh cắp hàng hóa.
 - Thùng thuốc súng tinh anh: những người lao động dần mất lòng tin vì trộm cắp.
+- Thùng Dễ Nổ: những chủ tiệm nhỏ bị trộm nhiều đến mức thà nổ tung còn hơn mất hàng.
 - Kho hàng đóng cửa và giao thương suy giảm khiến thực phẩm khan hiếm.
 - Cua biển: những kẻ chiếm giữ đất đai và đường vận chuyển.
 - Cua tinh anh: những gia đình cố bảo vệ người thân.
 - Ốc mượn hồn tinh anh: những người không muốn mất nơi mình đã gây dựng.
 - Ốc mượn hồn: những người luôn mong trở về quê hương.
+- Ốc Dẫn Sét: những thủy thủ canh cây thu lôi để giữ con tàu đưa mình về nhà.
+- Ốc Sét Khổng Lồ: những người canh bão cho xóm nhỏ ven biển, đến khi quên cả nghỉ.
 - Hài cốt San Hô: những thủy thủ kiệt sức vì công việc và giao tranh.
 - Hài cốt San Hô tinh anh: những người vẫn giúp đỡ người khác dù bản thân đã kiệt sức.
 

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/guest_lantern.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_guest.tscn" id="Guest"]
+[ext_resource type="PackedScene" path="res://world/gimmick/guest_lantern/memory_mother.tscn" id="Mother"]
+
+[node name="GuestLanternFarewell" instance=ExtResource("base")]
+editor_description = "Room 21: the mother asks the guest to leave with them."
+lit_flag = &"misty_guest_lantern_farewell"
+memory_lines = PackedStringArray("MOTHER_MISTY_LANTERN_FAREWELL_001", "HIDDEN_MISTY_LANTERN_FAREWELL_002")
+
+[node name="Mother" parent="Figures" instance=ExtResource("Mother")]
+position = Vector3(-2.0, 0, -0.3)
+
+[node name="Guest" parent="Figures" instance=ExtResource("Guest")]
+position = Vector3(1.9, 0, -0.3)

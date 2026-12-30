@@ -4,35 +4,37 @@ extends DestructibleProp
 
 const RESTING_FRAME := 0
 const ACTIVE_FRAME := 1
-const COMPLETION_GLOW := preload(
-	"res://world/gimmick/misty_mechanisms/pillar_completion_glow.tres"
-)
+const COMPLETION_GLOW := preload("res://world/gimmick/misty_mechanisms/pillar_completion_glow.tres")
 const COMPLETION_FLASH_SECONDS := 0.42
 const COMPLETION_GLOW_SIZE_METERS := 2.3
 const COMPLETION_GLOW_CENTER_OFFSET := Vector3(0, 0.4, 0)
 const COMPLETION_GLOW_START_SCALE := Vector3.ONE * 0.3
 
-@export var show_status: bool = false
-
 @onready var _sprite := visual_root as Sprite3D
+## Ring and card that tell the player what a hit does here.
+@onready var _cue := $Cue as GimmickCue
 
 
 func _ready() -> void:
 	super()
-	var status := get_node_or_null("Status") as Label3D
-	if status != null:
-		status.visible = show_status
+	add_to_group(GimmickHurtBox.GROUP)
+
+
+## A mechanism answers to a hit; scenery-clearing Charms strike it instead of breaking it.
+func can_charm_shatter() -> bool:
+	return false
 
 
 func break_from_impact() -> void:
-	# A mechanism responds to a hit without being broken by scenery-clearing abilities.
 	pass
 
 
 func _is_player_hit(damage: DamageContext) -> bool:
 	return (
-		damage != null and damage.source_team == CombatTeams.PLAYER
-		and is_finite(damage.amount_hp) and damage.amount_hp > 0.0
+		damage != null
+		and damage.source_team == CombatTeams.PLAYER
+		and is_finite(damage.amount_hp)
+		and damage.amount_hp > 0.0
 	)
 
 
@@ -66,12 +68,12 @@ func _show_completion(color: Color, flash: bool = true) -> void:
 	pulse.chain().tween_callback(glow.queue_free)
 
 
-func _spawn_reward(scene: PackedScene, marker: Marker3D) -> void:
+func _spawn_reward(scene: PackedScene, marker: Marker3D) -> Node3D:
 	if scene == null or not is_instance_valid(marker):
-		return
+		return null
 	var reward := scene.instantiate() as Node3D
 	if reward == null:
-		return
+		return null
 	reward.name = "%sReward" % name
 	var container := get_parent() as Node3D
 	reward.transform = container.global_transform.affine_inverse() * marker.global_transform
@@ -81,3 +83,4 @@ func _spawn_reward(scene: PackedScene, marker: Marker3D) -> void:
 		ancestor = ancestor.get_parent()
 	if ancestor is BaseRoom:
 		(ancestor as BaseRoom).track_object(reward)
+	return reward

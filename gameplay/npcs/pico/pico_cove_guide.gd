@@ -44,7 +44,6 @@ const TOUR_PERCH_OFFSET := Vector3(1.2, 0.0, 2.6)
 const TOUR_PAN_SECONDS := 1.6
 const TOUR_RETURN_SECONDS := 1.4
 ## Off screen and over open water, so Pico does not land before he disappears.
-const DEPARTURE_OFFSET := Vector3(10.0, 14.0, -22.0)
 const REMINDER_SECONDS := 25.0
 const OBJECTIVE_TITLES := {
 	Step.REST: "PICO_COVE_GUIDE_001",
@@ -61,7 +60,6 @@ const WELCOME_INSTRUCTION := "PICO_COVE_GUIDE_009"
 const TOUR_INSTRUCTION := "PICO_COVE_GUIDE_010"
 const BLACK_MARKET_LINES := [
 	"PICO_COVE_GUIDE_011",
-	"PICO_COVE_GUIDE_012",
 ]
 ## Pico's line for each ruin of the tour, by building flag.
 const TOUR_LINES := {
@@ -111,7 +109,6 @@ const REMINDERS := {
 @export var black_market_entrance: Node3D
 ## Lights the way into Castaway Grove while Foxy still has to gather. Empty in the Grove.
 @export var grove_arrow: PathGuideArrow
-
 
 var step := Step.IDLE
 var _teaching := false
@@ -312,14 +309,8 @@ func _welcome() -> void:
 			"PICO_P02_001",
 			"FOXY_P02_002",
 			"PICO_P02_003",
-			"PICO_P02_004",
-			"FOXY_P02_005",
-			"PICO_P02_006",
-			"FOXY_P02_007",
-			"PICO_P02_008",
 			"FOXY_P02_009",
 			"PICO_P02_010",
-			"PICO_P02_011",
 			"PICO_COVE_GUIDE_026",
 		]
 	)
@@ -351,14 +342,8 @@ func _on_rested(_resting: Player) -> void:
 	await _say(
 		[
 			"PICO_P03A_001",
-			"FOXY_P03A_002",
-			"PICO_P03A_003",
 			"FOXY_P03A_004",
-			"PICO_P03A_005",
-			"FOXY_P03A_006",
 			"PICO_P03A_007",
-			"FOXY_P03A_008",
-			"PICO_REV_P03A_005",
 			"PICO_COVE_GUIDE_029",
 		]
 	)
@@ -424,7 +409,7 @@ func _teach_waystone() -> void:
 	pico.face_toward(_player.global_position)
 	var price := hub_waystone.definition.repair_gold(_manager)
 	var missing: int = price - _manager.gold_wallet.get_balance()
-	var lines := PackedStringArray(["PICO_WAYSTONE_001", "FOXY_WAYSTONE_001", "PICO_WAYSTONE_002"])
+	var lines := PackedStringArray(["PICO_WAYSTONE_001", "PICO_WAYSTONE_002"])
 	if missing > 0:
 		lines.append("PICO_WAYSTONE_003")
 	await _say(lines)
@@ -463,7 +448,6 @@ func _finish_waystone_lesson() -> void:
 	# The repair menu and its effect own the game until the waystone stands.
 	await _wait_until_playing()
 	pico.face_toward(_player.global_position)
-	await _say(["PICO_WAYSTONE_006"])
 	step = _resolve_step()
 	await _continue_lesson()
 
@@ -504,15 +488,8 @@ func _show_the_gate() -> void:
 		[
 			"PICO_P03B_001",
 			"FOXY_P03B_002",
-			"PICO_P03B_003",
-			"FOXY_P03B_004",
 			"PICO_P03B_005",
-			"FOXY_P03B_006",
-			"PICO_P03B_007",
 			"FOXY_P03B_008",
-			"PICO_P03B_009",
-			"FOXY_P03B_010",
-			"PICO_P03B_011",
 			"PICO_REV_P03B_014",
 		]
 	)
@@ -528,20 +505,6 @@ func _teach_gathering() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"PICO_P03C_001",
-			"PICO_P03C_002",
-			"FOXY_P03C_003",
-			"PICO_P03C_004",
-			"FOXY_P03C_005",
-			"PICO_P03C_006",
-			"FOXY_P03C_007",
-			"PICO_P03C_008",
-			"FOXY_P03C_009",
-			"PICO_P03C_010",
-			"FOXY_P03C_011",
-			"PICO_P03C_012",
-			"FOXY_P03C_013",
-			"PICO_P03C_014",
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
@@ -582,12 +545,9 @@ func _on_inventory_changed() -> void:
 func _announce_materials_ready() -> void:
 	await _say(
 		[
-			"PICO_P03D_001",
 			"FOXY_P03D_002",
 			"PICO_P03D_003",
 			"FOXY_P03D_004",
-			"PICO_P03D_005",
-			"FOXY_P03D_006",
 			"PICO_P03D_007",
 		]
 	)
@@ -640,13 +600,8 @@ func _wait_and_tour() -> void:
 	await _say_while_teaching(
 		[
 			"PICO_P03E_001",
-			"FOXY_P03E_002",
-			"PICO_P03E_003",
 			"FOXY_P03E_004",
-			"PICO_P03E_005",
-			"FOXY_P03E_006",
 			"PICO_P03E_007",
-			"PICO_P03E_008",
 		]
 	)
 	var camera := _player.camera as BoundedFollowCamera3D
@@ -667,11 +622,9 @@ func _wait_and_tour() -> void:
 	pico.face_toward(_player.global_position)
 	await _say_while_teaching(
 		[
-			"PICO_COVE_GUIDE_046",
 			"PICO_COVE_GUIDE_047",
-			"FOXY_P03END_001",
 			"PICO_P03END_002",
-			"PICO_REV_P03E_END_003",
+			"FOXY_P03END_006",
 			"PICO_P03END_003",
 			"FOXY_P03END_004",
 			"PICO_P03END_005",
@@ -682,8 +635,7 @@ func _wait_and_tour() -> void:
 	_player.blocked = false
 	_teaching = false
 	_ui.set_objective("", "")
-	pico.fly_to(pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
-	await pico.landed
+	await pico.depart_from(_player.global_position)
 	pico.queue_free()
 	queue_free()
 

@@ -2,8 +2,8 @@ class_name RaidEntrySeal
 extends Node
 ## For a raid called by a pillar: while the raid waits, every exit except the door Foxy
 ## walked in through is already shut by its gate, so the only ways on are to fight or to
-## turn back. Striking the pillar lets the RaidLockdown shut the entry too; winning opens
-## everything. A room whose raid is won keeps every exit open.
+## turn back. Striking the pillar lets the RaidLockdown shut the entry too; everything opens
+## when the lockdown opens its exits. A room whose raid is won keeps every exit open.
 
 @export var lockdown: RaidLockdown
 ## Gate standing across each exit. Leave a slot empty for a side without an exit.
@@ -19,7 +19,7 @@ func _ready() -> void:
 	if lockdown == null or lockdown.room == null:
 		push_error("RaidEntrySeal: assign a RaidLockdown that has its room set.")
 		return
-	lockdown.raid_cleared.connect(_open_sealed_exits)
+	lockdown.exits_opened.connect(_open_sealed_exits)
 	# GameManager records the arrival door only after the room has run _ready().
 	await get_tree().process_frame
 	if not lockdown.is_cleared():
@@ -63,7 +63,7 @@ func _find_entry_direction(room: BaseRoom) -> int:
 	return 0
 
 
-## The lockdown lowers every gate on victory; this only lifts the seals set on arrival.
+## The lockdown lowers every gate itself; this only lifts the seals set on arrival.
 func _open_sealed_exits() -> void:
 	for direction in _sealed_directions:
 		lockdown.room.set_exit_sealed(direction, false)

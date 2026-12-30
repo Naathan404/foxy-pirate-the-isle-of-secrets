@@ -6,7 +6,7 @@
 extends SceneTree
 
 const SETTLE_SECONDS := 0.9
-## Hits per rock, as world directions (x east, z south), matching district_gimmicks.json.
+## Hits per rock, as world directions (x east, z south).
 const PLAN := {
 	"Rock1": [Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD],
 	"Rock2": [Vector3.RIGHT, Vector3.FORWARD, Vector3.FORWARD, Vector3.FORWARD],

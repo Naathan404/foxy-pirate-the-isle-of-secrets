@@ -100,7 +100,8 @@ Inventory, tên NPC và icon phím lấy từ Input Map. Phím có icon vẽ s�
 Bảng được chiếu lên Canvas để giữ
 chữ rõ khi zoom, hiện/ẩn nhẹ khi vào hoặc rời vùng, ẩn khi player bị khóa hoặc
 NPC tắt tương tác. Các object dùng chung vùng tương tác vẫn giữ `prompt_text`
-riêng, ví dụ Rest hoặc tiến độ xây dựng, và không có dòng tên NPC.
+riêng, ví dụ Rest hoặc tiến độ xây dựng, và không có dòng tên NPC. Khi Foxy đứng sau vật và prompt sẽ che
+mặt, prompt tự nhích lên trên đầu ([player_card_lift.gd](../../../ui/shared/player_card_lift.gd)).
 
 `prompt_height` là độ cao tối thiểu của điểm neo trong thế giới. `NpcVisual`
 cung cấp `get_interaction_anchor()` ở mép trên art để bảng không che mặt;

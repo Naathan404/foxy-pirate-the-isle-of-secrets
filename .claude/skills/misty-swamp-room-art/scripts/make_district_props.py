@@ -39,9 +39,6 @@ HP = {STONE: 4.0, WOOD: 2.0}
 NEW_PROPS = {
 	"grave_cross": ("C/misty_city_grave_cross.png", 2.5, WOOD, 0.3),
 	"boat_wreck": ("C/misty_city_boat_wreck.png", 1.2, WOOD, 1.4),
-	"scarecrow": ("B/misty_scarecrow.png", 2.7, WOOD, 0.3),
-	"haystack": ("B/misty_haystack.png", 1.5, WOOD, 1.0),
-	"sluice_gate": ("B/misty_sluice_gate.png", 2.8, WOOD, 0.5),
 	"topiary": ("B/misty_regrow_hedge.png", 2.4, STONE, 0.9),
 	"fountain": ("C/misty_city_fountain.png", 1.8, STONE, 1.6),
 	"bench": ("B/misty_park_bench.png", 1.2, STONE, 0.7),

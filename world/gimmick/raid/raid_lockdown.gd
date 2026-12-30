@@ -2,14 +2,20 @@ class_name RaidLockdown
 extends Node
 ## Room rules of a raid. While any stage with `locks_room` is fighting, the room exits are
 ## locked and every gate is raised; when it is cleared they open again. Once every stage is
-## cleared, the optional reward chest appears. Progress lives in the stages, so re-entering
-## a room restores exactly what was earned.
+## cleared, the optional reward chest appears. With `open_after_chest` the exits stay shut until
+## Foxy opens that chest. Progress lives in the stages, so re-entering a room restores exactly
+## what was earned, and never locks Foxy in with a chest she left behind.
 
 ## Emitted once every stage of the room is cleared (not on re-entering a cleared room).
 signal raid_cleared
+## Emitted once the exits open for good: with the win, or with its chest (`open_after_chest`).
+signal exits_opened
 
 const CHEST_ARRIVAL := preload("res://world/objects/chest_arrival.gd")
 const ROOM_BANNER := preload("res://ui/room_banner/room_banner.gd")
+## Victory card line while the exits wait for the chest, and the card once it is opened.
+const OPEN_CHEST_SUBTITLE := "RAID_OPEN_CHEST"
+const EXITS_OPEN_TITLE := "RAID_EXITS_OPEN"
 const VICTORY_GOLD := Color(1.0, 0.78, 0.32)
 ## Lets the last enemy fall and the reward chest land before the victory card.
 const VICTORY_DELAY_SECONDS := 0.9
@@ -27,6 +33,8 @@ const VICTORY_SHAKE_SECONDS := 0.3
 @export var reward_chest_scene: PackedScene
 ## Spawn position of the reward chest in room-local coordinates.
 @export var reward_position: Vector3 = Vector3.ZERO
+## Keep the exits locked and the gates up until the reward chest is opened.
+@export var open_after_chest: bool = false
 @export_group("Start Card")
 ## Shown as the exits shut, for a raid the player does not see coming. Empty shows nothing.
 @export var start_title: String = ""
@@ -36,6 +44,8 @@ const VICTORY_SHAKE_SECONDS := 0.3
 ## Shown once, right after the raid is won. Leave the title empty for a silent finish.
 @export var victory_title: String = "RAID CLEARED"
 @export var victory_subtitle: String = "The way is open."
+## With `open_after_chest`: second line of the card shown as the exits open.
+@export var open_subtitle: String = ""
 @export_group("")
 
 var _locking_stages: Dictionary[RaidStage, bool] = {}
@@ -74,15 +84,34 @@ func _on_stage_started(stage: RaidStage) -> void:
 
 
 func _on_stage_cleared(stage: RaidStage) -> void:
-	if _locking_stages.erase(stage) and _locking_stages.is_empty():
-		room.set_exits_locked(false)
-		for gate in gates:
-			gate.lower()
-	if is_cleared():
+	var was_locked := _locking_stages.erase(stage) and _locking_stages.is_empty()
+	var won := is_cleared()
+	if won:
 		# Just won: the chest makes an entrance.
 		_spawn_reward(true)
-		raid_cleared.emit()
-		_celebrate()
+	var waits_for_chest := won and open_after_chest and is_instance_valid(_reward_chest)
+	if waits_for_chest:
+		_reward_chest.destroyed.connect(_open_exits, CONNECT_ONE_SHOT)
+	elif was_locked:
+		_unlock_room()
+	if not won:
+		return
+	raid_cleared.emit()
+	if not waits_for_chest:
+		exits_opened.emit()
+	_celebrate()
+
+
+func _open_exits() -> void:
+	_unlock_room()
+	exits_opened.emit()
+	ROOM_BANNER.announce(room, EXITS_OPEN_TITLE, open_subtitle, VICTORY_GOLD)
+
+
+func _unlock_room() -> void:
+	room.set_exits_locked(false)
+	for gate in gates:
+		gate.lower()
 
 
 ## True once every stage of the room has been cleared in this run.
@@ -104,7 +133,8 @@ func _celebrate() -> void:
 			player.performance.celebrate()
 		CharmFeel.shockwave(self, player.global_position, VICTORY_GOLD, VICTORY_RING_PIXELS)
 	get_node("/root/ScreenShakeController").request(VICTORY_SHAKE_PIXELS, VICTORY_SHAKE_SECONDS)
-	ROOM_BANNER.announce(room, victory_title, victory_subtitle, VICTORY_GOLD, true)
+	var subtitle := OPEN_CHEST_SUBTITLE if open_after_chest else victory_subtitle
+	ROOM_BANNER.announce(room, victory_title, subtitle, VICTORY_GOLD, true)
 
 
 func _spawn_reward(earned_now: bool = false) -> void:

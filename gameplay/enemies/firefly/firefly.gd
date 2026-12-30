@@ -19,6 +19,7 @@ const BURST_SOUND := preload("res://assets/audio/enemies/pollen_attack.wav")
 const BURST_VOLUME_DB := -11.0
 
 const COUNTER_STATE_PRIORITY := 65
+const BELL_STATE_PRIORITY := 70
 const REACTION_PUSH_SPEED := 4.8
 const GROUND_OFFSET_Y := 188.0
 const AIR_OFFSET_Y := 42.0
@@ -144,6 +145,7 @@ var pending_blast_center: Vector3 = Vector3.ZERO
 var pending_landing_spot: Vector3 = Vector3.ZERO
 var pending_gentle_land_to_rest: bool = false
 var exhausted_remaining_seconds: float = 0.0
+var grounded_by_bell := false
 var exhausted_window_damage_taken: float = 0.0
 var orbit_sign: float = 1.0
 var current_reaction_kind: int = GroundReactionKind.SWIFT_ESCAPE
@@ -206,7 +208,7 @@ func receive_damage(damage: DamageContext) -> float:
 	if is_airborne():
 		orbit_sign *= -1.0
 		return 0.0
-	if dead:
+	if dead or grounded_by_bell:
 		return super(damage)
 	var was_exposed := exhausted_remaining_seconds > 0.0
 	var applied := super(damage)
@@ -228,8 +230,19 @@ func receive_damage(damage: DamageContext) -> float:
 	return applied
 
 
+func ground_from_bell(seconds: float) -> void:
+	if dead or seconds <= 0.0 or not request_state(&"exhaustedland", BELL_STATE_PRIORITY):
+		return
+	grounded_by_bell = true
+	exhausted_remaining_seconds = maxf(exhausted_remaining_seconds, seconds)
+	pending_landing_spot = global_position
+	reset_ground_hit_counter()
+	end_active_attack()
+	_stop_contact_damage()
+
+
 func request_state(state_name: StringName, priority: int = 0) -> bool:
-	if _counter_windup_active and state_name == &"hit":
+	if (_counter_windup_active or grounded_by_bell) and state_name == &"hit":
 		return false
 	return super(state_name, priority)
 

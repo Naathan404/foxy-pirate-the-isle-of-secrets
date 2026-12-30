@@ -6,9 +6,6 @@ signal finished
 const PICO := preload("res://gameplay/npcs/pico/pico.tscn")
 const UI := preload("res://gameplay/npcs/pico/pico_tutorial_ui.gd")
 const COMPLETED := &"pico_death_taught"
-const APPROACH_OFFSET := Vector3(-10.0, 8.0, -7.0)
-const PERCH_OFFSET := Vector3(2.2, 0.0, -1.0)
-const DEPARTURE_OFFSET := Vector3(10.0, 12.0, -12.0)
 const FLIGHT_SECONDS := 1.8
 
 var _session: Node
@@ -37,13 +34,12 @@ func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> 
 	_pico.process_mode = Node.PROCESS_MODE_ALWAYS
 	_pico.start_airborne = true
 	add_child(_pico)
-	_pico.global_position = actor.global_position + APPROACH_OFFSET
 	_ui = UI.new()
 	_ui.starts_with_closed_eyes = false
 	_ui.allow_paused_dialogue = true
 	add_child(_ui)
 	_ui.speech_changed.connect(_pico.set_speaking)
-	_pico.fly_to(actor.global_position + PERCH_OFFSET, FLIGHT_SECONDS)
+	_pico.arrive_beside(actor.global_position, FLIGHT_SECONDS, _campfire_points())
 	await _pico.landed
 	_pico.face_toward(actor.global_position)
 	var location := lost_scene.get_file().get_basename().replace("_", " ").capitalize()
@@ -58,8 +54,6 @@ func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> 
 			PackedStringArray(
 				[
 					"PICO_DEATH_TALK_001",
-					"FOXY_DEATH_TALK_002",
-					"PICO_DEATH_TALK_003",
 					"FOXY_DEATH_TALK_004",
 					"PICO_DEATH_TALK_005",
 					"FOXY_DEATH_TALK_006",
@@ -69,10 +63,6 @@ func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> 
 					"PICO_DEATH_LESSON_005",
 					"PICO_DEATH_LESSON_006",
 					"PICO_DEATH_LESSON_007",
-					"FOXY_DEATH_TALK_008",
-					"PICO_DEATH_TALK_009",
-					"FOXY_DEATH_TALK_010",
-					"PICO_DEATH_TALK_011",
 					"PICO_DEATH_TALK_012",
 				]
 			)
@@ -83,13 +73,20 @@ func begin(session: Node, actor: Player, lost_gold: int, lost_scene: String) -> 
 	finished.emit()
 	_release_player()
 	_ui.hide()
-	_pico.fly_to(_pico.global_position + DEPARTURE_OFFSET, FLIGHT_SECONDS)
-	await _pico.landed
+	await _pico.depart_from(actor.global_position)
 	queue_free()
 
 
 func _exit_tree() -> void:
 	_release_player()
+
+
+## Foxy wakes up beside a campfire, which has no collision of its own to keep Pico off it.
+func _campfire_points() -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for point in get_tree().current_scene.find_children("*", "CampfireRestPoint", true, false):
+		points.append((point as Node3D).global_position)
+	return points
 
 
 ## The lesson pauses the game, which would freeze Foxy mid-pose; her idle keeps playing instead.

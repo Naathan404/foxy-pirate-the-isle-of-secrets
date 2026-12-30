@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/biomes/misty_swamp/objects/croak/croak_camp.gd" id="script"]
+[ext_resource type="Script" path="res://world/biomes/misty_swamp/objects/misty_swamp_tree.gd" id="unbreakable"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/croak/croak_tent.tscn" id="tent"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_cauldron.tscn" id="cauldron"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_workbench.tscn" id="workbench"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_herb_bed.tscn" id="herb_bed"]
+[ext_resource type="PackedScene" path="res://world/biomes/misty_swamp/objects/city/misty_city_crates_b.tscn" id="crates_b"]
+
+[sub_resource type="Gradient" id="PuffFalloff"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Puff"]
+gradient = SubResource("PuffFalloff")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="SteamColors"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.8, 0.5, 1, 0, 0.74, 0.42, 1, 0.55, 0.9, 0.8, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="SteamRamp"]
+gradient = SubResource("SteamColors")
+
+[sub_resource type="ParticleProcessMaterial" id="SteamProcess"]
+emission_shape = 3
+emission_box_extents = Vector3(0.4, 0.02, 0.05)
+direction = Vector3(0, 1, 0)
+spread = 10.0
+initial_velocity_min = 0.35
+initial_velocity_max = 0.6
+gravity = Vector3(0.07, 0.1, 0)
+scale_min = 0.7
+scale_max = 1.5
+color_ramp = SubResource("SteamRamp")
+
+[sub_resource type="StandardMaterial3D" id="SteamMaterial"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Puff")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="SteamMesh"]
+material = SubResource("SteamMaterial")
+size = Vector2(0.6, 0.6)
+
+[node name="CroakCamp" type="Node3D"]
+editor_description = "Madame Croak's shelter and workplace. Nothing here breaks: it is her home."
+script = ExtResource("script")
+
+[node name="Tent" parent="." instance=ExtResource("tent")]
+position = Vector3(4.6, 0, -7.6)
+
+[node name="Cauldron" parent="." instance=ExtResource("cauldron")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 7.0, 0, -2.8)
+script = ExtResource("unbreakable")
+drop_item = null
+
+[node name="Workbench" parent="." instance=ExtResource("workbench")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -3.9, 0, -4.9)
+script = ExtResource("unbreakable")
+drop_item = null
+
+[node name="HerbBed" parent="." instance=ExtResource("herb_bed")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -4.4, 0, -1.9)
+script = ExtResource("unbreakable")
+drop_item = null
+
+[node name="Crates" parent="." instance=ExtResource("crates_b")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 12.4, 0, -7.0)
+script = ExtResource("unbreakable")
+drop_item = null
+
+[node name="Glow" type="OmniLight3D" parent="."]
+position = Vector3(6.6, 2.2, -1.4)
+light_color = Color(0.86, 0.6, 1, 1)
+light_energy = 1.2
+omni_range = 5.0
+
+[node name="Steam" type="GPUParticles3D" parent="."]
+position = Vector3(6.9, 1.95, -2.7)
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 2.4
+fixed_fps = 30
+visibility_aabb = AABB(-2, -1, -2, 4, 5, 4)
+process_material = SubResource("SteamProcess")
+draw_pass_1 = SubResource("SteamMesh")

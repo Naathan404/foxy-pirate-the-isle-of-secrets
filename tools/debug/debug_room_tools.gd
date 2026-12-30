@@ -9,6 +9,8 @@ const HUB_SCENE := "res://world/biomes/hub/map/castaway_cove.tscn"
 const HUB_NPC_FLAGS: Array[StringName] = [
 	&"master_tortuga_recruited",
 	&"madame_croak_met",
+	&"croak_order_done",
+	&"croak_met_at_hub",
 ]
 
 var _biomes: OptionButton

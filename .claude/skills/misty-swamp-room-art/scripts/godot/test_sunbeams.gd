@@ -1,41 +1,63 @@
-## Plays the sunbeams of Misty room 02 in the real scene: hurt Foxy, keep her in a drifting
-## beam's pool for 11 s (she must heal 2 HP), then away from every beam for 11 s (no heal).
+## Plays the sunbeam of a Misty room (02, 10, 33, 39) in the real scene: hurt Foxy stands outside
+## (no heal), then in the drifting light long enough for 3 heals (she must get only 2 HP and the
+## light goes out), then the room is entered again (still out) and once more after a rest (back).
 ## Prints `SUN ...` and `SUN RESULT ok|fail`.
 ##
 ## godot --path . --script <this> -- res://world/biomes/misty_swamp/map/room_02.tscn
 extends SceneTree
 
 const SETTLE_FRAMES := 60
-const STAY_SECONDS := 11.0
-const HURT_HP := 4.0
+const HURT_HP := 3.0
 
 var _failures := 0
+var _session: Node
 
 
 func _initialize() -> void:
-	change_scene_to_file.call_deferred(OS.get_cmdline_user_args()[0])
+	_run.call_deferred()
+
+
+func _run() -> void:
+	_session = root.get_node("GameManager")
+	var beam := await _enter()
+	var health: Node = _session.player.hp
+	var stay: float = beam.heal_seconds * (beam.heals_per_rest + 1) + 1.0
+	health.set_current_hp(HURT_HP)
+	await _stand(beam, Vector3(beam.heal_radius + 0.6, 0.0, 0.0), stay)
+	_expect(health.get_current_hp() == HURT_HP, "Foxy healed outside the ring")
+	await _stand(beam, Vector3.ZERO, beam.heal_seconds * beam.heals_per_rest + 0.5)
+	var healed: float = health.get_current_hp() - HURT_HP
+	await _stand(beam, Vector3.ZERO, stay)
+	print("SUN healed %s, at the end %s" % [healed, health.get_current_hp() - HURT_HP])
+	_expect(healed == 2.0, "the light did not heal 2 HP in time")
+	_expect(health.get_current_hp() == HURT_HP + 2.0, "the light healed past its limit")
+	_expect(not beam.get_node("Visual").visible, "the light did not go out")
+	beam = await _enter()
+	_expect(not beam.visible, "the light came back without a rest")
+	_session.room_states.begin_new_cycle({})
+	beam = await _enter()
+	_expect(beam.visible, "a rest did not bring the light back")
+	print("SUN RESULT %s" % ("ok" if _failures == 0 else "fail (%d)" % _failures))
+	quit()
+
+
+func _enter() -> MistySunbeam:
+	change_scene_to_file(OS.get_cmdline_user_args()[0])
 	for _frame in SETTLE_FRAMES:
 		await process_frame
-	var beam: Node3D = current_scene.find_children("*", "MistySunbeam", true, false)[0]
-	var foxy := get_first_node_in_group(&"player") as Node3D
-	var health: Node = foxy.get("hp")
-	health.call("set_current_hp", HURT_HP)
+	for enemy: Node in get_nodes_in_group(&"enemy"):
+		enemy.process_mode = Node.PROCESS_MODE_DISABLED
+	return current_scene.find_children("*", "MistySunbeam", true, false)[0]
+
+
+func _stand(beam: Node3D, offset: Vector3, seconds: float) -> void:
+	var foxy: Node3D = _session.player
 	var waited := 0.0
-	while waited < STAY_SECONDS:
-		var spot := beam.global_position
+	while waited < seconds:
+		var spot := beam.global_position + offset
 		foxy.global_position = Vector3(spot.x, foxy.global_position.y, spot.z)
 		await physics_frame
 		waited += root.get_physics_process_delta_time()
-	var in_light: float = health.call("get_current_hp")
-	foxy.global_position = Vector3(0.0, foxy.global_position.y, 20.0)
-	health.call("set_current_hp", HURT_HP)
-	await create_timer(STAY_SECONDS).timeout
-	var in_shade: float = health.call("get_current_hp")
-	print("SUN hp after 11 s in the light %s, after 11 s in shade %s" % [in_light, in_shade])
-	_expect(in_light == HURT_HP + 2.0, "the beam did not heal 1 HP every 5 s")
-	_expect(in_shade == HURT_HP, "Foxy healed outside the beams")
-	print("SUN RESULT %s" % ("ok" if _failures == 0 else "fail (%d)" % _failures))
-	quit()
 
 
 func _expect(condition: bool, failure: String) -> void:

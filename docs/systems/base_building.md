@@ -176,7 +176,8 @@ khung 100 ms ở đầu chuỗi (cũng có khi tắt phần hiện trước shad
 Chưa đo trên web và Intel Arc.
 `pillar_gate.tscn` che lối chưa mở bằng một đám sương (`pillar_gate_mist.gdshader`):
 một `MultiMesh` 20 cụm mỗi cổng, một draw call, một lần đọc texture nhiễu. Cổng đã mở
-không dựng sương.
+không dựng sương. Đám sương là `MistBank` (`world/effects/mist_bank.tscn`), dùng chung với
+[Đèn Sao Dẫn Lối](misty_star_lantern.md) của Misty.
 
 - Trục +Z của mỗi cổng phải hướng vào trong Vịnh. `mist_front_meters` là vạch Foxy bị chặn,
   nằm trước sương; đặt vạch này phía sau trụ tương ứng để vẫn sửa được trụ.

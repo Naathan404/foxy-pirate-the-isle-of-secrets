@@ -135,10 +135,6 @@ func _begin() -> void:
 		PackedStringArray(
 			[
 				"PICO_CORAL_P07_001",
-				"FOXY_CORAL_P07_002",
-				"PICO_CORAL_P07_003",
-				"FOXY_CORAL_P07_004",
-				"PICO_CORAL_P07_005",
 			]
 		)
 	)
@@ -151,7 +147,7 @@ func _begin() -> void:
 	_manager.set_story_flag(COMPLETED)
 	_restore_control()
 	_ui.hide()
-	await _pico.depart_from(player.global_position, FLIGHT_SECONDS)
+	await _pico.depart_from(player.global_position)
 	_pico.queue_free()
 	queue_free()
 
@@ -347,14 +343,10 @@ func _farewell() -> void:
 	await _say(
 		[
 			"PICO_CORAL_P07B_001",
-			"FOXY_CORAL_P07B_002",
 			"PICO_CORAL_P07B_003",
 			"FOXY_CORAL_P07B_004",
 			"PICO_CORAL_P07B_005",
-			"FOXY_CORAL_P07B_006",
-			"PICO_CORAL_P07B_007",
 			"PICO_CHARM_GUIDE_013",
-			"PICO_CORAL_P07B_008",
 		]
 	)
 
