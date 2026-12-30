@@ -25,6 +25,16 @@ const RETURNING_GREETINGS: Array[String] = [
 	FORGE_DIALOGUE_DIR + "greeting_rest.dtl",
 	FORGE_DIALOGUE_DIR + "greeting_work.dtl",
 ]
+const BOSS_ID := &"captain_blubberbeard"
+const AFTER_BOSS_FLAG := &"tortuga_after_boss_heard"
+const AFTER_BOSS_TIMELINE := FORGE_DIALOGUE_DIR + "tortuga_after_boss.dtl"
+## Story greetings told first, in this order, by the flag that marks each as heard. Only then
+## do his greetings come at random.
+const FIRST_GREETINGS: Dictionary[StringName, String] = {
+	&"tortuga_greeting_mist_heard": FORGE_DIALOGUE_DIR + "greeting_mist.dtl",
+	&"tortuga_greeting_past_heard": FORGE_DIALOGUE_DIR + "greeting_past.dtl",
+	&"tortuga_greeting_memory_heard": FORGE_DIALOGUE_DIR + "greeting_memory.dtl",
+}
 const FAREWELL_REST := FORGE_DIALOGUE_DIR + "farewell_rest.dtl"
 const AFTER_WORK_FAREWELLS: Array[String] = [
 	FORGE_DIALOGUE_DIR + "farewell_quality.dtl",
@@ -46,6 +56,8 @@ var _is_farewell_dialogue := false
 var _presentation := Presentation.FORGING
 var _exiting_tree := false
 var _last_greeting := ""
+## The story flag of a greeting said only once, set when it has been heard; empty for others.
+var _pending_once_flag: StringName = &""
 var _last_farewell := ""
 
 @onready var spine_visual: TortugaSpineVisual = $Visual
@@ -90,6 +102,7 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		FIRST_FORGE_FAREWELL,
 		HUB_WELCOME_TIMELINE,
 		FAREWELL_REST,
+		AFTER_BOSS_TIMELINE,
 	]
 	paths.append_array(RETURNING_GREETINGS)
 	paths.append_array(AFTER_WORK_FAREWELLS)
@@ -154,16 +167,29 @@ func _on_dialogue_finished(interactor: Player) -> void:
 		return
 	if requires_recruitment:
 		GameManager.set_story_flag(HUB_MET_FLAG)
+	if not _pending_once_flag.is_empty():
+		GameManager.set_story_flag(_pending_once_flag)
+		_pending_once_flag = &""
 	_active_interactor = interactor
 	interaction_area.set_interaction_enabled(false)
 	_open_panel.call_deferred(interactor)
 
 
 func _greeting_timeline() -> String:
+	_pending_once_flag = &""
 	if _owes_first_forge():
 		return FIRST_MEETING_TIMELINE
 	if requires_recruitment and not GameManager.has_story_flag(HUB_MET_FLAG):
 		return HUB_WELCOME_TIMELINE
+	var encounter: Dictionary = GameManager.boss_encounters.get(BOSS_ID, {})
+	if encounter.get("defeated", false) and not GameManager.has_story_flag(AFTER_BOSS_FLAG):
+		_pending_once_flag = AFTER_BOSS_FLAG
+		return AFTER_BOSS_TIMELINE
+	for flag: StringName in FIRST_GREETINGS:
+		if not GameManager.has_story_flag(flag):
+			_pending_once_flag = flag
+			_last_greeting = FIRST_GREETINGS[flag]
+			return _last_greeting
 	var choices := RETURNING_GREETINGS.duplicate()
 	if not data.dialogue_timeline.is_empty():
 		choices.append(data.dialogue_timeline)

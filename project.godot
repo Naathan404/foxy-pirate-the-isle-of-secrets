@@ -82,6 +82,7 @@ directories/dtl_directory={
 "gale_mystery": "res://dialog/world/stone_table/gale_mystery.dtl",
 "gale_placed": "res://dialog/world/stone_table/gale_placed.dtl",
 "gale_tip": "res://dialog/world/stone_table/gale_tip.dtl",
+"gold_question": "res://dialog/npcs/silas/timelines/gold_question.dtl",
 "greeting": "res://dialog/npcs/mushroom/timelines/greeting.dtl",
 "greeting_blade": "res://dialog/npcs/master_tortuga/greeting_blade.dtl",
 "greeting_bubble": "res://dialog/npcs/madame_croak/greeting_bubble.dtl",
@@ -152,7 +153,9 @@ directories/dtl_directory={
 "tide_placed": "res://dialog/world/stone_table/tide_placed.dtl",
 "tide_tip": "res://dialog/world/stone_table/tide_tip.dtl",
 "timelines/greeting": "res://dialog/npcs/silas/timelines/greeting.dtl",
-"training_yard_intro": "res://dialog/world/training_yard/training_yard_intro.dtl"
+"tortuga_after_boss": "res://dialog/npcs/master_tortuga/tortuga_after_boss.dtl",
+"training_yard_intro": "res://dialog/world/training_yard/training_yard_intro.dtl",
+"unpaid_rescue": "res://dialog/npcs/silas/timelines/unpaid_rescue.dtl"
 }
 layout/style_directory={}
 layout/style_list=[]

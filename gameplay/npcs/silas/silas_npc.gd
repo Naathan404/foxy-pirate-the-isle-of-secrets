@@ -29,6 +29,17 @@ const RUMOR_DIRECTORY := "res://dialog/npcs/silas/rumors"
 ## Said after the one free rumor: from then on Silas sells them.
 const RUMOR_PRICE_TIMELINE := "res://dialog/npcs/silas/rumors/rumor_price.dtl"
 const BOW_OFFER_ID := &"bow"
+const TIMELINES := "res://dialog/npcs/silas/timelines/"
+const AFTER_BOSS_FLAG := &"silas_after_blubberbeard_heard"
+const AFTER_BOSS_TIMELINE := TIMELINES + "after_blubberbeard.dtl"
+## Foxy asks what the gold is for once she has come back a few times.
+const GOLD_QUESTION_FLAG := &"silas_gold_question_heard"
+const GOLD_QUESTION_TIMELINE := TIMELINES + "gold_question.dtl"
+const GOLD_QUESTION_RETURN_VISITS := 3
+## Told first when Foxy has been to Misty Swamp, then kept among his ordinary greetings.
+const UNPAID_RESCUE_FLAG := &"silas_unpaid_rescue_heard"
+const UNPAID_RESCUE_TIMELINE := TIMELINES + "unpaid_rescue.dtl"
+const MISTY_AREA := &"misty_swamp"
 
 @export_group("Silas Merchant")
 @export var data: SilasNpcData
@@ -51,8 +62,8 @@ var _presentation_state := PresentationState.CLOSED
 var _active_interactor: Player
 var _opening_player_was_blocked := false
 var _pending_timeline := ""
-var _pending_after_boss := false
-var _pending_arrival := false
+## The story flag of a greeting said only once, set when it has been heard; empty for others.
+var _pending_once_flag: StringName = &""
 ## The shop was opened for the very first time this visit, so the goodbye sends Foxy exploring.
 var _first_visit := false
 var _traded_this_visit := false
@@ -128,6 +139,8 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		data.first_farewell_timeline,
 		data.welcome_charm_timeline,
 		data.welcome_charm_equip_timeline,
+		GOLD_QUESTION_TIMELINE,
+		UNPAID_RESCUE_TIMELINE,
 	]
 	if not arrival_timeline.is_empty():
 		paths.append(arrival_timeline)
@@ -193,31 +206,12 @@ func _on_interaction_requested(interactor: Player) -> void:
 	_active_interactor = interactor
 	var progress := get_node_or_null("/root/SilasProgress") as SilasProgressStore
 	var first_meeting := progress == null or not progress.has_met_silas()
-	_pending_after_boss = false
-	_pending_arrival = false
+	_pending_once_flag = &""
 	_prepare_visit_stock(progress)
 	_dialogue_intent = (
 		DialogueIntent.OPEN_FIRST_SHOP if first_meeting else DialogueIntent.OPEN_RETURNING_SHOP
 	)
-	_pending_timeline = data.dialogue_timeline if first_meeting else data.greeting_timeline
-	if not first_meeting and progress != null:
-		_pending_timeline = progress.next_dialogue_path(
-			SHIPMENT_CHANNEL if _visit_new_shipment else GREETING_CHANNEL,
-			data.shipment_timelines if _visit_new_shipment else data.returning_timelines,
-			data.greeting_timeline
-		)
-	if not first_meeting:
-		var session := get_node("/root/GameManager")
-		var encounter: Dictionary = session.boss_encounters.get(&"captain_blubberbeard", {})
-		if not arrival_timeline.is_empty() and not session.has_story_flag(arrival_flag):
-			_pending_timeline = arrival_timeline
-			_pending_arrival = true
-		elif (
-			encounter.get("defeated", false)
-			and not session.has_story_flag(&"silas_after_blubberbeard_heard")
-		):
-			_pending_timeline = "res://dialog/npcs/silas/timelines/after_blubberbeard.dtl"
-			_pending_after_boss = true
+	_pending_timeline = data.dialogue_timeline if first_meeting else _returning_timeline(progress)
 	_opening_player_was_blocked = interactor.blocked
 	interactor.blocked = true
 	_hold_player_idle(interactor)
@@ -226,6 +220,40 @@ func _on_interaction_requested(interactor: Player) -> void:
 	spine_visual.play_transition(SilasSpineVisual.OPEN_CLIP, SilasSpineVisual.TALK_CLIP)
 	# Greet immediately while waking up, as Tortuga does when putting his tools down.
 	_finish_opening()
+
+
+## The greeting of a later visit: a story line Foxy has not heard yet, otherwise the next one
+## from his shuffled greetings.
+func _returning_timeline(progress: SilasProgressStore) -> String:
+	progress.return_visits += 1
+	progress.save_progress()
+	var visited_misty := progress.get_visited_areas().has(MISTY_AREA)
+	var session := get_node("/root/GameManager")
+	var encounter: Dictionary = session.boss_encounters.get(&"captain_blubberbeard", {})
+	if not arrival_timeline.is_empty() and not session.has_story_flag(arrival_flag):
+		return _greet_once(arrival_flag, arrival_timeline)
+	if encounter.get("defeated", false) and not session.has_story_flag(AFTER_BOSS_FLAG):
+		return _greet_once(AFTER_BOSS_FLAG, AFTER_BOSS_TIMELINE)
+	if (
+		progress.return_visits >= GOLD_QUESTION_RETURN_VISITS
+		and not session.has_story_flag(GOLD_QUESTION_FLAG)
+	):
+		return _greet_once(GOLD_QUESTION_FLAG, GOLD_QUESTION_TIMELINE)
+	if visited_misty and not session.has_story_flag(UNPAID_RESCUE_FLAG):
+		return _greet_once(UNPAID_RESCUE_FLAG, UNPAID_RESCUE_TIMELINE)
+	if _visit_new_shipment:
+		return progress.next_dialogue_path(
+			SHIPMENT_CHANNEL, data.shipment_timelines, data.greeting_timeline
+		)
+	var greetings := data.returning_timelines.duplicate()
+	if visited_misty:
+		greetings.append(UNPAID_RESCUE_TIMELINE)
+	return progress.next_dialogue_path(GREETING_CHANNEL, greetings, data.greeting_timeline)
+
+
+func _greet_once(flag: StringName, timeline: String) -> String:
+	_pending_once_flag = flag
+	return timeline
 
 
 func _on_spine_clip_finished(clip: StringName) -> void:
@@ -263,12 +291,9 @@ func _on_dialogue_finished(interactor: Player) -> void:
 				progress.mark_met_silas()
 			_open_after_pico_greeting.call_deferred(interactor)
 		DialogueIntent.OPEN_RETURNING_SHOP:
-			if _pending_after_boss:
-				get_node("/root/GameManager").set_story_flag(&"silas_after_blubberbeard_heard")
-				_pending_after_boss = false
-			if _pending_arrival:
-				get_node("/root/GameManager").set_story_flag(arrival_flag)
-				_pending_arrival = false
+			if not _pending_once_flag.is_empty():
+				get_node("/root/GameManager").set_story_flag(_pending_once_flag)
+				_pending_once_flag = &""
 			interaction_area.set_interaction_enabled(false)
 			_open_shop.call_deferred(interactor)
 		DialogueIntent.OFFER_WELCOME_CHARM:
@@ -574,6 +599,8 @@ func _finish_closing() -> void:
 		# No trade comment is coming, so Pico must not keep waiting or the room locked.
 		var encounters: Node = get_node("/root/GameManager").pico_coral_encounter
 		encounters.release_silas_hold()
+	elif player_present:
+		get_node("/root/GameManager").pico_coral_encounter.queue_silas_customers()
 	_gift_given_this_visit = false
 	_traded_this_visit = false
 	_rumor_bought = false

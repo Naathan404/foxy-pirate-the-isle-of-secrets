@@ -15,7 +15,11 @@ Silas khôn lỏi, thực dụng, niềm nở khi thấy lợi nhuận; ông nh�
 
 Trong code, P05a của Pico nối sau lần đầu nói chuyện với Silas, trước mở quầy;
 P05b nối sau lượt ghé đầu tiên, khi quà Charm và hướng dẫn gắn đã xong; ngay trong phòng Silas.
-Sau Blubberbeard, Silas dùng `after_blubberbeard.dtl`, cờ `silas_after_blubberbeard_heard`.
+P05D nối sau một lượt ghé về sau (chuyện tàu buôn thưa dần).
+Lời chào một lần, theo thứ tự ưu tiên trong `_returning_timeline()`: lời chào riêng của quầy
+(`arrival_timeline`); `after_blubberbeard.dtl` sau Blubberbeard (`silas_after_blubberbeard_heard`);
+`gold_question.dtl` từ lượt quay lại thứ ba (`silas_gold_question_heard`); `unpaid_rescue.dtl` khi Foxy
+đã tới Misty Swamp (`silas_unpaid_rescue_heard`), sau đó câu này nhập vào nhóm lời chào thường.
 Chưa có tuyến SILAS_KEY_02/03/04 theo số chìa; không mô tả chúng là đã triển khai.
 Note riêng là `data/notes/silas_old_ledger.tres`; các đoạn `---` phân chia từng giai đoạn.
 
@@ -285,6 +289,7 @@ binary Godot tại `user://silas_progress.save`:
 
 | Key | Ý nghĩa |
 | --- | --- |
+| `return_visits` | Số lượt ghé sau lần gặp đầu; thiếu thì tính là 0. |
 | `met_silas` | Đã hoàn thành `first_meeting`; lần sau dùng `greeting`. |
 | `bow_purchased` | Không cho mua weapon Bow lần hai. |
 | `parcels` | Kiện đã mở trong đợt này (`opened_mask`), bộ đếm bảo đảm bùa, tổng số kiện đã mở và `seed`. Save cũ không có key này bắt đầu từ đầu. |

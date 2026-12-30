@@ -7,6 +7,8 @@ const CORAL_MAP := "res://world/biomes/coral_valley/map/"
 const GATE_ROOM := CORAL_MAP + "room_05.tscn"
 const TORTUGA_ROOM := CORAL_MAP + "room_33.tscn"
 const BOSS_ROOM := CORAL_MAP + "room_08.tscn"
+## The last camp on the only way to the boss.
+const LAST_CAMP_ROOM := CORAL_MAP + "room_07.tscn"
 const HUB_ROOM := "res://world/biomes/hub/map/castaway_cove.tscn"
 const GATE_SEEN := &"coral_valley_pearl_gate_seen"
 const GATE_OPEN := &"coral_valley_pearl_gate_open"
@@ -33,6 +35,10 @@ const CHARM_HEARD_FLAGS := [
 ]
 const BUSY_POLL_SECONDS := 0.2
 const SILAS_MEETING_FLAG := &"pico_p05a_heard"
+const SILAS_TRADE_HEARD := &"pico_p05b_heard"
+const SILAS_CUSTOMERS_HEARD := &"pico_p05d_heard"
+const MIST_HEARD := &"pico_coral_mist_heard"
+const DREAM_HEARD := &"pico_coral_dream_heard"
 ## Foxy stays in the room from the first meeting with Silas until Pico's trade comment is over.
 const SILAS_HOLD_FLAGS := [&"pico_p05a_heard", &"pico_p05b_heard"]
 const FLIGHT_SECONDS := 2.0
@@ -87,6 +93,12 @@ const CORAL_JOURNAL_NOTES: Array[MonsterNote] = [
 @export_group("Dialogue Keys")
 @export var p05a_silas_meeting: PackedStringArray
 @export var p05b_silas_trade: PackedStringArray
+## After a later visit to Silas: why his stall has no customers.
+@export var p05d_silas_customers: PackedStringArray
+## At the first rest at a Coral Valley campfire: the mist, the curse and the wishes.
+@export var mist_campfire: PackedStringArray
+## On the way in to the last camp before Blubberbeard: what Foxy and the old crew wished for.
+@export var dream_before_boss: PackedStringArray
 ## Beside the Tide Pillar, right after Foxy reads the carving; sends her to the campfire.
 @export var p06a_pillar_talk: PackedStringArray
 ## After that rest: Pico's story, then a branch for the pearls Foxy carries.
@@ -210,6 +222,15 @@ func is_busy() -> bool:
 	)
 
 
+## Follows a later visit to Silas, unless Pico already has something else to say.
+func queue_silas_customers() -> void:
+	if not _session.has_story_flag(SILAS_TRADE_HEARD) or is_busy():
+		return
+	if _session.pico_misty_encounter.is_busy():
+		return
+	_queue(get_tree().current_scene, SILAS_CUSTOMERS_HEARD, p05d_silas_customers)
+
+
 func queue_silas_trade() -> void:
 	_queue(get_tree().current_scene, &"pico_p05b_heard", p05b_silas_trade)
 
@@ -250,13 +271,28 @@ func _on_arrival() -> void:
 	_grant_diary_after_gate_opened()
 	# After every other talk of this arrival is queued, including P10 from room travel.
 	_queue_journal_talk.call_deferred(room)
-	if room == null or room.scene_file_path != GATE_ROOM or p06b_campfire_story.is_empty():
+	if room == null or not room.scene_file_path.begins_with(CORAL_MAP):
 		return
+	_connect_campfires(room)
+	if room.scene_file_path == LAST_CAMP_ROOM:
+		_queue_dream_talk(room)
+	if room.scene_file_path == GATE_ROOM and not p06b_campfire_story.is_empty():
+		_set_up_pillar_room(room)
+
+
+func _connect_campfires(room: Node) -> void:
 	for point in room.find_children("*", "CampfireRestPoint", true, false):
 		var campfire := point as CampfireRestPoint
 		if not campfire.rested.is_connected(_on_campfire_rested):
 			campfire.rested.connect(_on_campfire_rested)
-	_set_up_pillar_room(room)
+
+
+## Pico asks before the boss fight; Blubberbeard then asks Foxy much the same.
+func _queue_dream_talk(room: Node) -> void:
+	var encounter: Dictionary = _session.boss_encounters.get(BOSS_ID, {})
+	if encounter.get("defeated", false) or _session.death_recovery.lesson_pending:
+		return
+	_queue(room, DREAM_HEARD, dream_before_boss)
 
 
 ## Pico talks about the creatures once every Coral Valley entry is in the journal, on the first
@@ -473,12 +509,24 @@ func _on_story_flag_set(flag: StringName) -> void:
 
 
 func _on_campfire_rested(_player: Player) -> void:
-	if (
+	var room := get_tree().current_scene
+	if room.scene_file_path != GATE_ROOM:
+		_queue_mist_talk(room)
+		return
+	if not _pillar_story_due():
+		_queue_mist_talk(room)
+	elif (
 		_session.has_story_flag(PILLAR_TALK_HEARD)
 		and not _session.has_story_flag(PILLAR_REST_HEARD)
-		and not _session.has_story_flag(GATE_OPEN)
 	):
-		_queue(get_tree().current_scene, PILLAR_REST_HEARD, p06b_campfire_story)
+		_queue(room, PILLAR_REST_HEARD, p06b_campfire_story)
+
+
+## Waits for the next rest when Pico is already busy or the boss is still in the room.
+func _queue_mist_talk(room: Node) -> void:
+	if room.scene_file_path == BOSS_ROOM or is_busy() or _session.death_recovery.lesson_pending:
+		return
+	_queue(room, MIST_HEARD, mist_campfire)
 
 
 ## The gate opened: the pillar talks are no longer due and the room lock they set is lifted.

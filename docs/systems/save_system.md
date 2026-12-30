@@ -125,7 +125,8 @@ Trận đấu lại không được lưu giữa chừng; thoát game thì quay v
 - Slot: `user://saves/slot_1.json` … `slot_3.json` (`GameManager.SAVE_DIRECTORY`,
   `SAVE_SLOT_COUNT`). Save một slot của bản trước chính là Slot 1. Trên Windows là
   `%APPDATA%/Godot/app_userdata/foxy-pirate-the-isle-of-secret/saves/`.
-- JSON, `format = "foxy_pirate_save"`, `version = 9` (`GameSaveSnapshot.VERSION`).
+- JSON, `format = "foxy_pirate_save"`, `version = 10` (`GameSaveSnapshot.VERSION`). Bản 10 chuyển vài cảnh
+  Pico từ phần mở đầu sang Coral; save cũ đã nghe thì nhận cờ của cảnh mới (`MOVED_TALK_FLAGS`).
 - Save mọi phiên bản mà `location.scene` là Coral Valley `room_00` (phòng này đã bỏ lửa trại) được
   chuyển về lửa trại Hub (`Plaza/Campfire/RestPoint`) khi đọc, kèm `world.current_room`. Bước này
   chạy đầu `migrate()` và không đổi `VERSION`.

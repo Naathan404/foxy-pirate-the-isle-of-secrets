@@ -127,6 +127,9 @@ Mọi cảnh khóa di chuyển của Foxy tới hết thoại. P09 và P10 có t
 | --- | --- | --- |
 | P05a | Lần đầu nói chuyện với Silas xong; sau Pico mới mở quầy | Ngay phòng Silas |
 | P05b | Lượt ghé đầu tiên: đóng quầy, nhận quà Charm và xong hướng dẫn gắn | Ngay phòng Silas |
+| P05D | Đóng quầy ở một lượt ghé Silas về sau | Ngay phòng Silas |
+| Màn sương | Lần đầu nghỉ ở lửa trại Coral (ở `room_05` thì chờ chuyện bệ ngọc xong) | Thường là `room_01` |
+| Ước mơ | Lần đầu vào phòng khi chưa hạ boss | `room_07` |
 | P06A | Đọc xong chữ khắc trên bệ Ngọc Triều; Pico đã đứng sẵn cạnh bệ | `room_05` |
 | P06B–E | Nghỉ ở lửa trại sau P06A (bắt buộc: bệ chưa nhận ngọc và phòng bị khóa tới lúc đó); mở Nhật ký Pico | `room_05` |
 | P08a | Nói chuyện lần đầu với Tortuga qua song sắt xong | `room_33` |

@@ -16,6 +16,8 @@ const SAVE_VERSION := 1
 
 ## Sealed crates opened, the Charm guarantee and the roll seed; saved with the game.
 var parcels := SilasParcelState.new()
+## Visits after the first meeting; his later stories wait for a few of them.
+var return_visits := 0
 var _met_silas := false
 var _bow_purchased := false
 var _welcome_charm_claimed := false
@@ -135,6 +137,8 @@ func mark_met_silas() -> bool:
 	return save_progress()
 
 
+
+
 func has_claimed_welcome_charm() -> bool:
 	return _welcome_charm_claimed
 
@@ -158,6 +162,7 @@ func get_save_data() -> Dictionary:
 		"met_silas": _met_silas,
 		"bow_purchased": _bow_purchased,
 		"welcome_charm_claimed": _welcome_charm_claimed,
+		"return_visits": return_visits,
 		"parcels": parcels.to_data(),
 	}
 
@@ -167,6 +172,7 @@ func apply_save_data(saved: Dictionary) -> bool:
 	_met_silas = bool(saved.get("met_silas", false))
 	_bow_purchased = bool(saved.get("bow_purchased", false))
 	_welcome_charm_claimed = bool(saved.get("welcome_charm_claimed", false))
+	return_visits = int(saved.get("return_visits", 0))
 	parcels.apply(saved.get("parcels"))
 	_clear_shop_stock()
 	return save_progress()
@@ -180,6 +186,7 @@ func load_progress() -> bool:
 	_met_silas = false
 	_bow_purchased = false
 	_welcome_charm_claimed = false
+	return_visits = 0
 	parcels.apply(null)
 	if not FileAccess.file_exists(save_path):
 		return true
@@ -194,6 +201,7 @@ func load_progress() -> bool:
 	_met_silas = bool(values.get(&"met_silas", false))
 	_bow_purchased = bool(values.get(&"bow_purchased", false))
 	_welcome_charm_claimed = bool(values.get(&"welcome_charm_claimed", false))
+	return_visits = int(values.get(&"return_visits", 0))
 	parcels.apply(values.get(&"parcels"))
 	return true
 
@@ -209,6 +217,7 @@ func save_progress() -> bool:
 			&"met_silas": _met_silas,
 			&"bow_purchased": _bow_purchased,
 			&"welcome_charm_claimed": _welcome_charm_claimed,
+			&"return_visits": return_visits,
 			&"parcels": parcels.to_data(),
 		},
 		false

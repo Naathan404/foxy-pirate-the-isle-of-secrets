@@ -18,9 +18,11 @@ P08b nối sau giải cứu và lời cảm ơn, đều trong phòng ngục. Cá
 bổ sung bắt buộc. Sau món vũ khí đầu tiên ở `room_33`, ông ngỏ ý về Castaway Cove sống; từ đó ông phục vụ ở cả
 Hub và lò rèn ngục.
 
-Lò rèn có lời chào ngẫu nhiên và lời kết theo lượt ghé. Những câu nhận xét chất lượng
+Lò rèn có lời chào theo thứ tự ưu tiên: `tortuga_after_boss.dtl` một lần sau khi hạ Blubberbeard (cờ
+`tortuga_after_boss_heard`), rồi ba câu cốt truyện trong `FIRST_GREETINGS` (sương, thanh kiếm, ký ức),
+mỗi câu một lượt ghé. Nghe đủ ba câu thì lời chào mới ngẫu nhiên. Lời kết theo lượt ghé. Những câu nhận xét chất lượng
 sau công việc chỉ được chọn nếu đã chế tạo/cường hóa thành công; không nói như vừa làm
-xong khi người chơi chỉ mở rồi đóng quầy. Chưa có hội thoại Tortuga riêng sau boss trong luồng NPC hiện tại.
+xong khi người chơi chỉ mở rồi đóng quầy.
 Note riêng là `data/notes/tortuga_forge_journal.tres`, giữ dấu `---` chia các giai đoạn.
 
 ## Spine presentation

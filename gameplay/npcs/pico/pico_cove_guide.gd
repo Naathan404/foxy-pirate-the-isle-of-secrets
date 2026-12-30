@@ -310,11 +310,6 @@ func _welcome() -> void:
 			"PICO_P02_001",
 			"FOXY_P02_002",
 			"PICO_P02_003",
-			"PICO_P02_004",
-			"FOXY_P02_005",
-			"PICO_P02_006",
-			"FOXY_P02_007",
-			"PICO_P02_008",
 			"FOXY_P02_009",
 			"PICO_P02_010",
 			"PICO_P02_011",
@@ -349,11 +344,7 @@ func _on_rested(_resting: Player) -> void:
 	await _say(
 		[
 			"PICO_P03A_001",
-			"FOXY_P03A_002",
-			"PICO_P03A_003",
 			"FOXY_P03A_004",
-			"PICO_P03A_005",
-			"FOXY_P03A_006",
 			"PICO_P03A_007",
 			"FOXY_P03A_008",
 			"PICO_REV_P03A_005",
@@ -502,15 +493,9 @@ func _show_the_gate() -> void:
 		[
 			"PICO_P03B_001",
 			"FOXY_P03B_002",
-			"PICO_P03B_003",
-			"FOXY_P03B_004",
 			"PICO_P03B_005",
-			"FOXY_P03B_006",
-			"PICO_P03B_007",
 			"FOXY_P03B_008",
 			"PICO_P03B_009",
-			"FOXY_P03B_010",
-			"PICO_P03B_011",
 			"PICO_REV_P03B_014",
 		]
 	)
@@ -527,19 +512,6 @@ func _teach_gathering() -> void:
 	await _say(
 		[
 			"PICO_P03C_001",
-			"PICO_P03C_002",
-			"FOXY_P03C_003",
-			"PICO_P03C_004",
-			"FOXY_P03C_005",
-			"PICO_P03C_006",
-			"FOXY_P03C_007",
-			"PICO_P03C_008",
-			"FOXY_P03C_009",
-			"PICO_P03C_010",
-			"FOXY_P03C_011",
-			"PICO_P03C_012",
-			"FOXY_P03C_013",
-			"PICO_P03C_014",
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
@@ -584,8 +556,6 @@ func _announce_materials_ready() -> void:
 			"FOXY_P03D_002",
 			"PICO_P03D_003",
 			"FOXY_P03D_004",
-			"PICO_P03D_005",
-			"FOXY_P03D_006",
 			"PICO_P03D_007",
 		]
 	)
@@ -638,13 +608,9 @@ func _wait_and_tour() -> void:
 	await _say_while_teaching(
 		[
 			"PICO_P03E_001",
-			"FOXY_P03E_002",
-			"PICO_P03E_003",
 			"FOXY_P03E_004",
 			"PICO_P03E_005",
-			"FOXY_P03E_006",
 			"PICO_P03E_007",
-			"PICO_P03E_008",
 		]
 	)
 	var camera := _player.camera as BoundedFollowCamera3D
@@ -668,8 +634,9 @@ func _wait_and_tour() -> void:
 			"PICO_COVE_GUIDE_046",
 			"PICO_COVE_GUIDE_047",
 			"FOXY_P03END_001",
-			"PICO_P03END_002",
 			"PICO_REV_P03E_END_003",
+			"PICO_P03END_002",
+			"FOXY_P03END_006",
 			"PICO_P03END_003",
 			"FOXY_P03END_004",
 			"PICO_P03END_005",

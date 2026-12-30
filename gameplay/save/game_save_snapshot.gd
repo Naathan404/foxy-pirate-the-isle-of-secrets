@@ -15,7 +15,9 @@ const FORMAT_ID := "foxy_pirate_save"
 ## 6 combines the two formats. 7 adds the locked, per-save difficulty.
 ## 8: inventory-only potion buffs keep their remaining duration through saves.
 ## 9: content locks for favorite items, weapons and charms.
-const VERSION := 9
+## 10: Pico tells the mist and the wishes in Coral Valley instead of the opening.
+const VERSION := 10
+const VERSION_WITH_LONG_OPENING := 9
 const VERSION_WITHOUT_FAVORITES := 8
 const VERSION_WITHOUT_POTION_BUFFS := 7
 const VERSION_WITHOUT_DIFFICULTY := 6
@@ -34,6 +36,14 @@ const VERSION_WITHOUT_BOARD := 2
 ## Older runs crossed to Coral Valley without repairing the Tide Pillar, so they keep the
 ## passage open and skip Pico's Cove lessons (`pico_cove_guide.gd` COMPLETED).
 const FREE_TIDE_PILLAR_FLAGS: PackedStringArray = ["built.water_pillar", "pico_cove_completed"]
+## Talks an older run already heard somewhere else: the flag it earned then, and the flags of
+## the scenes that tell the same story now.
+const MOVED_TALK_FLAGS: Dictionary[String, Array] = {
+	"pico_cove_gate_shown": ["pico_coral_mist_heard"],
+	"pico_grove_taught": ["pico_coral_dream_heard"],
+	"pico_cove_completed": ["pico_coral_mist_heard", "pico_coral_dream_heard"],
+	"pico_p05b_heard": ["pico_p05d_heard"],
+}
 const COVE_COMPLETED_FLAG := "pico_cove_completed"
 const HUB_WAYSTONE_FLAG := "built.hub_waystone"
 const VERSION_WITHOUT_ROOMS := 1
@@ -122,8 +132,21 @@ static func migrate(payload: Dictionary) -> void:
 	if _is_integer(payload.get("version"), VERSION_WITHOUT_FAVORITES, VERSION_WITHOUT_FAVORITES):
 		if payload.get("player") is Dictionary and payload.player.get("inventory") is Dictionary:
 			payload.player.inventory["favorites"] = []
+		payload["version"] = VERSION_WITH_LONG_OPENING
+	if _is_integer(payload.get("version"), VERSION_WITH_LONG_OPENING, VERSION_WITH_LONG_OPENING):
+		_mark_moved_talks(world)
 		payload["version"] = VERSION
 	_grant_hub_waystone(world)
+
+
+static func _mark_moved_talks(world: Variant) -> void:
+	if not world is Dictionary or not world.get("story_flags") is Array:
+		return
+	var flags: Array = world.story_flags
+	for old_flag: String in MOVED_TALK_FLAGS:
+		for new_flag: String in MOVED_TALK_FLAGS[old_flag]:
+			if flags.has(old_flag) and not flags.has(new_flag):
+				flags.append(new_flag)
 
 
 ## Pico's Cove lessons used to end without repairing the Hub waystone, which left runs with
