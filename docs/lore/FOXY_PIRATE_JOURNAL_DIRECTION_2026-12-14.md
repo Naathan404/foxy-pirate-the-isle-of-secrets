@@ -165,6 +165,8 @@ Khác với Charm liên kết bằng sự kiện, Monster chủ yếu liên kế
 - Cua tinh anh: những gia đình cố bảo vệ người thân.
 - Ốc mượn hồn tinh anh: những người không muốn mất nơi mình đã gây dựng.
 - Ốc mượn hồn: những người luôn mong trở về quê hương.
+- Ốc Dẫn Sét: những thủy thủ canh cây thu lôi để giữ con tàu đưa mình về nhà.
+- Ốc Sét Khổng Lồ: những người canh bão cho xóm nhỏ ven biển, đến khi quên cả nghỉ.
 - Hài cốt San Hô: những thủy thủ kiệt sức vì công việc và giao tranh.
 - Hài cốt San Hô tinh anh: những người vẫn giúp đỡ người khác dù bản thân đã kiệt sức.
 
