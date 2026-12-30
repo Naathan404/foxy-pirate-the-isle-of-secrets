@@ -3455,8 +3455,6 @@ messages = {
 [&"", &"MAP_HINT_TOUCH_WORLD"]: [&"Chạm vào đảo để xem bản đồ phòng"],
 [&"", &"MAP_HINT_TOUCH_ROOMS"]: [&"Kéo để xem quanh · Chạm vào phòng để ghim"],
 [&"", &"MAP_HINT_TOUCH_TRAVEL"]: [&"Chạm vào trụ đá để đi tới đó"],
-[&"", &"MAP_ZOOM_IN"]: [&"Phóng to"],
-[&"", &"MAP_ZOOM_OUT"]: [&"Thu nhỏ"],
 [&"", &"Stand still and hold attack to fire continuously; arrows help track targets ahead. Each hit earns a Storm Point (max 5). At 5, your next arrow spends them all for +50% damage._TOUCH"]: [&"Đứng yên, giữ nút Đánh để bắn liên tục; tên tự dò địch phía trước. Mỗi mũi tên trúng đích được 1 điểm bão (tối đa 5). Đủ 5 điểm, mũi tên kế tiếp dùng hết và mạnh thêm 50%."],
 [&"", &"Hold attack with the Storm Bow to keep firing at enemies ahead._TOUCH"]: [&"Giữ nút Đánh để Cung Bão Tố liên tục bắn địch phía trước."],
 [&"", &"Place an anchor. Press the highlighted charm binding within 5 seconds to recall for free._TOUCH"]: [&"Đặt một mỏ neo. Trong 5 giây, chạm nút bùa đang sáng để quay về vị trí neo mà không tốn thêm thể lực."],

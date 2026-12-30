@@ -68,8 +68,9 @@ khi người chơi chạm vào nó.
 - Nút **Quay lại** thay gợi ý Esc; các gợi ý phím ở menu tạm dừng và lửa trại được ẩn.
 - Nút hoặc cử chỉ Back của Android đóng màn đang mở (`ui_cancel`), không thoát game.
 - Túi đồ: giữ một món đồ để mở bảng thao tác thay cho chuột phải.
-- Bản đồ và trang dịch chuyển: nút **Quay lại** nằm góc dưới bên phải như các màn khác; khi xem
-  phòng có thêm nút **Phóng to**, **Thu nhỏ** xếp ngay phía trên nó.
+- Bản đồ và trang dịch chuyển: nút **Quay lại** nằm góc dưới bên phải như các màn khác và lùi
+  từng lớp. Nút **×** ở góc trên bên phải đóng ngay; mở bản đồ lại sẽ vào đúng trang vừa xem.
+  Khi xem phòng có thêm nút **+** và **−** ở góc dưới bên phải hải đồ, trên bảng chú giải.
 - Màn nhận Bùa và bản vẽ: chạm bất kỳ đâu thay cho phím Space.
 - Thoại của NPC, boss, Pico và phụ đề cutscene mở đầu to hơn bản máy tính 20%. Khung thoại
   vừa đi vừa nghe lùi sang phải để chừa cần di chuyển.

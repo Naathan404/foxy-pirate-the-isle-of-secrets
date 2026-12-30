@@ -16,7 +16,19 @@ const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const CLOSE_SOUND := preload("res://assets/audio/ui/map_close.wav")
 const PAPER_VOLUME_DB := -12.0
 const TOGGLE_ACTION := &"open_world_map"
-const ZOOM_BUTTON_SPACING_PIXELS := 76.0
+## Square touch buttons: close in the top corner, zoom inside the chart above its legend.
+const ROUND_BUTTON_FRAME := preload("res://assets/ui/mobile/utility_frame.png")
+const CLOSE_ICON := preload("res://assets/ui/mobile/close.svg")
+const ZOOM_IN_ICON := preload("res://assets/ui/mobile/zoom_in.svg")
+const ZOOM_OUT_ICON := preload("res://assets/ui/mobile/zoom_out.svg")
+const ROUND_BUTTON_PIXELS := 72.0
+const ROUND_ICON_PIXELS := 32
+const ROUND_PRESSED_TINT := Color(0.7, 0.7, 0.7)
+const CLOSE_MARGIN_PIXELS := 24.0
+const ZOOM_RIGHT_MARGIN_PIXELS := 52.0
+## Clears the chart's bottom edge and the legend drawn inside it.
+const ZOOM_BOTTOM_MARGIN_PIXELS := 136.0
+const ZOOM_GAP_PIXELS := 12.0
 const TOUCH_FONT_SIZE := 26
 const BACK_ICON_PIXELS := 28
 const CANCEL_ACTION := &"ui_cancel"
@@ -54,6 +66,7 @@ var _waystone_mode := false
 var _waystones: Array[BuildingDefinition] = []
 var _waystone_origin: StringName = &""
 var _zoom_buttons: Array[Button] = []
+var _close_button: Button
 var _hint_margin := 24.0
 
 @onready var _root: Control = %Root
@@ -79,7 +92,7 @@ func _ready() -> void:
 	_touch_back.icon = TOUCH_UI.BACK_ICON
 	_touch_back.add_theme_font_size_override(&"font_size", TOUCH_FONT_SIZE)
 	_touch_back.add_theme_constant_override(&"icon_max_width", BACK_ICON_PIXELS)
-	_add_zoom_buttons()
+	_add_touch_buttons()
 	get_node("/root/GameSettings").bindings_changed.connect(_refresh_touch_buttons)
 	_refresh_touch_buttons()
 	_touch_back.pressed.connect(_go_back)
@@ -87,31 +100,61 @@ func _ready() -> void:
 	_content.add_child(_objective_note)
 
 
-## Fingers have no scroll wheel, so the room map gets two buttons above Back.
-func _add_zoom_buttons() -> void:
+## Close leaves from any page, so the map reopens on it. Fingers have no scroll wheel either,
+## so the room map gets zoom buttons.
+func _add_touch_buttons() -> void:
+	_close_button = _round_button(CLOSE_ICON, Control.PRESET_TOP_RIGHT)
+	_close_button.offset_right = -CLOSE_MARGIN_PIXELS
+	_close_button.offset_left = _close_button.offset_right - ROUND_BUTTON_PIXELS
+	_close_button.offset_top = CLOSE_MARGIN_PIXELS
+	_close_button.offset_bottom = _close_button.offset_top + ROUND_BUTTON_PIXELS
+	_close_button.pressed.connect(_on_close_pressed)
 	for step: int in [1, -1]:
-		var button := Button.new()
-		button.text = "MAP_ZOOM_IN" if step > 0 else "MAP_ZOOM_OUT"
-		button.focus_mode = Control.FOCUS_NONE
-		button.visible = false
-		button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		button.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		var rise := ZOOM_BUTTON_SPACING_PIXELS * (2 if step > 0 else 1)
-		button.offset_left = _touch_back.offset_left
-		button.offset_right = _touch_back.offset_right
-		button.offset_top = _touch_back.offset_top - rise
-		button.offset_bottom = _touch_back.offset_bottom - rise
-		button.add_theme_font_size_override(&"font_size", TOUCH_FONT_SIZE)
+		var button := _round_button(
+			ZOOM_IN_ICON if step > 0 else ZOOM_OUT_ICON, Control.PRESET_BOTTOM_RIGHT
+		)
+		var rise := ROUND_BUTTON_PIXELS + ZOOM_GAP_PIXELS if step > 0 else 0.0
+		button.offset_right = -ZOOM_RIGHT_MARGIN_PIXELS
+		button.offset_left = button.offset_right - ROUND_BUTTON_PIXELS
+		button.offset_bottom = -ZOOM_BOTTOM_MARGIN_PIXELS - rise
+		button.offset_top = button.offset_bottom - ROUND_BUTTON_PIXELS
 		button.pressed.connect(_canvas.zoom_from_center.bind(step))
-		_touch_back.get_parent().add_child(button)
 		_zoom_buttons.append(button)
 	_canvas.draw.connect(_refresh_touch_buttons)
+
+
+func _round_button(icon: Texture2D, preset: Control.LayoutPreset) -> Button:
+	var button := Button.new()
+	button.icon = icon
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.expand_icon = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.visible = false
+	button.add_theme_constant_override(&"icon_max_width", ROUND_ICON_PIXELS)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+		var style := StyleBoxTexture.new()
+		style.texture = ROUND_BUTTON_FRAME
+		if state in [&"pressed", &"hover_pressed"]:
+			style.modulate_color = ROUND_PRESSED_TINT
+		button.add_theme_stylebox_override(state, style)
+	button.set_anchors_preset(preset)
+	_touch_back.get_parent().add_child(button)
+	return button
+
+
+func _on_close_pressed() -> void:
+	if _phase not in [Phase.WORLD, Phase.BIOME]:
+		return
+	if _waystone_mode:
+		_close_waystones()
+	else:
+		_close()
 
 
 ## Zooming only means something once the rooms of an island are on screen.
 func _refresh_touch_buttons() -> void:
 	_touch_back.visible = TOUCH_UI.enabled()
+	_close_button.visible = TOUCH_UI.enabled()
 	# The hint line stays centred and stops short of the Back button in the corner.
 	var gap := _hint_margin + (-_touch_back.offset_left if TOUCH_UI.enabled() else 0.0)
 	_hint.offset_left = gap

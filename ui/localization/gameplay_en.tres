@@ -3455,8 +3455,6 @@ messages = {
 [&"", &"MAP_HINT_TOUCH_WORLD"]: [&"Tap an island to see its rooms"],
 [&"", &"MAP_HINT_TOUCH_ROOMS"]: [&"Drag to look around · Tap a room to pin it"],
 [&"", &"MAP_HINT_TOUCH_TRAVEL"]: [&"Tap a waystone to travel there"],
-[&"", &"MAP_ZOOM_IN"]: [&"Zoom in"],
-[&"", &"MAP_ZOOM_OUT"]: [&"Zoom out"],
 [&"", &"Stand still and hold attack to fire continuously; arrows help track targets ahead. Each hit earns a Storm Point (max 5). At 5, your next arrow spends them all for +50% damage._TOUCH"]: [&"Stand still and hold the Attack button to fire continuously; arrows help track targets ahead. Each hit earns a Storm Point (max 5). At 5, your next arrow spends them all for +50% damage."],
 [&"", &"Hold attack with the Storm Bow to keep firing at enemies ahead._TOUCH"]: [&"Hold the Attack button to keep firing the Storm Bow at enemies ahead."],
 [&"", &"Place an anchor. Press the highlighted charm binding within 5 seconds to recall for free._TOUCH"]: [&"Place an anchor. Within 5 seconds, tap the glowing charm button to return to it at no extra cost."],

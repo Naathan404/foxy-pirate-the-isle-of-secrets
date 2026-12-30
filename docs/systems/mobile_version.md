@@ -72,7 +72,7 @@ Các file này không có bản tương ứng ở máy tính, nên khi xung đ�
 | Ba bảng shop, `trade_quantity_presets.gd`, `silas_parcel_reveal.gd`, `tortuga_forge_popup.gd` | `TOUCH_SIZE.attach` | Nút shop nhỏ lại trên điện thoại. |
 | `gameplay/merchant/silas_shop_panel.tscn` | Script `silas_trade_footer.gd` trên `TradeFooter` | Khung mua bán đè nút Quay lại. |
 | `ui/settings/settings_menu.gd` | `_add_controls`, `_add_touch_layout` | Không đổi được kiểu điều khiển. |
-| `ui/world_map/` | Nút `TouchBack` (góc dưới phải), nút phóng to và thu nhỏ xếp trên nó, gợi ý `MAP_HINT_TOUCH_*` chừa chỗ cho nút | Không đóng hoặc phóng được bản đồ. |
+| `ui/world_map/` | Nút `TouchBack` (góc dưới phải), nút đóng (góc trên phải), nút + và − trong hải đồ, gợi ý `MAP_HINT_TOUCH_*` chừa chỗ cho nút | Không đóng hoặc phóng được bản đồ. |
 | `world/gimmick/misty_mechanisms/misty_rest_bench.gd` | Chạm để đứng dậy | Kẹt trên ghế. |
 
 Danh sách đầy đủ những file đang dùng `touch_ui.gd`:
