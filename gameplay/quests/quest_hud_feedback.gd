@@ -11,7 +11,8 @@ const COMPLETION_TINT := Color(0.82, 1.3, 0.72)
 static func play(panel: Control, previous: Tween, completed: bool = false) -> Tween:
 	if previous != null and previous.is_valid():
 		previous.kill()
-	panel.pivot_offset = Vector2(panel.size.x, 0.0)
+	# A card that just changed is only resized later in the frame.
+	panel.pivot_offset = Vector2(panel.get_combined_minimum_size().x, 0.0)
 	panel.scale = Vector2.ONE
 	panel.self_modulate = COMPLETION_TINT if completed else ARRIVAL_TINT
 	var tween := panel.create_tween().set_parallel()

@@ -27,7 +27,7 @@ Lựa chọn lưu ở khóa `touch_controls` trong `user://game_settings.cfg`. �
 | Góc trái trên | Vòng HP và SP của HUD, bên cạnh là tem **18+** và cảnh báo chơi quá 180 phút. |
 | Giữa mép trái | **Túi đồ**, **Bản đồ**, **Tạm dừng**; số vàng và hiệu ứng thuốc nằm bên phải chúng. |
 | Góc trái dưới | Cần di chuyển. Chạm quanh đó thì cần nhảy đến dưới ngón tay. |
-| Góc phải trên | Bảng mục tiêu như bản máy tính. |
+| Góc phải trên | Bảng mục tiêu. Chạm vào bảng để mở Túi đồ ngay trang Hải trình, đúng nhiệm vụ đang hiện. |
 | Góc phải dưới | **Đánh** (biểu tượng vũ khí đang cầm), ba Bùa, kỹ năng vũ khí, **Lướt**, **Thuốc**, **Đổi thuốc** và **Tương tác** (nằm bên trái cung nút). |
 
 Bảng mục tiêu rộng hơn bản máy tính để ít xuống dòng, và cụm nút phải không cao quá đáy bảng.

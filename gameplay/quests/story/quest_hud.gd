@@ -8,7 +8,6 @@ extends CanvasLayer
 const TEXT := preload("res://ui/localization/game_text.gd")
 const INPUT_ICONS := preload("res://ui/shared/input_icons.gd")
 const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
-const BAG_ICON := preload("res://assets/ui/HUD_Fox/Weapons/Backpack_Icon.png")
 const UI_STYLES := preload("res://ui/shared/ui_styles.gd")
 const ICONS := preload("res://gameplay/quests/story/quest_icons.gd")
 const FEEDBACK := preload("res://gameplay/quests/quest_hud_feedback.gd")
@@ -21,6 +20,8 @@ const BUSY_GROUPS: Array[StringName] = [
 	&"touch_dialogue_focus",
 ]
 const LAYER := 11
+## Touch has no Tab key: the touch overlay sends taps on these cards to `open_log`.
+const TAP_GROUP := &"touch_tap_card"
 ## Long enough to read a quest description, which carries part of the story.
 const OPEN_SECONDS := 9.0
 const COMPLETED_SECONDS := 3.0
@@ -72,6 +73,7 @@ func _ready() -> void:
 	layer = LAYER
 	_build()
 	add_to_group(&"quest_hud_anchor")
+	add_to_group(TAP_GROUP)
 	get_node("/root/GameSettings").bindings_changed.connect(_on_bindings_changed)
 	_quests.quest_revealed.connect(_on_revealed)
 	_quests.quest_completed.connect(_on_completed)
@@ -85,6 +87,16 @@ func _ready() -> void:
 
 func get_objective_bounds() -> Rect2:
 	return _panel.get_global_rect() if _panel.visible else Rect2()
+
+
+func takes_tap(position: Vector2) -> bool:
+	return _panel.visible and _panel.get_global_rect().has_point(position)
+
+
+func open_log() -> void:
+	var player := get_node("/root/GameManager").player as Player
+	if is_instance_valid(player) and is_instance_valid(player.inventory_ui):
+		player.inventory_ui.open_voyage_log(_displayed.get("quest", _quests.get_tracked()))
 
 
 func _notification(what: int) -> void:
@@ -247,10 +259,9 @@ func _show_news(entry: Dictionary, animate: bool = true) -> void:
 				# The story first, then what to do next.
 				_detail.text += NEXT_STEP_FORMAT % TEXT.text(step.text)
 				break
-	for node: Control in [_header, _hint]:
-		node.show()
+	_header.show()
+	_hint.visible = not TOUCH_UI.enabled()
 	_detail.visible = not _detail.text.is_empty()
-	_panel.reset_size()
 	if animate:
 		_pulse = FEEDBACK.play(_panel, _pulse, completed)
 
@@ -268,7 +279,6 @@ func _show_folded() -> void:
 	_icon.texture = ICONS.of_quest(quest, false)
 	for node: Control in [_header, _detail, _hint]:
 		node.hide()
-	_panel.reset_size()
 
 
 func _title_of(quest: StoryQuest) -> String:
@@ -336,14 +346,13 @@ func _on_bindings_changed() -> void:
 	_header.custom_minimum_size.x = _width()
 	_title.custom_minimum_size.x = _width() - ICON_PIXELS
 	_detail.custom_minimum_size.x = _width()
+	_hint.visible = _header.visible and not TOUCH_UI.enabled()
 	_refresh_inventory_binding()
-	_panel.reset_size()
 
 
-## Touch devices show the bag button itself instead of a key.
 func _refresh_inventory_binding() -> void:
 	var key := InventoryMenuFormat.action_key(&"inventory")
-	var icon := BAG_ICON if TOUCH_UI.enabled() else INPUT_ICONS.binding_image(key)
+	var icon := INPUT_ICONS.binding_image(key)
 	_inventory_icon.texture = icon
 	_inventory_icon.visible = icon != null
 	_inventory_key.visible = icon == null

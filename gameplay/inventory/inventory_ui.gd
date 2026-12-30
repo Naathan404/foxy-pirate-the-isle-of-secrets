@@ -213,6 +213,19 @@ func close_inventory(immediate: bool = false) -> void:
 	_transition_tween.chain().tween_callback(_finish_close)
 
 
+## Opens the bag straight on the voyage log, showing `quest` when there is one.
+func open_voyage_log(quest: StoryQuest) -> void:
+	var previous := _current_tab
+	_current_tab = Tab.VOYAGE
+	open_inventory()
+	if not _is_open:
+		_current_tab = previous
+		return
+	if quest != null:
+		_voyage_tab.select(quest)
+		_focus_page()
+
+
 func toggle_inventory() -> void:
 	if _is_closing or not _is_open:
 		open_inventory()

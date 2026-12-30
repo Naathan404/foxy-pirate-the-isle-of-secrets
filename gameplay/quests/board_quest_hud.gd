@@ -137,7 +137,6 @@ func _refresh() -> void:
 		_pending_feedback = true
 		_feedback_completed = completed
 	_last_progress = _board.progress
-	_panel.reset_size()
 
 
 func _announce(key: String, completed: bool) -> void:
@@ -228,7 +227,6 @@ func _fit_width() -> void:
 	_header.custom_minimum_size.x = _width()
 	_title.custom_minimum_size.x = _width() - ICON_PIXELS - TITLE_GAP_PIXELS
 	_detail.custom_minimum_size.x = _width()
-	_panel.reset_size()
 
 
 func _label(parent: Control, variation: StringName, font_size: int) -> Label:

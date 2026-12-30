@@ -35,6 +35,7 @@ const DIALOGUE_NEXT := &"dialogic_default_action"
 const CHOICE_GROUP := &"dialogic_choice_button"
 const INDICATOR_GROUP := &"dialogic_next_indicator"
 const DIALOGUE_GROUP := &"mobile_dialogue_ui"
+const TAP_CARD_GROUP := &"touch_tap_card"
 const CUTSCENE_GROUP := &"mobile_cutscene_ui"
 const HIDDEN_HUD_GROUP := &"player_hud_hidden"
 ## Other HUD layers wait out touch dialogue while this group has a member.
@@ -474,8 +475,14 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 			var tap := _free_taps[index]
 			_free_taps.erase(index)
 			var quick: bool = Time.get_ticks_msec() - int(tap.at) <= TAP_MILLISECONDS
+			var card: Variant = tap.card
+			if card != null:
+				get_viewport().set_input_as_handled()
 			if not canceled and quick and position.distance_to(tap.position) <= TAP_SLOP_PIXELS:
-				_on_free_tap()
+				if card == null:
+					_on_free_tap()
+				elif is_instance_valid(card):
+					card.call("open_log")
 		return
 	var control_id := _control_at(position)
 	# Open screen around the resting stick still takes a quick tap: the next line, or Interact.
@@ -483,7 +490,10 @@ func _handle_finger(index: int, position: Vector2, pressed: bool, canceled: bool
 	if control_id == MOVE:
 		open_screen = not _move.get_global_rect().has_point(position)
 	if open_screen:
-		_free_taps[index] = {position = position, at = Time.get_ticks_msec()}
+		var card := _tap_card_at(position) if control_id.is_empty() else null
+		_free_taps[index] = {position = position, at = Time.get_ticks_msec(), card = card}
+		if card != null:
+			get_viewport().set_input_as_handled()
 	if control_id.is_empty():
 		return
 	if not open_screen:
@@ -618,6 +628,14 @@ func _control_at(position: Vector2) -> StringName:
 	if _move.visible and not MOVE in _touch_controls.values() and _move_reach().has_point(position):
 		return MOVE
 	return &""
+
+
+## A HUD card under the finger that does something when tapped.
+func _tap_card_at(position: Vector2) -> Node:
+	for card: Node in get_tree().get_nodes_in_group(TAP_CARD_GROUP):
+		if card.call("takes_tap", position):
+			return card
+	return null
 
 
 ## The stick comes to a finger anywhere around its resting place, then goes back.

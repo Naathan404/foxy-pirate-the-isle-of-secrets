@@ -66,7 +66,8 @@ Các file này không có bản tương ứng ở máy tính, nên khi xung đ�
 | `gameplay/npcs/pico/pico_tutorial_ui.gd` | Nhóm `mobile_dialogue_ui`, chữ `_TOUCH`, bảng mục tiêu rộng hơn | Thoại hướng dẫn nhắc phím, chạm không qua câu. |
 | `ui/shared/ui_styles.gd`, `dialog/ui/pirate_dialogue_style_touch.tres` | `dialogue_scale`, `use_dialogue_style` | Thoại nhỏ trên điện thoại. |
 | `npc_base.gd`, `stone_table.gd`, `boss_cutscene_stage.gd`, `dialogue_layout_warmup.gd` | Gọi `use_dialogue_style` trước khi mở timeline | Cuộc thoại đó giữ cỡ của máy tính. |
-| `gameplay/quests/story/quest_hud.gd`, `board_quest_hud.gd` | Bề rộng cảm ứng, biểu tượng túi đồ, `_fits` | Bảng nhiệm vụ bị nút đè. |
+| `gameplay/quests/story/quest_hud.gd`, `board_quest_hud.gd` | Bề rộng cảm ứng, ẩn gợi ý phím, nhóm `touch_tap_card`, `_fits` | Bảng nhiệm vụ bị nút đè; chạm bảng không mở Hải trình. |
+| `gameplay/inventory/inventory_ui.gd` | `open_voyage_log` | Chạm bảng mục tiêu không mở được trang Hải trình. |
 | `gameplay/charms/base/charm_effect.gd` và Bùa định hướng | `is_aimed()` | Bùa không mở vòng kéo. |
 | Ba bảng shop, `trade_quantity_presets.gd`, `silas_parcel_reveal.gd`, `tortuga_forge_popup.gd` | `TOUCH_SIZE.attach` | Nút shop nhỏ lại trên điện thoại. |
 | `gameplay/merchant/silas_shop_panel.tscn` | Script `silas_trade_footer.gd` trên `TradeFooter` | Khung mua bán đè nút Quay lại. |

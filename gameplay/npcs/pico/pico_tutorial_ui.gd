@@ -415,7 +415,6 @@ func _render_objective() -> void:
 		else tr("NEW OBJECTIVE")
 	)
 	_objective_panel.visible = not lines.is_empty() or _objective_feedback.visible
-	_objective_panel.reset_size()
 	if _objective_panel.visible:
 		add_to_group(OBJECTIVE_GROUP)
 	elif is_in_group(OBJECTIVE_GROUP):
@@ -488,8 +487,6 @@ func _build_objective() -> void:
 	panel.visible = false
 	var column := VBoxContainer.new()
 	panel.add_child(column)
-	# Rich text recomputes its height after wrapping; shrink again once that settles.
-	column.minimum_size_changed.connect(panel.reset_size.call_deferred)
 	_objective = _rich_label(OBJECTIVE_FONT_SIZE)
 	column.add_child(_objective)
 	_objective_feedback = Label.new()
