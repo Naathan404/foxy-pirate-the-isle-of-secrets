@@ -775,6 +775,8 @@ messages = {
 [&"", &"PICO_CORAL_MIST_008"]: [&"Ngày trước thì có. Còn bây giờ, chúng ta phải tự tìm hiểu thôi."],
 [&"", &"PICO_CORAL_DREAM_001"]: [&"Khoan đã, tân binh. Blubberbeard ở ngay phía trước. Mà ngươi vượt biển đến đây vì thứ gì vậy?"],
 [&"", &"FOXY_CORAL_DREAM_002"]: [&"Tôi muốn làm một hải tặc mà vùng biển nào cũng biết tên!"],
+[&"", &"PICO_CORAL_DREAM_010"]: [&"Biết tên rồi thì sao?"],
+[&"", &"FOXY_CORAL_DREAM_011"]: [&"Thì lỡ tàu có chìm nữa, vẫn còn người nhớ là từng có tôi chứ!"],
 [&"", &"PICO_CORAL_DREAM_003"]: [&"Tàu thì chìm mà khẩu khí lớn thật! Giống hệt mấy tên thủy thủ mới của ta!"],
 [&"", &"FOXY_CORAL_DREAM_004"]: [&"Họ cũng đến đây để tìm kho báu à?"],
 [&"", &"PICO_CORAL_DREAM_005"]: [&"Có tên muốn vàng, có tên muốn tàu lớn hơn. Có tên chỉ mong được một bữa thật ngon."],

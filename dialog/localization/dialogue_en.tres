@@ -778,6 +778,8 @@ messages = {
 [&"", &"PICO_CORAL_MIST_008"]: [&"It used to. As for now, we\'ll have to find out ourselves."],
 [&"", &"PICO_CORAL_DREAM_001"]: [&"Hold on, rookie. Blubberbeard\'s just ahead. Say, what did you cross the sea for?"],
 [&"", &"FOXY_CORAL_DREAM_002"]: [&"I want to be a pirate whose name is known in every sea!"],
+[&"", &"PICO_CORAL_DREAM_010"]: [&"And once they all know it?"],
+[&"", &"FOXY_CORAL_DREAM_011"]: [&"Then if my ship goes down again, somebody\'ll remember I was here!"],
 [&"", &"PICO_CORAL_DREAM_003"]: [&"No ship, and you still talk that big! You sound just like my new recruits!"],
 [&"", &"FOXY_CORAL_DREAM_004"]: [&"Did they come here for treasure too?"],
 [&"", &"PICO_CORAL_DREAM_005"]: [&"One wanted gold, one wanted a bigger ship. One just wanted a really good meal."],
