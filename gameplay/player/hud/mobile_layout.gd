@@ -53,6 +53,24 @@ const DEFAULTS := {
 	MAP: [MIDDLE_LEFT, Vector2(44, -24), 72.0],
 	PAUSE: [MIDDLE_LEFT, Vector2(44, 66), 72.0],
 }
+## Centres earlier versions used as defaults. A saved entry still sitting on one was never moved
+## by the player (the editor stored it because its size or opacity changed), so it follows the
+## current default instead of keeping a spot that now collides with a moved button.
+const PREVIOUS_CENTERS := {
+	MOVE: Vector2(118, -112),
+	ATTACK: Vector2(-112, -108),
+	&"charm_0": Vector2(-282, -44),
+	&"charm_1": Vector2(-282, -148),
+	&"charm_2": Vector2(-232, -244),
+	SKILL: Vector2(-132, -286),
+	DASH: Vector2(-40, -232),
+	POTION: Vector2(-88, -372),
+	SWAP: Vector2(-28, -322),
+	INTERACT: Vector2(-196, -392),
+	INVENTORY: Vector2(40, -78),
+	MAP: Vector2(40, 0),
+	PAUSE: Vector2(40, 78),
+}
 ## Catalog keys naming each control in the editor.
 const NAMES := {
 	MOVE: "MOBILE_LAYOUT_STICK",
@@ -111,7 +129,7 @@ static func entry(preferences: Node, id: StringName) -> Dictionary:
 	var result := default_entry(id)
 	var saved: Variant = preferences.touch_layout.get(id, {})
 	var stored: Dictionary = saved if saved is Dictionary else {}
-	if stored.get("center") is Vector2:
+	if stored.get("center") is Vector2 and stored.center != PREVIOUS_CENTERS[id]:
 		result.center = stored.center
 	if stored.get("scale") is float:
 		result.scale = clampf(stored.scale, SCALE_RANGE.x, SCALE_RANGE.y)

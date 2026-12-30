@@ -16,7 +16,8 @@ const TOUCH_UI := preload("res://ui/shared/touch_ui.gd")
 const CLOSE_SOUND := preload("res://assets/audio/ui/map_close.wav")
 const PAPER_VOLUME_DB := -12.0
 const TOGGLE_ACTION := &"open_world_map"
-const ZOOM_BUTTON_SPACING_PIXELS := 64.0
+const ZOOM_BUTTON_SPACING_PIXELS := 76.0
+const TOUCH_FONT_SIZE := 26
 const BACK_ICON_PIXELS := 28
 const CANCEL_ACTION := &"ui_cancel"
 const ACCEPT_ACTION := &"ui_accept"
@@ -53,6 +54,7 @@ var _waystone_mode := false
 var _waystones: Array[BuildingDefinition] = []
 var _waystone_origin: StringName = &""
 var _zoom_buttons: Array[Button] = []
+var _hint_margin := 24.0
 
 @onready var _root: Control = %Root
 @onready var _background: TextureRect = %Background
@@ -73,7 +75,9 @@ func _ready() -> void:
 	_canvas.back_pressed.connect(_go_back)
 	_canvas.waystone_hovered.connect(_on_waystone_hovered)
 	_canvas.waystone_pressed.connect(_on_waystone_pressed)
+	_hint_margin = _hint.offset_left
 	_touch_back.icon = TOUCH_UI.BACK_ICON
+	_touch_back.add_theme_font_size_override(&"font_size", TOUCH_FONT_SIZE)
 	_touch_back.add_theme_constant_override(&"icon_max_width", BACK_ICON_PIXELS)
 	_add_zoom_buttons()
 	get_node("/root/GameSettings").bindings_changed.connect(_refresh_touch_buttons)
@@ -83,16 +87,22 @@ func _ready() -> void:
 	_content.add_child(_objective_note)
 
 
-## Fingers have no scroll wheel, so the room map gets two buttons.
+## Fingers have no scroll wheel, so the room map gets two buttons above Back.
 func _add_zoom_buttons() -> void:
 	for step: int in [1, -1]:
 		var button := Button.new()
 		button.text = "MAP_ZOOM_IN" if step > 0 else "MAP_ZOOM_OUT"
 		button.focus_mode = Control.FOCUS_NONE
 		button.visible = false
-		button.position = _touch_back.position + Vector2(0.0, ZOOM_BUTTON_SPACING_PIXELS)
-		button.position.y += ZOOM_BUTTON_SPACING_PIXELS * (0 if step > 0 else 1)
-		button.size = _touch_back.size
+		button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		var rise := ZOOM_BUTTON_SPACING_PIXELS * (2 if step > 0 else 1)
+		button.offset_left = _touch_back.offset_left
+		button.offset_right = _touch_back.offset_right
+		button.offset_top = _touch_back.offset_top - rise
+		button.offset_bottom = _touch_back.offset_bottom - rise
+		button.add_theme_font_size_override(&"font_size", TOUCH_FONT_SIZE)
 		button.pressed.connect(_canvas.zoom_from_center.bind(step))
 		_touch_back.get_parent().add_child(button)
 		_zoom_buttons.append(button)
@@ -102,6 +112,10 @@ func _add_zoom_buttons() -> void:
 ## Zooming only means something once the rooms of an island are on screen.
 func _refresh_touch_buttons() -> void:
 	_touch_back.visible = TOUCH_UI.enabled()
+	# The hint line stays centred and stops short of the Back button in the corner.
+	var gap := _hint_margin + (-_touch_back.offset_left if TOUCH_UI.enabled() else 0.0)
+	_hint.offset_left = gap
+	_hint.offset_right = -gap
 	for button in _zoom_buttons:
 		button.visible = TOUCH_UI.enabled() and _canvas.is_room_layer_shown()
 

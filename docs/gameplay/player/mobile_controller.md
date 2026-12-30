@@ -68,7 +68,8 @@ khi người chơi chạm vào nó.
 - Nút **Quay lại** thay gợi ý Esc; các gợi ý phím ở menu tạm dừng và lửa trại được ẩn.
 - Nút hoặc cử chỉ Back của Android đóng màn đang mở (`ui_cancel`), không thoát game.
 - Túi đồ: giữ một món đồ để mở bảng thao tác thay cho chuột phải.
-- Bản đồ: có nút **Phóng to**, **Thu nhỏ** khi đang xem phòng.
+- Bản đồ và trang dịch chuyển: nút **Quay lại** nằm góc dưới bên phải như các màn khác; khi xem
+  phòng có thêm nút **Phóng to**, **Thu nhỏ** xếp ngay phía trên nó.
 - Màn nhận Bùa và bản vẽ: chạm bất kỳ đâu thay cho phím Space.
 - Thoại của NPC, boss, Pico và phụ đề cutscene mở đầu to hơn bản máy tính 20%. Khung thoại
   vừa đi vừa nghe lùi sang phải để chừa cần di chuyển.
@@ -84,7 +85,9 @@ lưu khi bấm **Lưu**; **Khôi phục mặc định** trả lại bố cục g
 
 Vị trí mặc định nằm trong [mobile_layout.gd](../../../gameplay/player/hud/mobile_layout.gd),
 dùng chung cho HUD và màn chỉnh. Phần người chơi đã đổi lưu ở khóa `touch_layout` trong
-`user://game_settings.cfg`.
+`user://game_settings.cfg`. Khi đổi vị trí mặc định, ghi vị trí cũ vào `PREVIOUS_CENTERS`: mục đã
+lưu mà tâm vẫn nằm đúng vị trí cũ (người chơi chỉ đổi cỡ hoặc độ mờ) sẽ theo vị trí mặc định mới,
+không giữ chỗ cũ đè lên nút khác.
 
 ## Tích hợp Godot
 
