@@ -287,9 +287,7 @@ func _wake() -> void:
 			"FOXY_P01_010",
 			"PICO_P01_013",
 			"FOXY_P01_014",
-			"PICO_P01_019",
 			"FOXY_P01_020",
-			"PICO_P01_021",
 			"PICO_TUTORIAL_046",
 		]
 	)
@@ -440,14 +438,12 @@ func _on_dash_finished(interrupted: bool) -> void:
 	_set_objective(_progress_text())
 	if _dashes < DASH_COUNT:
 		_reminder_seconds = 0.0
-		_ui.remind("PICO_TUTORIAL_050")
 		return
 	(
 		_teach
 		. call_deferred(
 			Step.SELECT,
 			[
-			"PICO_TUTORIAL_051",
 			"PICO_TUTORIAL_052",
 			"PICO_TUTORIAL_053",
 		]
@@ -519,7 +515,6 @@ func _on_damage_dealt(_damage: DamageContext, target: Node, _applied_hp: float) 
 					. call_deferred(
 						Step.COMBO,
 						[
-			"PICO_TUTORIAL_059",
 			"PICO_TUTORIAL_060",
 			"PICO_TUTORIAL_061",
 			"PICO_TUTORIAL_062",
@@ -558,9 +553,7 @@ func _finish_combo_lesson() -> void:
 			"PICO_E01_001",
 			"FOXY_E01_002",
 			"PICO_E01_003",
-			"FOXY_E01_004",
 			"PICO_TUTORIAL_064",
-			"PICO_TUTORIAL_065",
 			"PICO_TUTORIAL_066",
 			"PICO_TUTORIAL_067",
 			"PICO_E01_005",

@@ -20,8 +20,8 @@ Hub và lò rèn ngục.
 
 Lò rèn có lời chào theo thứ tự ưu tiên: `tortuga_after_boss.dtl` một lần sau khi hạ Blubberbeard (cờ
 `tortuga_after_boss_heard`), rồi ba câu cốt truyện trong `FIRST_GREETINGS` (sương, thanh kiếm, ký ức),
-mỗi câu một lượt ghé. Nghe đủ ba câu thì lời chào mới ngẫu nhiên. Lời kết theo lượt ghé. Những câu nhận xét chất lượng
-sau công việc chỉ được chọn nếu đã chế tạo/cường hóa thành công; không nói như vừa làm
+mỗi câu một lượt ghé. Nghe đủ ba câu thì lời chào mới ngẫu nhiên. Lời kết thường là `farewell.dtl`. Câu tiếc món đồ (`farewell_unfinished.dtl`)
+chỉ được chọn nếu đã chế tạo/cường hóa thành công; không nói như vừa làm
 xong khi người chơi chỉ mở rồi đóng quầy.
 Note riêng là `data/notes/tortuga_forge_journal.tres`, giữ dấu `---` chia các giai đoạn.
 

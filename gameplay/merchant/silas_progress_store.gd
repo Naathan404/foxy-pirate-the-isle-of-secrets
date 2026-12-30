@@ -112,7 +112,8 @@ func mark_stock_seen() -> void:
 func next_dialogue_path(channel: StringName, paths: Array[String], fallback: String) -> String:
 	if paths.is_empty():
 		return fallback
-	var bag: Array = _dialogue_bags.get(channel, [])
+	# An older save may still hold lines that have since been cut.
+	var bag: Array = _dialogue_bags.get(channel, []).filter(func(path): return paths.has(path))
 	if bag.is_empty():
 		bag = paths.duplicate()
 		for index in range(bag.size() - 1, 0, -1):

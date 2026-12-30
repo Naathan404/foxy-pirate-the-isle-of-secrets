@@ -257,8 +257,8 @@ Mist Curse has amplified his desire for wealth into endless hoarding. His chest-
 contains salvaged goods; paying customers matter more to him than their allegiance.
 Dialogue is localized in both English and Vietnamese.
 
-`silas_npc_data.tres` configures the first-meeting timeline and three pools: 10 returning
-greetings, 3 fresh-shipment greetings and 6 farewells. The first meeting introduces Silas,
+`silas_npc_data.tres` configures the first-meeting timeline and three pools: 7 returning
+greetings, 2 fresh-shipment greetings and 3 farewells. The first meeting introduces Silas,
 his salvage trade and the suggestion to explore and check back. Returning lines cover the
 Mist Curse, his shell, dead pirates' Charms, gold and the changing stock. He never claims
 he will leave his stall. The existing single greeting/farewell paths remain fallbacks.
@@ -266,6 +266,7 @@ he will leave his stall. The existing single greeting/farewell paths remain fall
 `SilasProgressStore.next_dialogue_path` draws each pool without replacement and prevents an
 immediate repeat at the cycle boundary. Bags survive leaving/re-entering the room in the
 current session. New Game/Continue reset them; save formats are unchanged.
+Lines no longer in a pool are dropped from a bag before the next draw.
 
 The NPC resolves the visit's stock **before** choosing its greeting and holds that catalog
 until the shop opens. `has_new_shipment` compares sorted available offer IDs with the last

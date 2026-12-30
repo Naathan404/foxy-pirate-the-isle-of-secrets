@@ -122,13 +122,10 @@ func _begin() -> void:
 	_pico.face_toward(player.global_position)
 	await _say(
 		[
-			"FOXY_CORAL_P04_001",
 			"PICO_CORAL_P04_002",
-			"FOXY_CORAL_P04_003",
 			"PICO_CORAL_P04_004",
 			"FOXY_CORAL_P04_005",
 			"PICO_CORAL_P04_006",
-			"FOXY_CORAL_P04_007",
 			"PICO_VALLEY_GUIDE_005",
 			"PICO_VALLEY_GUIDE_006",
 		]
@@ -154,12 +151,8 @@ func _begin() -> void:
 	await _give_once(stamina_potion, STAMINA_COUNT, STAMINA_GIVEN, -OVERFLOW_OFFSET)
 	await _say(
 		[
-			"FOXY_CORAL_P04_009",
-			"PICO_CORAL_P04_010",
 			"PICO_CORAL_P04_011",
 			"FOXY_CORAL_P04_012",
-			"PICO_CORAL_P04_013",
-			"FOXY_CORAL_P04_014",
 		]
 	)
 	_manager.set_story_flag(COMPLETED)

@@ -60,7 +60,6 @@ const WELCOME_INSTRUCTION := "PICO_COVE_GUIDE_009"
 const TOUR_INSTRUCTION := "PICO_COVE_GUIDE_010"
 const BLACK_MARKET_LINES := [
 	"PICO_COVE_GUIDE_011",
-	"PICO_COVE_GUIDE_012",
 ]
 ## Pico's line for each ruin of the tour, by building flag.
 const TOUR_LINES := {
@@ -312,7 +311,6 @@ func _welcome() -> void:
 			"PICO_P02_003",
 			"FOXY_P02_009",
 			"PICO_P02_010",
-			"PICO_P02_011",
 			"PICO_COVE_GUIDE_026",
 		]
 	)
@@ -346,8 +344,6 @@ func _on_rested(_resting: Player) -> void:
 			"PICO_P03A_001",
 			"FOXY_P03A_004",
 			"PICO_P03A_007",
-			"FOXY_P03A_008",
-			"PICO_REV_P03A_005",
 			"PICO_COVE_GUIDE_029",
 		]
 	)
@@ -413,7 +409,7 @@ func _teach_waystone() -> void:
 	pico.face_toward(_player.global_position)
 	var price := hub_waystone.definition.repair_gold(_manager)
 	var missing: int = price - _manager.gold_wallet.get_balance()
-	var lines := PackedStringArray(["PICO_WAYSTONE_001", "FOXY_WAYSTONE_001", "PICO_WAYSTONE_002"])
+	var lines := PackedStringArray(["PICO_WAYSTONE_001", "PICO_WAYSTONE_002"])
 	if missing > 0:
 		lines.append("PICO_WAYSTONE_003")
 	await _say(lines)
@@ -452,7 +448,6 @@ func _finish_waystone_lesson() -> void:
 	# The repair menu and its effect own the game until the waystone stands.
 	await _wait_until_playing()
 	pico.face_toward(_player.global_position)
-	await _say(["PICO_WAYSTONE_006"])
 	step = _resolve_step()
 	await _continue_lesson()
 
@@ -495,7 +490,6 @@ func _show_the_gate() -> void:
 			"FOXY_P03B_002",
 			"PICO_P03B_005",
 			"FOXY_P03B_008",
-			"PICO_P03B_009",
 			"PICO_REV_P03B_014",
 		]
 	)
@@ -511,7 +505,6 @@ func _teach_gathering() -> void:
 	pico.face_toward(_player.global_position)
 	await _say(
 		[
-			"PICO_P03C_001",
 			"PICO_COVE_GUIDE_037",
 			"PICO_COVE_GUIDE_038",
 			"PICO_COVE_GUIDE_039",
@@ -552,7 +545,6 @@ func _on_inventory_changed() -> void:
 func _announce_materials_ready() -> void:
 	await _say(
 		[
-			"PICO_P03D_001",
 			"FOXY_P03D_002",
 			"PICO_P03D_003",
 			"FOXY_P03D_004",
@@ -609,7 +601,6 @@ func _wait_and_tour() -> void:
 		[
 			"PICO_P03E_001",
 			"FOXY_P03E_004",
-			"PICO_P03E_005",
 			"PICO_P03E_007",
 		]
 	)
@@ -631,10 +622,7 @@ func _wait_and_tour() -> void:
 	pico.face_toward(_player.global_position)
 	await _say_while_teaching(
 		[
-			"PICO_COVE_GUIDE_046",
 			"PICO_COVE_GUIDE_047",
-			"FOXY_P03END_001",
-			"PICO_REV_P03E_END_003",
 			"PICO_P03END_002",
 			"FOXY_P03END_006",
 			"PICO_P03END_003",

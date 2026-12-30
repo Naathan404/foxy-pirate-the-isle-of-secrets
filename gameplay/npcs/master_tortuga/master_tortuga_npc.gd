@@ -23,7 +23,6 @@ const RETURNING_GREETINGS: Array[String] = [
 	FORGE_DIALOGUE_DIR + "greeting_monsters.dtl",
 	FORGE_DIALOGUE_DIR + "greeting_memory.dtl",
 	FORGE_DIALOGUE_DIR + "greeting_rest.dtl",
-	FORGE_DIALOGUE_DIR + "greeting_work.dtl",
 ]
 const BOSS_ID := &"captain_blubberbeard"
 const AFTER_BOSS_FLAG := &"tortuga_after_boss_heard"
@@ -35,11 +34,7 @@ const FIRST_GREETINGS: Dictionary[StringName, String] = {
 	&"tortuga_greeting_past_heard": FORGE_DIALOGUE_DIR + "greeting_past.dtl",
 	&"tortuga_greeting_memory_heard": FORGE_DIALOGUE_DIR + "greeting_memory.dtl",
 }
-const FAREWELL_REST := FORGE_DIALOGUE_DIR + "farewell_rest.dtl"
-const AFTER_WORK_FAREWELLS: Array[String] = [
-	FORGE_DIALOGUE_DIR + "farewell_quality.dtl",
-	FORGE_DIALOGUE_DIR + "farewell_unfinished.dtl",
-]
+const AFTER_WORK_FAREWELL := FORGE_DIALOGUE_DIR + "farewell_unfinished.dtl"
 
 @export var data: NpcData
 @export_file("*.dtl") var farewell_timeline: String
@@ -101,11 +96,10 @@ func _get_dialogue_preload_paths() -> Array[String]:
 		FIRST_MEETING_TIMELINE,
 		FIRST_FORGE_FAREWELL,
 		HUB_WELCOME_TIMELINE,
-		FAREWELL_REST,
+		AFTER_WORK_FAREWELL,
 		AFTER_BOSS_TIMELINE,
 	]
 	paths.append_array(RETURNING_GREETINGS)
-	paths.append_array(AFTER_WORK_FAREWELLS)
 	return paths
 
 
@@ -200,11 +194,9 @@ func _greeting_timeline() -> String:
 func _farewell_timeline() -> String:
 	if _just_forged_first:
 		return FIRST_FORGE_FAREWELL
-	var choices: Array[String] = [FAREWELL_REST]
-	if not farewell_timeline.is_empty():
-		choices.append(farewell_timeline)
+	var choices: Array[String] = [farewell_timeline]
 	if forge_panel.completed_work_this_visit:
-		choices.append_array(AFTER_WORK_FAREWELLS)
+		choices.append(AFTER_WORK_FAREWELL)
 	_last_farewell = _pick_dialogue(choices, _last_farewell)
 	return _last_farewell
 
