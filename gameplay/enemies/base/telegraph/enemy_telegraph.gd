@@ -48,6 +48,8 @@ static var _live_zones: int = 0
 static var _glint_mesh: QuadMesh
 
 var _enemy: EnemyBase
+## The body that glows, coils and sparkles.
+var _art: EnemyVisual
 var _state: FsmState
 var _phase: Phase = Phase.IDLE
 var _duration: float = 0.0
@@ -67,10 +69,14 @@ var _glint: MeshInstance3D
 
 
 ## Starts the warning of a hit that lands in `seconds`. Add zones right after. `pose` is off
-## for attacks whose state already animates the body's size.
-func begin(enemy: EnemyBase, seconds: float, pose: bool = true) -> void:
+## for attacks whose state already animates the body's size. `art` is the body that warns when it
+## is not the enemy's own, such as a mirage that strikes for it.
+func begin(
+	enemy: EnemyBase, seconds: float, pose: bool = true, art: EnemyVisual = null
+) -> void:
 	reset()
 	_enemy = enemy
+	_art = art if art != null else enemy.visual
 	_state = enemy.fsm.current_state
 	_duration = maxf(0.05, seconds)
 	_lead = minf(FLASH_LEAD_SECONDS, _duration * FLASH_LEAD_MAX_SHARE)
@@ -194,6 +200,20 @@ func reset() -> void:
 	_set_pose(Vector2.ONE, 0.0)
 
 
+## The attack goes on without the body, which may leave its state: only the zones stay.
+func release_body() -> void:
+	if _phase != Phase.WINDUP:
+		return
+	_set_warning(WARNING_COLOR, 0.0)
+	_set_pose(Vector2.ONE, 0.0)
+	_art = null
+	_state = null
+
+
+func get_remaining_seconds() -> float:
+	return maxf(0.0, _duration - _elapsed) if _phase == Phase.WINDUP else 0.0
+
+
 func advance(delta: float) -> void:
 	if _phase == Phase.IDLE:
 		return
@@ -221,7 +241,7 @@ static func build_warmup_visuals() -> Array[Node]:
 
 
 func _advance_windup() -> void:
-	if _enemy.fsm.current_state != _state:
+	if _state != null and _enemy.fsm.current_state != _state:
 		cancel()
 		return
 	var progress := clampf(_elapsed / _duration, 0.0, 1.0)
@@ -266,18 +286,21 @@ func _advance_strike() -> void:
 
 func _flash() -> void:
 	_flashed = true
+	if not is_instance_valid(_art):
+		return
 	get_node("/root/AudioManager").play_sfx_3d(
-		CUE, _enemy.global_position, CUE_VOLUME_DB, randf_range(0.97, 1.03)
+		CUE, _art.global_position, CUE_VOLUME_DB, randf_range(0.97, 1.03)
 	)
 	if _glint == null:
 		_glint = _make_part(_get_glint_mesh())
 		add_child(_glint)
 		_glint.top_level = true
 	var height := FALLBACK_GLINT_HEIGHT_METERS
-	var top := _enemy.visual.get_top_position()
+	var feet := (_art.get_parent() as Node3D).global_position
+	var top := _art.get_top_position()
 	if top.is_finite():
-		height = maxf(0.8, (top.y - _enemy.global_position.y) * GLINT_HEIGHT_SHARE)
-	_glint.global_position = _enemy.global_position + Vector3.UP * height
+		height = maxf(0.8, (top.y - feet.y) * GLINT_HEIGHT_SHARE)
+	_glint.global_position = feet + Vector3.UP * height
 	_update_glint(0.0)
 	_glint.reset_physics_interpolation()
 	_glint.visible = true
@@ -341,8 +364,8 @@ func _hide_parts() -> void:
 
 
 func _set_warning(color: Color, strength: float) -> void:
-	if is_instance_valid(_enemy) and is_instance_valid(_enemy.visual):
-		_enemy.visual.set_warning(color, strength)
+	if is_instance_valid(_art):
+		_art.set_warning(color, strength)
 
 
 func _set_pose(size: Vector2, lean: float) -> void:
@@ -352,8 +375,8 @@ func _set_pose(size: Vector2, lean: float) -> void:
 	if _phase != Phase.CANCEL:
 		_pose_size = size
 		_pose_lean = lean
-	if is_instance_valid(_enemy) and is_instance_valid(_enemy.visual):
-		_enemy.visual.set_pose(size, lean)
+	if is_instance_valid(_art):
+		_art.set_pose(size, lean)
 
 
 static func _make_part(mesh: Mesh) -> MeshInstance3D:

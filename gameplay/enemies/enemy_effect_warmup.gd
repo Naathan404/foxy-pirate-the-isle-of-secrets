@@ -30,6 +30,7 @@ enum Effect {
 	ELITE_BARREL,
 	LOOT_ICONS,
 	MAP_PICTURES,
+	MISTY_SKELETON,
 }
 
 ## Effects of the scenes an enemy scene leads to are found by walking, so a scene listed here
@@ -39,6 +40,8 @@ const ENEMY_EFFECTS: Dictionary[String, Array] = {
 	"res://gameplay/enemies/crab/elite_crab.tscn": [Effect.CRAB_SLAM, Effect.ELITE_CRAB],
 	"res://gameplay/enemies/coral_skeleton/coral_skeleton.tscn": [Effect.CORAL_SKELETON],
 	"res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn": [Effect.CORAL_SKELETON],
+	"res://gameplay/enemies/misty_skeleton/misty_skeleton.tscn": [Effect.MISTY_SKELETON],
+	"res://gameplay/enemies/misty_skeleton/elite_misty_skeleton.tscn": [Effect.MISTY_SKELETON],
 	"res://gameplay/enemies/barrel/barrel.tscn": [Effect.BARREL_INK],
 	"res://gameplay/enemies/barrel/volatile_barrel.tscn": [Effect.BARREL_INK, Effect.STORM_STRIKE],
 	"res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn":
@@ -63,6 +66,7 @@ const ELITE_SCENES: PackedStringArray = [
 	"res://assets/spine/enemies/Enemy_Barrel/elite_barrel.tscn",
 	"res://gameplay/enemies/coral_skeleton/elite_coral_skeleton.tscn",
 	"res://gameplay/enemies/mushroom/elite_mushroom.tscn",
+	"res://gameplay/enemies/misty_skeleton/elite_misty_skeleton.tscn",
 ]
 const EFFECT_SCENES: Dictionary[Effect, Array] = {
 	Effect.CRAB_SLAM: ["res://gameplay/enemies/crab/crab_slam_impact.tscn"],
@@ -101,6 +105,7 @@ const SCRIPT_BUILT_EFFECTS: Array[Effect] = [
 	Effect.ELITE_FEEDBACK,
 	Effect.FIREFLY,
 	Effect.ELITE_BARREL,
+	Effect.MISTY_SKELETON,
 ]
 const EFFECT_BUILDERS_PATH := "res://gameplay/enemies/enemy_effect_builders.gd"
 const CHARM_EFFECT_WARMUP = preload("res://gameplay/charms/charm_effect_warmup.gd")

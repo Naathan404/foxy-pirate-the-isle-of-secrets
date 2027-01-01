@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://y61woas1du77" path="res://gameplay/enemies/base/enemy_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/misty_skeleton.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemies/misty_skeleton_data.tres" id="3_data"]
+[ext_resource type="Resource" path="res://data/notes/misty_skeleton.tres" id="4_note"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/misty_skeleton_visual.gd" id="5_visual"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/states/misty_roam.gd" id="8_roam"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/states/misty_stalk.gd" id="9_stalk"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/states/misty_attack.gd" id="10_attack"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/states/misty_drift.gd" id="11_drift"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/states/misty_exposed.gd" id="15_exposed"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/coral_cue.wav" id="12_cue"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/bone_rattle.wav" id="13_rattle"]
+[ext_resource type="AudioStream" path="res://assets/audio/enemies/coral_death.wav" id="14_death"]
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.65
+height = 2.5
+
+[sub_resource type="CylinderShape3D" id="DetectorShape"]
+height = 3.0
+radius = 5.0
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.55
+height = 2.3
+
+[node name="MistySkeleton" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+data = ExtResource("3_data")
+initial_state_name = &"Roam"
+destroy_on_death = true
+death_sound = ExtResource("14_death")
+journal_entry = ExtResource("4_note")
+
+[node name="Visual" parent="." index="0" unique_id=1278788323]
+script = ExtResource("5_visual")
+show_sleep_indicator = false
+skeleton_data_path = "res://assets/spine/enemies/Enemy_CoralSkeleton/misty/misty_skeleton_data.tres"
+spine_pixel_size = 0.0026
+mix_seconds = 0.1
+
+[node name="FrontRayCast3D" parent="Direction" parent_id_path=PackedInt32Array(1694377466) index="0" unique_id=1756313482]
+enabled = true
+
+[node name="GroundRayCast3D" parent="Direction" parent_id_path=PackedInt32Array(1694377466) index="1" unique_id=1575501443]
+enabled = true
+
+[node name="CollisionShape3D" parent="Direction/HurtBox" parent_id_path=PackedInt32Array(1648399047) index="0" unique_id=1991989425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("HurtShape")
+
+[node name="Roam" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="3"]
+script = ExtResource("8_roam")
+
+[node name="Stalk" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="4"]
+script = ExtResource("9_stalk")
+
+[node name="Attack" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="5"]
+script = ExtResource("10_attack")
+enter_sound = ExtResource("12_cue")
+
+[node name="Drift" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="6"]
+script = ExtResource("11_drift")
+
+[node name="Exposed" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="7"]
+script = ExtResource("15_exposed")
+
+[node name="TargetDetector" type="Area3D" parent="." index="4"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TargetDetector" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("DetectorShape")
+
+[node name="CollisionShape3D" parent="." index="5" unique_id=1677401448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("BodyShape")

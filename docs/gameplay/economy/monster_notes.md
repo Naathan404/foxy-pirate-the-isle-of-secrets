@@ -10,7 +10,7 @@ Tab **Journey** của menu Inventory hiển thị các `MonsterNote` thành lư�
 4. Mở `gameplay/inventory/notes_tab.tscn`, chọn node `Notes`, thêm resource vào mảng `Notes`. Thứ tự trong mảng là thứ tự hiển thị. Lưu scene.
 
 Thứ tự hiện tại: mỗi quái thường đứng ngay trước bản elite của nó, theo thứ tự gặp (Crab, Hermit
-Crab, Barrel, Coral Skeleton), rồi tới boss (Tide, Ember, Flora, Gale). Lưới có 4 cột để mỗi hàng
+Crab, Barrel, Coral Skeleton, Misty Skeleton), rồi tới boss (Tide, Ember, Flora, Gale). Lưới có 4 cột để mỗi hàng
 chứa trọn hai cặp; khi thêm quái hãy thêm cả cặp.
 
 Mọi entry khóa mặc định. Các mô tả hiện tại là nội dung khởi đầu cần được designer rà soát.
@@ -27,7 +27,7 @@ phân biệt chúng ở lưới Journey, trang chi tiết và thông báo mở k
 
 Mỗi scene quái gán entry của mình ở nhóm **Journal → Journal Entry** của `EnemyBase`
 (`journal_entry`); quái mới phải gán trường này, nếu không sẽ không mở được gì. Entry layout
-`BOSS` bị bỏ qua ở đây. Tám loại đã gán: Crab, Hermit Crab, Barrel, Coral Skeleton và bản
+`BOSS` bị bỏ qua ở đây. Mười loại đã gán: Crab, Hermit Crab, Barrel, Coral Skeleton, Misty Skeleton và bản
 elite của từng loại. Firefly, Mushroom và Venom Vine (mới chỉ có trong scene test) chưa có
 entry.
 

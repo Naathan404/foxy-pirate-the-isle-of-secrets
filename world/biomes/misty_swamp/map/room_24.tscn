@@ -46,6 +46,8 @@
 
 [ext_resource type="PackedScene" uid="uid://b5kdbd2ynvi15" path="res://gameplay/enemies/mushroom/mushroom.tscn" id="mushroom"]
 
+[ext_resource type="PackedScene" path="res://gameplay/enemies/misty_skeleton/misty_skeleton.tscn" id="misty_skeleton"]
+
 [ext_resource type="PackedScene" path="res://world/gimmick/raid/ground_burst_effect.tscn" id="raid_burst"]
 
 [ext_resource type="PackedScene" uid="uid://f5db4eqg3ocu" path="res://world/objects/treasure_chest.tscn" id="raid_chest"]
@@ -143,34 +145,29 @@ spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_2_1"), SubRes
 
 [sub_resource type="Resource" id="Spawn_3_1"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("mushroom")
-offset_meters = Vector2(-5, 0)
+scene = ExtResource("misty_skeleton")
+anchor = 1
+offset_meters = Vector2(-4, 5.5)
 
 [sub_resource type="Resource" id="Spawn_3_2"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("mushroom")
-offset_meters = Vector2(5, 0)
-delay_seconds = 0.3
+scene = ExtResource("misty_skeleton")
+anchor = 1
+offset_meters = Vector2(6.5, 0.5)
+delay_seconds = 0.6
 
 [sub_resource type="Resource" id="Spawn_3_3"]
 script = ExtResource("raid_spawn_spec")
-scene = ExtResource("venom_vine")
+scene = ExtResource("misty_skeleton")
 anchor = 1
-offset_meters = Vector2(-7, 7)
-delay_seconds = 0.6
-
-[sub_resource type="Resource" id="Spawn_3_4"]
-script = ExtResource("raid_spawn_spec")
-scene = ExtResource("firefly")
-anchor = 1
-offset_meters = Vector2(8, -8)
-delay_seconds = 0.9
+offset_meters = Vector2(1.5, -9)
+delay_seconds = 1.2
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("raid_wave")
-intent = "Pressure: Mushrooms flank Foxy while a Vine holds the south bank and a Firefly harasses from the far side."
-lead_in_seconds = 0.8
-spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3"), SubResource("Spawn_3_4")])
+intent = "Graves open: three Misty Skeletons rise one by one beside the three new coffins and haunt Foxy from every side."
+lead_in_seconds = 1.2
+spawns = Array[ExtResource("raid_spawn_spec")]([SubResource("Spawn_3_1"), SubResource("Spawn_3_2"), SubResource("Spawn_3_3")])
 
 [sub_resource type="Resource" id="Spawn_4_1"]
 script = ExtResource("raid_spawn_spec")

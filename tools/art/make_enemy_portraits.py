@@ -25,6 +25,7 @@ PORTRAIT_IDS = (
     "elite_barrel",
     "volatile_barrel",
     "stormshell_hermit",
+    "misty_skeleton",
 )
 
 

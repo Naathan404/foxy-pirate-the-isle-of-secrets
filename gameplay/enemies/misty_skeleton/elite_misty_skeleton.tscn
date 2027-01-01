@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://gameplay/enemies/misty_skeleton/misty_skeleton.tscn" id="1_base"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/elite_misty_skeleton.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemies/elite_misty_skeleton_data.tres" id="3_data"]
+[ext_resource type="Resource" path="res://data/notes/elite_misty_skeleton.tres" id="4_note"]
+[ext_resource type="Script" uid="uid://cmx7tu0qg4ljg" path="res://gameplay/enemies/elite_feedback.gd" id="5_feedback"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/states/elite_misty_mirage.gd" id="6_mirage"]
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.975
+height = 3.75
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.825
+height = 3.45
+
+[node name="EliteMistySkeleton" groups=["elite_enemy"] instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+detection_radius = 13.0
+pursuit_radius = 22.0
+notice_duration = 0.45
+attack_range = 12.0
+drift_speed = 8.5
+dissolve_duration = 0.85
+reform_duration = 0.55
+drift_swing = 0.55
+feint_chance = 0.2
+haunt_seconds = 0.6
+mist_limit = 2.6
+slip_hits = 2
+exposed_slip_hits = 4
+flank_distance = 8.0
+grasp_radius = 1.8
+grasp_wind_up = 1.0
+grasp_repeat_wind_up = 0.9
+calls_bone_wall = true
+wall_count = 5
+wall_cuts_retreat = true
+ring_wind_up = 1.05
+ring_repeat_wind_up = 0.95
+ring_radius = 3.6
+ambush_distance = 2.3
+wall_wind_up = 1.2
+wall_repeat_wind_up = 1.05
+exposed_duration = 1.2
+attack_cooldown = 0.25
+combo_length = 3
+combo_flight_chance = 0.5
+learning_rate = 0.75
+data = ExtResource("3_data")
+journal_entry = ExtResource("4_note")
+
+[node name="Visual" parent="." index="0" unique_id=1278788323]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="FrontRayCast3D" parent="Direction" parent_id_path=PackedInt32Array(1694377466) index="0" unique_id=1756313482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+target_position = Vector3(0, 0, 1.5)
+
+[node name="GroundRayCast3D" parent="Direction" parent_id_path=PackedInt32Array(1694377466) index="1" unique_id=1575501443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 1.35)
+target_position = Vector3(0, -2.25, 0)
+
+[node name="CollisionShape3D" parent="Direction/HurtBox" parent_id_path=PackedInt32Array(1648399047) index="0" unique_id=1991989425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 0)
+shape = SubResource("HurtShape")
+
+[node name="Mirage" type="Node" parent="States" parent_id_path=PackedInt32Array(1797154631) index="8"]
+script = ExtResource("6_mirage")
+
+[node name="CollisionShape3D" parent="." index="5" unique_id=1677401448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.725, 0)
+shape = SubResource("BodyShape")
+
+[node name="EliteFeedback" type="Node3D" parent="." index="8"]
+script = ExtResource("5_feedback")
+aura_color = Color(0.4, 0.95, 0.75, 1)
+telegraph_ring_radius = 1.65

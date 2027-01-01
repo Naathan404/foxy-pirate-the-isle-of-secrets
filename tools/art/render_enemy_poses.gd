@@ -35,6 +35,12 @@ const POSES := {
 		0.5,
 		Color(0.55, 0.75, 1.0)
 	],
+	"misty_skeleton":
+	[
+		"res://assets/spine/enemies/Enemy_CoralSkeleton/misty/misty_skeleton_data.tres",
+		"front_idle",
+		0.0,
+	],
 }
 
 

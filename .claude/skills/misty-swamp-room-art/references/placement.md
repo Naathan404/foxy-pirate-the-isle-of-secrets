@@ -36,6 +36,8 @@ từ tài liệu đặt quái Coral; người dùng chưa duyệt riêng cho Mis
 | Dây Leo | `venom_vine/venom_vine.tscn` | 6,5 m | Đứng yên, ném độc 1,6–6,2 m, chui né ngắn | Khống chế một khoảng đất, một lối rẽ |
 | Dây Leo tinh anh | `venom_vine/elite_venom_vine.tscn` | 10 m | Chui rồi trồi chỗ khác cách Foxy 5,4–10,6 m; bắn 9,2 m | Phòng lớn, thoáng |
 | Đom Đóm | `firefly/firefly.tscn` | 7,5 m | Bay, chỉ đánh trúng khi hạ cánh; thả vùng độc | Buộc Foxy chờ và đổi vị trí |
+| Hài cốt Sương Mù | `misty_skeleton/misty_skeleton.tscn` | 11 m, bám tới 18 m | Tan sương rồi hiện ra quanh Foxy (8 m) hoặc lang thang, **không quay về chỗ cũ**; tay xương tóm tại chỗ Foxy hoặc xương sườn đâm lên quanh nó, đánh từ xa tới 11 m | Quấy rối từ nhiều phía; ép Foxy đổi hướng nhìn. Cần đất trống quanh chỗ đánh |
+| Hài cốt Sương Mù tinh anh | `misty_skeleton/elite_misty_skeleton.tscn` | 13 m, bám tới 22 m | Như trên, thêm xương rơi chặn đường chạy, ra liền ba đòn khác nhau, đánh từ 12 m, phân thân vây Foxy ở 5,5 m | Sân rộng, ít vật cản: thiếu chỗ thì mất bớt ảo ảnh |
 
 Bùn chỉ làm chậm và khóa Dash của **Foxy**, không ảnh hưởng quái.
 
@@ -44,7 +46,7 @@ Bùn chỉ làm chậm và khóa Dash của **Foxy**, không ảnh hưởng quá
 | Mã | Quy tắc | Kiểm |
 | --- | --- | --- |
 | M1 | Phòng `safe_room` (Checkpoint) và phòng NPC không có quái | Script (`safe_room`) |
-| M2 | Cách điểm vào của mọi cửa mở và chỗ hồi sinh ở lửa trại ≥ tầm phát hiện + 1 m (Nấm 7, Dây Leo 7,5, Đom Đóm 8,5, Nấm tinh anh 10, Dây Leo tinh anh 11) | Script |
+| M2 | Cách điểm vào của mọi cửa mở và chỗ hồi sinh ở lửa trại ≥ tầm phát hiện + 1 m (Nấm 7, Dây Leo 7,5, Đom Đóm 8,5, Nấm tinh anh 10, Dây Leo tinh anh 11, Hài cốt Sương Mù 12, bản tinh anh 14) | Script |
 | M3 | Đứng trên đảo (không trên cầu), còn ≥ 2 m đất mỗi phía, cách vật chặn ≥ 1,5 m | Script |
 | M4 | Hai quái cách nhau ≥ 3 m | Script |
 | M5 | Elite canh mục tiêu, xa cửa vào; không đặt hai elite sát nhau trừ khi layout yêu cầu | Mắt |

@@ -48,6 +48,8 @@ static func build(effect: WARMUP.Effect, holder: Node3D) -> Array[Node]:
 			nodes = _build_firefly(holder)
 		WARMUP.Effect.ELITE_BARREL:
 			nodes = EliteBarrelInkVfx.build_warmup_visuals(holder)
+		WARMUP.Effect.MISTY_SKELETON:
+			nodes = MistyMist.build_warmup_visuals()
 	for node: Node in nodes:
 		WARMUP.strip_scripts(node)
 	return nodes

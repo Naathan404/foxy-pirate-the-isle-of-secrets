@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://c2dtfk72y1pj6"
+path="res://.godot/imported/misty_skeleton.atlas-096a495be422f9c73fb34e5a0c665fd1.spatlas"
+
+[deps]
+
+source_file="res://assets/spine/enemies/Enemy_CoralSkeleton/misty/misty_skeleton.atlas"
+dest_files=["res://.godot/imported/misty_skeleton.atlas-096a495be422f9c73fb34e5a0c665fd1.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

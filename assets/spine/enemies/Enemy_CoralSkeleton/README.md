@@ -13,6 +13,9 @@ After a new export, put the files in `source/` (rename `.skel` to `.skel38`), th
    of `source/coral_skeleton.atlas`, and pack that copy (with the page PNGs beside it):
    `python tools/spine/pack_atlas.py <copy>.atlas coral_skeleton.atlas --scale 0.35 --width 1024`
 3. Run a Godot import.
+4. Run `godot --headless --path . --script res://tools/art/make_misty_skeleton_art.gd` and import
+   again: `misty/` holds the Misty Skeleton atlas, repainted from this one. It shares the
+   skeleton file.
 
 Keep `ground_depth_enabled` off: its material casts no shadow. The visual instead raises the
 skeleton when a pose reaches below its feet.
