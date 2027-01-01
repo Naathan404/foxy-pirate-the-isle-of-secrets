@@ -18,6 +18,7 @@ const RING_TARGET_METERS := 2.0
 ## How far inside or outside the drawn edge the feet are when the edge is tested.
 const EDGE_MARGIN := 0.08
 const EDGE_DELAY := 0.25
+const CHOICE_ROUNDS := 40
 ## Long enough for every figure of a split to strike once.
 const MIRAGE_ROUND_FRAMES := 840
 ## Longest time as a flame near a target.
@@ -55,7 +56,7 @@ func _run() -> void:
 	for path: String in SCENES:
 		await _check_hover(path)
 		await _check_edges(path)
-		for attack: int in MistySkeleton.Attack.values():
+		for attack: int in _get_attacks(path):
 			await _check_escape(path, attack)
 			for dodges: bool in [false, true]:
 				await _check_deal(path, attack, dodges)
@@ -65,6 +66,23 @@ func _run() -> void:
 	if _failures == 0:
 		print("Misty Skeleton test passed.")
 	quit(1 if _failures > 0 else 0)
+
+
+## The normal one leaves the falling bones to the elite.
+func _get_attacks(path: String) -> Array:
+	var skeleton := (load(path) as PackedScene).instantiate() as MistySkeleton
+	var attacks := MistySkeleton.Attack.values()
+	_expect(
+		skeleton.calls_bone_wall == (skeleton is EliteMistySkeleton),
+		path.get_file() + " has the wrong set of attacks"
+	)
+	if not skeleton.calls_bone_wall:
+		attacks.erase(MistySkeleton.Attack.BONE_WALL)
+		for _round in CHOICE_ROUNDS:
+			var attack := skeleton.choose_attack(true, Vector3.ZERO)
+			_expect(attack in attacks, path.get_file() + " called the falling bones")
+	skeleton.free()
+	return attacks
 
 
 ## Waiting in the mist must not let it sink into the floor.

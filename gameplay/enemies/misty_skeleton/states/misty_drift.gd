@@ -34,6 +34,7 @@ func _enter() -> void:
 		_start_travel(skeleton)
 		return
 	_phase = Phase.DISSOLVE
+	skeleton.get_art().set_heading(skeleton.drift_destination - skeleton.global_position)
 	_dissolve_seconds = skeleton.dissolve_duration
 	if skeleton.is_slipping:
 		# Nothing can hold on to it any more, the flame only has to catch up.

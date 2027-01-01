@@ -4,7 +4,8 @@ Hài cốt Sương Mù là quái của Misty Swamp, có bản thường và bả
 thống máu, stagger, hit, death và loot của `EnemyBase`, và dùng chung bộ xương Spine của Coral
 Skeleton với atlas vẽ lại. Nó cầm đèn lồng thay cho súng và không có điểm để quay về.
 
-Hiện chỉ có trong `world/tests/misty_skeleton_playground.tscn`, chưa đặt vào phòng Misty nào.
+Bản thường đang thử ở đợt 3 của Raid phòng 24 (`room_24.tscn`, khu Nghĩa địa thủy thủ). Bản tinh anh hiện chỉ có
+trong `world/tests/misty_skeleton_playground.tscn`.
 
 ## Luật thưởng, phạt
 
@@ -48,10 +49,15 @@ Nó chỉ chuồn được sau khi đã gọi chiêu xong (35% đầu thời gia
 3. **Attack:** hiện **nguyên hình** trong `reform_duration` (0,6 giây, bản tinh anh 0,55), xong mới vẽ cảnh báo và gồng. Lửa
    trong đèn phồng dần khi gồng. Ra đòn xong xét trúng hay hụt sau `follow_through` (0,65 giây).
 4. **Exposed:** đánh hụt thì choáng như bảng trên, hết choáng mới tan sương.
-5. **Drift:** lửa trong đèn bùng lên, cháy lan từ đèn ra khắp thân (`misty_burn.gdshader`, 0,95 giây,
-   bản tinh anh 0,85; lúc hiện hình thì chạy ngược lại) rồi bay tới cách nơi Foxy đang chạy tới
+5. **Drift:** thân nhạt dần thành hồn ma, kéo theo ba lớp dư ảnh ở phía nó rời đi
+   (`misty_ghost.gdshader`, `MistyAfterImage`; 0,95 giây, bản tinh anh 0,85), lửa trong đèn bùng lên
+   rồi chỉ còn lại đốm lửa. Lúc hiện hình thì ngược lại: các dư ảnh nhập về thân. Sau đó nó bay tới cách nơi Foxy đang chạy tới
    `flank_distance` (8 m, để nó kịp hiện hình trước khi Foxy áp sát). Đường bay cong ngẫu nhiên sang hai bên (`drift_swing`), lúc nhanh lúc chậm,
    trung bình 8 m/giây. Còn mục tiêu thì ở lại trong sương; không còn thì hiện ra.
+
+**Chết là hết phép.** Không tan vào sương nữa: đèn tắt, mũ, đầu lâu, thân, tay chân rời ra, rơi, nảy
+rồi nằm lại trên đất (`MistyBoneFall`), văng về phía ngược với Foxy. Ảo ảnh bị chém tan thì không có
+xương, chỉ để lại một dư ảnh bay lên.
 
 `MistyDriftPath` chọn chỗ hiện ra: nền bằng, cách mép 0,9 m, không đè lên vật hay nhân vật, và
 có đường thẳng không cắt qua tường, cổng đóng hay khoảng trống. Vì vậy quái không lọt qua cổng
@@ -62,7 +68,7 @@ Raid. Không tìm được chỗ thì nó ở nguyên và đánh tiếp, quá xa
 | Chiêu | Báo hiệu | Hiệu ứng | Cách né |
 | --- | --- | --- | --- |
 | Tay xương (`MistyGrasp`) | Vòng tròn 1,6 m, gồng 1,1 giây; đất nứt, đầu ngón tay ló lên rồi vươn dần trong 0,4 giây cuối | Năm ngón chụp lại và giữ nguyên 0,65 giây. Chỉ cú chụp gây 1 sát thương và giữ chân 0,9 giây | Đổi hướng hoặc dừng lại, đừng chạy vào vòng |
-| Xương chặn đường (`BONE_WALL`) | 5 vòng tròn 1,25 m xếp ngang trước hướng Foxy chạy, thêm một vòng ở chỗ Foxy đang đứng nếu Foxy đang chạy, gồng 1,3 giây. Xương bắn thẳng từ thân quái lên trời rồi rơi xuống các vòng | Xương cắm xuống đất, đứng 0,6 giây; 1 sát thương | Dừng lại, quay đầu hoặc rẽ sang bên; Foxy đứng yên thì vòng giữa ở dưới chân |
+| Xương chặn đường (`BONE_WALL`), **chỉ bản tinh anh** | 5 vòng tròn 1,25 m xếp ngang trước hướng Foxy chạy, thêm một vòng ở chỗ Foxy đang đứng nếu Foxy đang chạy, gồng 1,3 giây. Xương bắn thẳng từ thân quái lên trời rồi rơi xuống các vòng | Xương cắm xuống đất, đứng 0,6 giây; 1 sát thương | Dừng lại, quay đầu hoặc rẽ sang bên; Foxy đứng yên thì vòng giữa ở dưới chân |
 | Vòng xương quanh mình (`BONE_RING`) | Vòng tròn 3 m quanh quái, gồng 1,15 giây. Đầu xương nhú dần thành vòng, đất nứt từ chân nó | Xương sườn đâm lên khắp vòng, đứng 0,6 giây; 1 sát thương | Chạy ra khỏi vòng |
 
 Hai chiêu sau dùng chung `MistyBoneSpikes`.
@@ -74,10 +80,12 @@ ra khỏi tâm đòn (`MistyBoneSpikes.PUSH`); tay xương giật Foxy lên tạ
 nhìn rõ: gồng dài, xương lên từ từ, đứng lại rồi mới rút. Muốn khó hơn thì giảm thời gian nghỉ, đừng giảm
 thời gian gồng.
 
-Bản thường có 8 máu, mỗi đòn 1 sát thương, ra liền tối đa 2 đòn (`combo_length`).
+Bản thường có 8 máu, mỗi đòn 1 sát thương, ra liền tối đa 2 đòn (`combo_length`) và chỉ dùng tay xương với
+vòng xương. Xương chặn đường (`calls_bone_wall`), chuỗi 3 đòn và phân thân để dành cho bản tinh anh, để gặp nó
+là gặp cái mới.
 
 **Chọn chiêu** (`choose_attack`): Foxy ở trong `ring_radius` thì dùng vòng xương, nhưng không dùng hai lần
-liền; còn lại thì tay xương và xương chặn đường thay phiên nhau. `ambush_chance` (50%) là tỉ lệ lần bay
+liền; còn lại thì dùng tay xương; bản tinh anh thay phiên tay xương với xương chặn đường. `ambush_chance` (50%) là tỉ lệ lần bay
 tới nó hiện ra ngay cạnh Foxy (1,9 m) để dùng vòng xương.
 
 **Vùng báo là vùng trúng.** Đòn chỉ trúng khi chân Foxy nằm trong vòng đã vẽ (`MistyStrike`), dù thân có
@@ -106,7 +114,7 @@ lúc gồng thì xương thụt xuống hoặc biến mất, không gây sát th
 
 - 18 máu, mỗi đòn 2 sát thương, to gấp 1,5 lần, phát hiện từ 13 m, mất dấu ở 22 m, đánh từ 12 m.
 - **Chuỗi đòn:** tối đa 3 đòn (`combo_length`), đổi chiêu sau mỗi đòn. Tay xương rộng 1,8 m; xương chặn
-  đường như bản thường; vòng xương rộng 3,6 m. Đòn đầu
+  đường như bảng trên; vòng xương rộng 3,6 m. Đòn đầu
   gồng 1 giây (tay), 1,2 (chặn đường) hoặc 1,05 (vòng xương); đòn sau 0,9, 1,05 hoặc 0,95. Trúng thì
   dừng chuỗi, đòn cuối hụt mới choáng 1,2 giây. Giữa chuỗi có `combo_flight_chance` (50%) hóa lửa bay sang
   phía khác rồi đánh tiếp; đã bị chém đủ số nhát thì luôn bay. Bay trung bình 8,5 m/giây.

@@ -80,6 +80,8 @@ static var _next_group_attack_frame := 0
 @export_range(0.05, 1.0, 0.05) var snare_speed_multiplier := 0.1
 
 @export_group("Bone Wall")
+## Left to the elite, so that meeting it brings something new.
+@export var calls_bone_wall := false
 @export_range(0.1, 5.0, 0.05, "suffix:s") var wall_wind_up := 1.3
 @export_range(0.1, 5.0, 0.05, "suffix:s") var wall_repeat_wind_up := 1.15
 ## Marks side by side across the way the target is running.
@@ -396,15 +398,17 @@ func get_effect_parent() -> Node:
 	return scene if is_instance_valid(scene) else get_tree().root
 
 
-## The two attacks take turns, now and then repeating one so that it cannot be counted on.
-## A target inside the ring is driven out of it, but never twice in a row; any other one is grasped
-## or cut off. `repeats` allows the same strike again now and then, and
+## A target inside the ring is driven out of it, but never twice in a row; any other one is grasped.
+## With `calls_bone_wall` the grasp takes turns with cutting off its way, now and then repeating one
+## so that it cannot be counted on. `repeats` allows the same strike again now and then, and
 ## `from` is where the figure that strikes stands.
 func choose_attack(repeats: bool = true, from: Vector3 = global_position) -> Attack:
 	var offset := target.global_position - from if has_target() else Vector3.INF
 	offset.y = 0.0
 	if _last_attack != Attack.BONE_RING and offset.length() <= ring_radius:
 		_last_attack = Attack.BONE_RING
+	elif not calls_bone_wall:
+		_last_attack = Attack.GRASP
 	elif not repeats or _last_attack == Attack.BONE_RING or randf() > REPEAT_CHANCE:
 		_last_attack = Attack.BONE_WALL if _last_attack == Attack.GRASP else Attack.GRASP
 	return _last_attack
@@ -574,7 +578,13 @@ func _on_misty_died() -> void:
 	# Its marks are gone, so nothing may come down on them.
 	if is_instance_valid(_last_strike):
 		_last_strike.cancel()
-	puff_mist()
+	# The ghost is gone and what is left are bones: no mist, they just drop.
+	var away := Vector3.ZERO
+	if is_instance_valid(target):
+		away = global_position - target.global_position
+		away.y = 0.0
+	get_art().fall_apart(away)
+	MistyImpact.burst(get_effect_parent(), global_position, &"chip", visual.scale.x)
 
 
 ## Adds `spot` at the height of the ground there, unless there is none.

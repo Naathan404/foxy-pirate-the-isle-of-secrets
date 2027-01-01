@@ -99,5 +99,6 @@ func vanish() -> void:
 	if is_gone:
 		return
 	is_gone = true
+	art.leave_after_image(get_parent())
 	MistyMist.burst(get_parent(), global_position, art.scale.x)
 	queue_free()

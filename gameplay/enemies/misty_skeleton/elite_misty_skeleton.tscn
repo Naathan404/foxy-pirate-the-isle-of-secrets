@@ -34,6 +34,7 @@ flank_distance = 8.0
 grasp_radius = 1.8
 grasp_wind_up = 1.0
 grasp_repeat_wind_up = 0.9
+calls_bone_wall = true
 wall_count = 5
 wall_cuts_retreat = true
 ring_wind_up = 1.05

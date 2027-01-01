@@ -1,7 +1,8 @@
 class_name MistySkeletonVisual
 extends "res://gameplay/enemies/coral_skeleton/coral_skeleton_visual.gd"
 ## The Coral Skeleton rig in its swamp paint. Adds the flame in the lantern: its soul. To travel,
-## the soul flares up, burns the body away from the lantern outwards and flies on alone.
+## the body pales to the ghost it is and slips out of sight among its after-images, and the soul
+## flies on alone. Its bones are real, though: when it dies they fall to pieces.
 
 enum Lantern { DARK, LIT, BLAZING }
 
@@ -21,7 +22,12 @@ const LANTERN_LEVELS: Dictionary[Lantern, float] = {
 	Lantern.LIT: 0.85,
 	Lantern.BLAZING: 1.35,
 }
-const BURN_SHADER := preload("res://gameplay/enemies/misty_skeleton/misty_burn.gdshader")
+const GHOST_SHADER := preload("res://gameplay/enemies/misty_skeleton/misty_ghost.gdshader")
+const BONE_PREFIXES: Dictionary[StringName, String] = {
+	VIEW_FRONT: "F_",
+	VIEW_SIDE: "S_",
+	VIEW_BACK: "U_",
+}
 ## Small enough to sit inside the lantern, so that the lantern stays in sight.
 const LANTERN_FLAME_METERS := 0.8
 const FLAME_RESPONSE := 7.0
@@ -37,14 +43,25 @@ const SWELL_OVERSHOOT_METERS := 0.45
 ## The flame leaves the lantern for the middle of the body between these shares.
 const MIST_LEAVE_SHARE := 0.3
 const MIST_ARRIVE_SHARE := 0.9
-## The fire spreads over the body between these shares, slowly at first, and is then this far from
-## the lantern.
-const BURN_START_SHARE := 0.1
-const BURN_END_SHARE := 0.95
-const BURN_METERS := 2.9
-const BURN_EASE := 1.5
-## A burning body is drawn up a little by the heat.
-const BURN_STRETCH := Vector2(0.94, 1.07)
+## The body has paled to a ghost by the first share and fades away between the other two.
+const GHOST_SHARE := 0.3
+const FADE_START_SHARE := 0.3
+const FADE_END_SHARE := 0.85
+## A fading body is drawn out a little, like smoke.
+const GHOST_STRETCH := Vector2(0.94, 1.08)
+## After-images trail the body on the side it leaves behind, furthest when it is half gone, and
+## close up again into the soul.
+const IMAGE_COUNT := 3
+const IMAGE_SPACING_METERS := 0.62
+const IMAGE_RISE_METERS := 0.1
+const IMAGE_ALPHA := 0.62
+const IMAGE_ALPHA_FALL := 0.72
+## Each one comes a little after the one before it, and is seen for this long.
+const IMAGE_START_SHARE := 0.06
+const IMAGE_DELAY_SHARE := 0.1
+const IMAGE_SPAN_SHARE := 0.68
+## The body itself leans ahead of them.
+const BODY_LEAD_METERS := 0.3
 ## The tail only shows once the flame is on its own.
 const TAIL_START_SHARE := 0.8
 const PALE_GLOW_SHARE := 0.45
@@ -95,9 +112,14 @@ var _tail: Array[MeshInstance3D] = []
 var _slumped := false
 var _strike_tween: Tween
 var _stars: Array[Sprite3D] = []
-## On the body only while it burns: its own material keeps casting shadows the rest of the time.
-var _burn: ShaderMaterial
-var _is_burning := false
+## On the body only while it fades: its own material keeps casting shadows the rest of the time.
+var _ghost_material: ShaderMaterial
+var _is_ghost := false
+var _images: Array[MistyAfterImage] = []
+## The way it is going, or came from while it takes shape.
+var _heading := Vector3.RIGHT
+var _last_position := Vector3.ZERO
+var _fall: MistyBoneFall
 
 
 func _ready() -> void:
@@ -125,8 +147,12 @@ func _process(delta: float) -> void:
 	if _slumped:
 		set_pose(SLUMP_SIZE, sin(elapsed * TAU * SLUMP_SWAY_HZ) * SLUMP_SWAY_RADIANS)
 	_update_stars()
+	_update_ghost()
+	_update_images()
 	_update_flame(delta)
-	_update_burn()
+	_note_heading()
+	if _fall != null and not _is_animation_frozen():
+		_fall.advance(delta)
 
 
 func set_lantern(level: Lantern) -> void:
@@ -185,41 +211,120 @@ func set_slumped(value: bool) -> void:
 			_stars.append(_make_star())
 
 
-## 0 is solid, 1 is nothing but the flame. In between, the ghost fire has eaten part of the body.
+## 0 is solid, 1 is nothing but the flame. In between it is a ghost among its after-images.
 func set_mist(share: float) -> void:
 	_mist_share = clampf(share, 0.0, 1.0)
-	var heat := sin(_mist_share * PI)
-	_squash = Vector3(lerpf(1.0, BURN_STRETCH.x, heat), lerpf(1.0, BURN_STRETCH.y, heat), 1.0)
+	var loose := sin(_mist_share * PI)
+	_squash = Vector3(lerpf(1.0, GHOST_STRETCH.x, loose), lerpf(1.0, GHOST_STRETCH.y, loose), 1.0)
 
 
-## Puts the burning material on for as long as the body is half gone.
-func _update_burn() -> void:
+## The way it is about to go, so that its after-images stay behind on the other side.
+func set_heading(direction: Vector3) -> void:
+	direction.y = 0.0
+	if not direction.is_zero_approx():
+		_heading = direction.normalized()
+
+
+## Leaves one after-image hanging where the body stands, for a mirage that is blown away.
+func leave_after_image(parent: Node) -> void:
+	if not is_instance_valid(_spine) or not _spine.visible or not parent.is_inside_tree():
+		return
+	var image := MistyAfterImage.new(_make_spine())
+	parent.add_child(image)
+	image.copy_pose(_spine)
+	image.leave(_spine.global_transform)
+
+
+## The bones come apart. `away` points from whoever struck the last blow.
+func fall_apart(away: Vector3) -> void:
+	_lantern_target = 0.0
+	set_slumped(false)
+	set_mist(0.0)
 	if not is_instance_valid(_spine):
 		return
-	var burns := _mist_share > 0.0 and _mist_share < MIST_SHOWN_LIMIT
-	if burns == _is_burning:
-		return
-	_is_burning = burns
-	if not burns:
-		_spine.set("normal_material", null)
-		return
-	# Spine copies the parameters when it takes the material, so they have to be set first.
-	_burn = ShaderMaterial.new()
-	_burn.shader = BURN_SHADER
-	_burn.set_shader_parameter(&"soul_position", _spine.to_local(get_lantern_position()))
-	_burn.set_shader_parameter(&"burn_meters", BURN_METERS)
-	_burn.set_shader_parameter(&"body_scale", global_basis.x.length())
-	_spine.set("normal_material", _burn)
+	var camera := get_viewport().get_camera_3d()
+	var push := 0.0
+	if is_instance_valid(camera):
+		push = away.normalized().dot(camera.global_basis.x)
+	if _is_mirrored():
+		push = -push
+	_fall = MistyBoneFall.new(_spine.get_skeleton(), BONE_PREFIXES[_view], push)
+	# The pose it died in is kept: from here on the pieces move by themselves.
+	_spine.get_animation_state().set_time_scale(0.0)
 
 
-## While it burns, the dark colour carries the hit flash and how far the fire has come.
+func play_directional(next_action: StringName, direction: Vector3, restart: bool = false) -> bool:
+	if _fall == null:
+		return super(next_action, direction, restart)
+	# The clip of its death only times how long the pieces lie there.
+	if next_action == &"death":
+		animation_player.play(DEATH_ANIMATION)
+	return true
+
+
+## Puts the ghostly material on for as long as the body is half gone.
+func _update_ghost() -> void:
+	if not is_instance_valid(_spine):
+		return
+	var is_ghost := _mist_share > 0.0 and _mist_share < MIST_SHOWN_LIMIT
+	_spine.position = Vector3(0.0, _spine.position.y, 0.0)
+	if is_ghost:
+		_spine.global_position += (
+			_heading * BODY_LEAD_METERS * sin(_mist_share * PI) * global_basis.x.length()
+		)
+	if is_ghost == _is_ghost:
+		return
+	_is_ghost = is_ghost
+	if is_ghost and _ghost_material == null:
+		_ghost_material = ShaderMaterial.new()
+		_ghost_material.shader = GHOST_SHADER
+	_spine.set("normal_material", _ghost_material if is_ghost else null)
+
+
+func _update_images() -> void:
+	if not _is_ghost:
+		for image in _images:
+			image.visible = false
+		return
+	while _images.size() < IMAGE_COUNT:
+		var image := MistyAfterImage.new(_make_spine())
+		add_child(image)
+		_images.append(image)
+	var size := global_basis.x.length()
+	var spread := sin(_mist_share * PI)
+	for index in _images.size():
+		var start := IMAGE_START_SHARE + IMAGE_DELAY_SHARE * index
+		var life := clampf((_mist_share - start) / IMAGE_SPAN_SHARE, 0.0, 1.0)
+		var place := _spine.global_transform
+		var steps := float(index + 1) * spread * size
+		place.origin += Vector3.UP * IMAGE_RISE_METERS * steps
+		place.origin -= _heading * IMAGE_SPACING_METERS * steps
+		var alpha := IMAGE_ALPHA * pow(IMAGE_ALPHA_FALL, index) * sin(life * PI)
+		if not _images[index].visible:
+			_images[index].copy_pose(_spine)
+		_images[index].show_at(place, alpha * (1.0 - 0.4 * _paleness))
+
+
+## Only noted while it flies: it takes shape with its after-images on the side it came from.
+func _note_heading() -> void:
+	if _mist_share >= 1.0:
+		var step := global_position - _last_position
+		if step.length() > 0.01:
+			set_heading(step)
+	_last_position = global_position
+
+
+## While it is a ghost, the dark colour carries the hit flash and how far gone it is.
 func _apply_flash(sprite_node: Node) -> void:
-	if not _is_burning:
+	if _fall != null:
+		_fall.apply()
+	if not _is_ghost:
 		super(sprite_node)
 		return
-	var spread := clampf(inverse_lerp(BURN_START_SHARE, BURN_END_SHARE, _mist_share), 0.0, 1.0)
-	var state := Color(_flash_strength, pow(spread, BURN_EASE), 0.0)
-	# The usual colour has to be painted again once the fire is out.
+	var ghost := smoothstep(0.0, GHOST_SHARE, _mist_share)
+	var gone := smoothstep(FADE_START_SHARE, FADE_END_SHARE, _mist_share)
+	var state := Color(_flash_strength, ghost, gone)
+	# The usual colour has to be painted again once it is solid.
 	_slot_dark_color = UNSET_COLOR
 	for slot in _spine.get_skeleton().get_slots():
 		var pose = slot.get_applied_pose()
@@ -227,16 +332,14 @@ func _apply_flash(sprite_node: Node) -> void:
 		pose.set_dark_color(state)
 
 
-## Also draws a burning copy, so that the first transformation does not stutter.
+## Also draws a ghostly copy, so that the first transformation does not stutter.
 func build_warmup_spine() -> Node3D:
 	var spine := super()
 	if spine == null:
 		return null
-	var burning := _make_spine()
-	var material := ShaderMaterial.new()
-	material.shader = BURN_SHADER
-	burning.set("normal_material", material)
-	spine.add_child(burning)
+	var ghost := _make_spine()
+	ghost.set("normal_material", MistyAfterImage.get_material())
+	spine.add_child(ghost)
 	return spine
 
 
@@ -246,12 +349,6 @@ func set_paleness(paleness: float) -> void:
 	_flame.set_instance_shader_parameter(&"paleness", paleness)
 	for ember: MeshInstance3D in _tail:
 		ember.set_instance_shader_parameter(&"paleness", paleness)
-
-
-func play_death_feedback() -> bool:
-	_lantern_target = 0.0
-	set_slumped(false)
-	return super()
 
 
 func _get_wind_up_seconds() -> float:
