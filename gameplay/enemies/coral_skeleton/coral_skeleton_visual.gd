@@ -145,8 +145,7 @@ func _play_action() -> void:
 	_awaiting_shot = false
 	match action:
 		&"shoot":
-			var skeleton := get_parent() as CoralSkeleton
-			var charge := skeleton.fire_delay if is_instance_valid(skeleton) else SHOT_CLIP_SECONDS
+			var charge := _get_wind_up_seconds()
 			_awaiting_shot = elapsed < charge
 			if _awaiting_shot:
 				_play_timed("shoot", SHOT_CLIP_SECONDS / maxf(0.01, charge), elapsed)
@@ -179,6 +178,12 @@ func _play_timed(clip_action: String, speed: float, elapsed_seconds: float) -> V
 	if entry != null:
 		entry.set_time_scale(speed)
 	return entry
+
+
+## How long the attack winds up before `show_fire`; the shoot clip is stretched to fit.
+func _get_wind_up_seconds() -> float:
+	var skeleton := get_parent() as CoralSkeleton
+	return skeleton.fire_delay if is_instance_valid(skeleton) else SHOT_CLIP_SECONDS
 
 
 func _hold_wind_up() -> void:

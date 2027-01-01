@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/misty_mirage.gd" id="1_mirage"]
+[ext_resource type="Script" path="res://gameplay/enemies/misty_skeleton/misty_skeleton_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://core/components/hurtbox_component.gd" id="3_hurtbox"]
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.975
+height = 3.75
+
+[node name="MistyMirage" type="Node3D"]
+script = ExtResource("1_mirage")
+
+[node name="Visual" type="Node3D" parent="." node_paths=PackedStringArray("animation_player")]
+script = ExtResource("2_visual")
+show_sleep_indicator = false
+skeleton_data_path = "res://assets/spine/enemies/Enemy_CoralSkeleton/misty/misty_skeleton_data.tres"
+spine_pixel_size = 0.0026
+mix_seconds = 0.1
+animation_player = NodePath("AnimationPlayer")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Visual"]
+
+[node name="HurtBox" type="Area3D" parent="."]
+script = ExtResource("3_hurtbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 0)
+shape = SubResource("HurtShape")

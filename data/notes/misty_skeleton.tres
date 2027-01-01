@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MonsterNote" format=3]
+
+[ext_resource type="Script" uid="uid://bpof457qldrr3" path="res://data/notes/monster_note.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/portraits/misty_skeleton.png" id="2"]
+[ext_resource type="Resource" path="res://data/enemies/misty_skeleton_data.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+note_id = &"misty_skeleton"
+display_name = "Misty Skeleton"
+portrait = ExtResource("2")
+enemy_data = ExtResource("3")
+description = "MONSTER_NOTE_MISTY_SKELETON_DESCRIPTION"
+story = "MONSTER_NOTE_MISTY_SKELETON_STORY"
+behavior = "MONSTER_NOTE_MISTY_SKELETON_BEHAVIOR"
+strategy = "MONSTER_NOTE_MISTY_SKELETON_STRATEGY"
+memory_date = "MONSTER_NOTE_MISTY_SKELETON_DATE"
