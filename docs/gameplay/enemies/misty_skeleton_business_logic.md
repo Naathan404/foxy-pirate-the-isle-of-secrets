@@ -13,7 +13,7 @@ hồn lúc bay, khói sương và thân quái (kể cả thân ảo ảnh) đề
 
 | Kết quả | Chuyện gì xảy ra |
 | --- | --- |
-| Foxy né được | Đèn tắt, quái đứng choáng có sao xoay (`exposed_duration` 1,6 giây), nhận ×1,5 sát thương |
+| Foxy né được | Đèn tắt, quái đứng choáng có sao xoay (`exposed_duration` 1 giây), nhận ×1,25 sát thương |
 | Foxy trúng đòn | Hồn bay từ Foxy về đèn, quái tan sương đi ngay, không để hở |
 
 **Lửa là linh hồn, xương là đòn đánh.** Lửa xanh trong đèn là linh hồn của nó: nhỏ vừa lòng đèn lúc
@@ -39,19 +39,19 @@ Nó chỉ chuồn được sau khi đã gọi chiêu xong (35% đầu thời gia
 
 1. **Roam:** trạng thái lúc xuất hiện. Đứng idle cầm đèn sáng, đi lang thang và thỉnh thoảng tan
    sương sang chỗ khác. Nhận ra Foxy trong `detection_radius` (11 m) thì đứng nhìn
-   `notice_duration` (0,7 giây, bản tinh anh 0,45 giây) rồi mới ẩn vào sương; đã thấy rồi thì chỉ mất
+   `notice_duration` (0,4 giây, bản tinh anh 0,45 giây) rồi mới ẩn vào sương; đã thấy rồi thì chỉ mất
    dấu khi Foxy ra khỏi `pursuit_radius` (18 m), lúc đó bay tới nơi thấy Foxy lần cuối.
 2. **Stalk:** ẩn trong sương rình Foxy, chỉ thấy lửa linh hồn. Hết cooldown và còn trong
-   `attack_range` (10 m) thì vào Attack; có `feint_chance` (35%, bản tinh anh 30%) bay vòng
-   thêm một lần rồi mới đánh. Ở dạng lửa quá `mist_limit` (3 giây, bản tinh anh 2,6 giây) thì không bay thêm
+   `attack_range` (11 m) thì vào Attack; có `feint_chance` (20%) bay vòng
+   thêm một lần rồi mới đánh. Ở dạng lửa quá `mist_limit` (2,4 giây, bản tinh anh 2,6 giây) thì không bay thêm
    nữa mà hiện ra đánh luôn.
-3. **Attack:** hiện **nguyên hình** trong `reform_duration` (0,75 giây, bản tinh anh 0,65), xong mới vẽ cảnh báo và gồng. Lửa
+3. **Attack:** hiện **nguyên hình** trong `reform_duration` (0,6 giây, bản tinh anh 0,55), xong mới vẽ cảnh báo và gồng. Lửa
    trong đèn phồng dần khi gồng. Ra đòn xong xét trúng hay hụt sau `follow_through` (0,65 giây).
 4. **Exposed:** đánh hụt thì choáng như bảng trên, hết choáng mới tan sương.
 5. **Drift:** lửa trong đèn bùng lên, cháy lan từ đèn ra khắp thân (`misty_burn.gdshader`, 0,95 giây,
    bản tinh anh 0,85; lúc hiện hình thì chạy ngược lại) rồi bay tới cách nơi Foxy đang chạy tới
-   `flank_distance` (5,5 m). Đường bay cong ngẫu nhiên sang hai bên (`drift_swing`), lúc nhanh lúc chậm,
-   trung bình 7 m/giây. Còn mục tiêu thì ở lại trong sương; không còn thì hiện ra.
+   `flank_distance` (8 m, để nó kịp hiện hình trước khi Foxy áp sát). Đường bay cong ngẫu nhiên sang hai bên (`drift_swing`), lúc nhanh lúc chậm,
+   trung bình 8 m/giây. Còn mục tiêu thì ở lại trong sương; không còn thì hiện ra.
 
 `MistyDriftPath` chọn chỗ hiện ra: nền bằng, cách mép 0,9 m, không đè lên vật hay nhân vật, và
 có đường thẳng không cắt qua tường, cổng đóng hay khoảng trống. Vì vậy quái không lọt qua cổng
@@ -61,21 +61,23 @@ Raid. Không tìm được chỗ thì nó ở nguyên và đánh tiếp, quá xa
 
 | Chiêu | Báo hiệu | Hiệu ứng | Cách né |
 | --- | --- | --- | --- |
-| Tay xương (`MistyGrasp`) | Vòng tròn 1,3 m, gồng 1,3 giây; đất nứt, đầu ngón tay ló lên rồi vươn dần trong 0,4 giây cuối | Năm ngón chụp lại và giữ nguyên 0,65 giây. Chỉ cú chụp gây 1 sát thương và giữ chân 0,9 giây | Đổi hướng hoặc dừng lại, đừng chạy vào vòng |
-| Xương chặn đường (`BONE_WALL`) | 3 vòng tròn 1,1 m xếp ngang trước hướng Foxy chạy, gồng 1,5 giây. Xương bắn thẳng từ thân quái lên trời rồi rơi xuống các vòng | Xương cắm xuống đất, đứng 0,6 giây; 1 sát thương | Dừng lại, quay đầu hoặc rẽ sang bên; Foxy đứng yên thì vòng giữa ở dưới chân |
-| Vòng xương quanh mình (`BONE_RING`) | Vòng tròn 2,6 m quanh quái, gồng 1,4 giây. Đầu xương nhú dần thành vòng, đất nứt từ chân nó | Xương sườn đâm lên khắp vòng, đứng 0,6 giây; 1 sát thương | Chạy ra khỏi vòng |
+| Tay xương (`MistyGrasp`) | Vòng tròn 1,6 m, gồng 1,1 giây; đất nứt, đầu ngón tay ló lên rồi vươn dần trong 0,4 giây cuối | Năm ngón chụp lại và giữ nguyên 0,65 giây. Chỉ cú chụp gây 1 sát thương và giữ chân 0,9 giây | Đổi hướng hoặc dừng lại, đừng chạy vào vòng |
+| Xương chặn đường (`BONE_WALL`) | 5 vòng tròn 1,25 m xếp ngang trước hướng Foxy chạy, thêm một vòng ở chỗ Foxy đang đứng nếu Foxy đang chạy, gồng 1,3 giây. Xương bắn thẳng từ thân quái lên trời rồi rơi xuống các vòng | Xương cắm xuống đất, đứng 0,6 giây; 1 sát thương | Dừng lại, quay đầu hoặc rẽ sang bên; Foxy đứng yên thì vòng giữa ở dưới chân |
+| Vòng xương quanh mình (`BONE_RING`) | Vòng tròn 3 m quanh quái, gồng 1,15 giây. Đầu xương nhú dần thành vòng, đất nứt từ chân nó | Xương sườn đâm lên khắp vòng, đứng 0,6 giây; 1 sát thương | Chạy ra khỏi vòng |
 
 Hai chiêu sau dùng chung `MistyBoneSpikes`.
 
 **Trúng đòn phải thấy rõ.** Foxy vào trạng thái bị thương như với mọi quái. Xương nhọn và vòng xương hất Foxy
 ra khỏi tâm đòn (`MistyBoneSpikes.PUSH`); tay xương giật Foxy lên tại chỗ rồi giữ lại (`MistyGrasp.PUSH`, `HOP_RATIO`).
 
-**Nhịp đánh:** nghỉ giữa các chiêu ngắn (0,8 giây, bản tinh anh 0,4 giây), nhưng từng chiêu phải chậm để
+**Nhịp đánh:** nghỉ giữa các chiêu ngắn (0,3 giây, bản tinh anh 0,25 giây), nhưng từng chiêu phải chậm để
 nhìn rõ: gồng dài, xương lên từ từ, đứng lại rồi mới rút. Muốn khó hơn thì giảm thời gian nghỉ, đừng giảm
 thời gian gồng.
 
+Bản thường có 8 máu, mỗi đòn 1 sát thương, ra liền tối đa 2 đòn (`combo_length`).
+
 **Chọn chiêu** (`choose_attack`): Foxy ở trong `ring_radius` thì dùng vòng xương, nhưng không dùng hai lần
-liền; còn lại thì tay xương và xương chặn đường thay phiên nhau. `ambush_chance` (40%) là tỉ lệ lần bay
+liền; còn lại thì tay xương và xương chặn đường thay phiên nhau. `ambush_chance` (50%) là tỉ lệ lần bay
 tới nó hiện ra ngay cạnh Foxy (1,9 m) để dùng vòng xương.
 
 **Vùng báo là vùng trúng.** Đòn chỉ trúng khi chân Foxy nằm trong vòng đã vẽ (`MistyStrike`), dù thân có
@@ -95,18 +97,18 @@ hơn. `learning_rate` là 0,35 ở bản thường và 0,6 ở bản tinh anh.
 
 **Đánh so le.** Một con vừa bắt đầu gồng thì con khác đợi ít nhất `group_spacing` (0,45 giây), để
 phòng đông quái không ra đòn cùng một lúc. Chuồn hoặc bị khựng ngoài lúc choáng thì nó trở lại đánh sau ít
-nhất `slip_cooldown` (0,6 giây).
+nhất `slip_cooldown` (0,3 giây).
 
 Chỗ không có đất thì không có xương. Quái bị ngắt
 lúc gồng thì xương thụt xuống hoặc biến mất, không gây sát thương.
 
 ## Bản tinh anh
 
-- 18 máu, to gấp 1,5 lần, phát hiện từ 13 m, mất dấu ở 22 m, đánh từ 12 m.
-- **Chuỗi đòn:** tối đa 3 đòn (`combo_length`), đổi chiêu sau mỗi đòn. Tay xương rộng 1,5 m; xương chặn
-  đường 5 vòng, thêm một vòng ở chỗ Foxy đang đứng nếu Foxy đang chạy; vòng xương rộng 3,2 m. Đòn đầu
-  gồng 1,15 giây (tay), 1,35 (chặn đường) hoặc 1,25 (vòng xương); đòn sau 0,95, 1,2 hoặc 1,05. Trúng thì
-  dừng chuỗi, đòn cuối hụt mới choáng 1,4 giây. Giữa chuỗi có `combo_flight_chance` (50%) hóa lửa bay sang
+- 18 máu, mỗi đòn 2 sát thương, to gấp 1,5 lần, phát hiện từ 13 m, mất dấu ở 22 m, đánh từ 12 m.
+- **Chuỗi đòn:** tối đa 3 đòn (`combo_length`), đổi chiêu sau mỗi đòn. Tay xương rộng 1,8 m; xương chặn
+  đường như bản thường; vòng xương rộng 3,6 m. Đòn đầu
+  gồng 1 giây (tay), 1,2 (chặn đường) hoặc 1,05 (vòng xương); đòn sau 0,9, 1,05 hoặc 0,95. Trúng thì
+  dừng chuỗi, đòn cuối hụt mới choáng 1,2 giây. Giữa chuỗi có `combo_flight_chance` (50%) hóa lửa bay sang
   phía khác rồi đánh tiếp; đã bị chém đủ số nhát thì luôn bay. Bay trung bình 8,5 m/giây.
 - **Phân thân:** sau `attacks_before_mirage` (3) lượt, nó tan thành một đốm lửa. Đốm lửa tách làm ba,
   bay vòng quanh Foxy (`mirage_circle_duration`, 2,8 giây) rồi hiện hình ở cách Foxy 5,5 m: một con thật

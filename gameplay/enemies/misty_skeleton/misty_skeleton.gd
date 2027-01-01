@@ -37,31 +37,31 @@ static var _next_group_attack_frame := 0
 ## Once it has noticed its target it only loses it beyond this distance.
 @export_range(0.1, 60.0, 0.1, "suffix:m") var pursuit_radius := 18.0
 ## It stands and looks at a target it has just noticed for this long before it hunts it.
-@export_range(0.0, 5.0, 0.05, "suffix:s") var notice_duration := 0.7
+@export_range(0.0, 5.0, 0.05, "suffix:s") var notice_duration := 0.4
 
 @export_group("Movement")
 ## It attacks from as far as this, as the strikes come out of the ground at its target.
-@export_range(1.0, 30.0, 0.1, "suffix:m") var attack_range := 10.0
+@export_range(1.0, 30.0, 0.1, "suffix:m") var attack_range := 11.0
 @export_range(0.2, 5.0, 0.1, "suffix:s") var wander_walk_seconds := 1.8
 @export_range(0.0, 5.0, 0.1, "suffix:s") var wander_pause_seconds := 1.6
 ## Without a target it drifts to a new spot this often, each time from where it is now.
 @export_range(1.0, 30.0, 0.5, "suffix:s") var wander_drift_interval := 3.5
 
 @export_group("Mist Drift")
-@export_range(1.0, 30.0, 0.1, "suffix:m/s") var drift_speed := 7.0
+@export_range(1.0, 30.0, 0.1, "suffix:m/s") var drift_speed := 8.0
 @export_range(0.05, 2.0, 0.05, "suffix:s") var dissolve_duration := 0.95
-@export_range(0.05, 2.0, 0.05, "suffix:s") var reform_duration := 0.75
+@export_range(0.05, 2.0, 0.05, "suffix:s") var reform_duration := 0.6
 ## How far it swings out to the sides on its way, as a share of the distance.
 @export_range(0.0, 1.0, 0.05) var drift_swing := 0.45
 ## How often it flies on to yet another side although it could attack.
-@export_range(0.0, 1.0, 0.05) var feint_chance := 0.35
+@export_range(0.0, 1.0, 0.05) var feint_chance := 0.2
 ## How far from the target it takes shape.
-@export_range(1.5, 15.0, 0.1, "suffix:m") var flank_distance := 5.5
+@export_range(1.5, 15.0, 0.1, "suffix:m") var flank_distance := 8.0
 ## With more cooldown left than this, it flies to yet another side before it attacks.
 @export_range(0.1, 5.0, 0.1, "suffix:s") var haunt_seconds := 0.9
 
 ## Near a target it does not stay a flame for longer than about this, so that it can be fought.
-@export_range(0.5, 10.0, 0.1, "suffix:s") var mist_limit := 3.0
+@export_range(0.5, 10.0, 0.1, "suffix:s") var mist_limit := 2.4
 
 @export_group("Slip Away")
 ## Cut this often since it took shape, it melts away instead of standing there. A strike that is
@@ -72,54 +72,54 @@ static var _next_group_attack_frame := 0
 @export_range(0.05, 2.0, 0.01, "suffix:s") var slip_dissolve_duration := 0.5
 
 @export_group("Bone Grasp")
-@export_range(0.1, 5.0, 0.05, "suffix:s") var grasp_wind_up := 1.3
-@export_range(0.5, 4.0, 0.05, "suffix:m") var grasp_radius := 1.3
-@export_range(0.1, 5.0, 0.05, "suffix:s") var grasp_repeat_wind_up := 1.1
+@export_range(0.1, 5.0, 0.05, "suffix:s") var grasp_wind_up := 1.1
+@export_range(0.5, 4.0, 0.05, "suffix:m") var grasp_radius := 1.6
+@export_range(0.1, 5.0, 0.05, "suffix:s") var grasp_repeat_wind_up := 0.95
 @export_range(0.1, 3.0, 0.05, "suffix:s") var snare_duration := 0.9
 ## Share of the walking speed a caught target keeps.
 @export_range(0.05, 1.0, 0.05) var snare_speed_multiplier := 0.1
 
 @export_group("Bone Wall")
-@export_range(0.1, 5.0, 0.05, "suffix:s") var wall_wind_up := 1.5
-@export_range(0.1, 5.0, 0.05, "suffix:s") var wall_repeat_wind_up := 1.3
+@export_range(0.1, 5.0, 0.05, "suffix:s") var wall_wind_up := 1.3
+@export_range(0.1, 5.0, 0.05, "suffix:s") var wall_repeat_wind_up := 1.15
 ## Marks side by side across the way the target is running.
-@export_range(1, 7, 1) var wall_count := 3
-@export_range(0.5, 3.0, 0.05, "suffix:m") var bone_radius := 1.1
+@export_range(1, 7, 1) var wall_count := 5
+@export_range(0.5, 3.0, 0.05, "suffix:m") var bone_radius := 1.25
 @export_range(1.0, 6.0, 0.05, "suffix:m") var wall_spacing := 2.1
 ## One more mark where the target stands now, in case it stops or turns back.
-@export var wall_cuts_retreat := false
+@export var wall_cuts_retreat := true
 
 @export_group("Bone Ring")
-@export_range(0.1, 5.0, 0.05, "suffix:s") var ring_wind_up := 1.4
-@export_range(0.1, 5.0, 0.05, "suffix:s") var ring_repeat_wind_up := 1.2
+@export_range(0.1, 5.0, 0.05, "suffix:s") var ring_wind_up := 1.15
+@export_range(0.1, 5.0, 0.05, "suffix:s") var ring_repeat_wind_up := 1.0
 ## Ribs break out everywhere this close to the skeleton, which uses it on a target inside.
-@export_range(1.0, 6.0, 0.05, "suffix:m") var ring_radius := 2.6
+@export_range(1.0, 6.0, 0.05, "suffix:m") var ring_radius := 3.0
 ## How often it comes out of the mist right beside its target to use the ring.
-@export_range(0.0, 1.0, 0.05) var ambush_chance := 0.4
+@export_range(0.0, 1.0, 0.05) var ambush_chance := 0.5
 @export_range(1.0, 6.0, 0.05, "suffix:m") var ambush_distance := 1.9
 
 @export_group("Attack Rhythm")
 ## It strikes at most this far ahead of a running target.
 @export_range(0.0, 10.0, 0.1, "suffix:m") var max_lead_distance := 5.0
-@export_range(0.0, 20.0, 0.1, "suffix:s") var attack_cooldown := 0.8
+@export_range(0.0, 20.0, 0.1, "suffix:s") var attack_cooldown := 0.3
 ## Strikes in a row, never the same twice running. It stops early once one catches the target.
-@export_range(1, 6, 1) var combo_length := 1
+@export_range(1, 6, 1) var combo_length := 2
 ## How often it flies to another side between two strikes of a row. It always does when cut enough.
 @export_range(0.0, 1.0, 0.05) var combo_flight_chance := 0.0
 ## It waits this long after another Misty Skeleton attacked, so a group does not strike at once.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var group_spacing := 0.45
 ## How quickly it learns where its target really goes when a strike is coming. 0 never learns.
-@export_range(0.0, 1.0, 0.05) var learning_rate := 0.35
+@export_range(0.0, 1.0, 0.05) var learning_rate := 0.5
 ## Cut before it is dazed, it slips back into the mist and strikes again after this time.
-@export_range(0.1, 5.0, 0.1, "suffix:s") var slip_cooldown := 0.6
+@export_range(0.1, 5.0, 0.1, "suffix:s") var slip_cooldown := 0.3
 ## Time after the strike before it knows whether it caught anybody.
 @export_range(0.05, 2.0, 0.05, "suffix:s") var follow_through := 0.65
 
 @export_group("Exposed")
 ## It struck nothing: how long it stands helpless with its lantern out.
-@export_range(0.1, 6.0, 0.1, "suffix:s") var exposed_duration := 1.6
+@export_range(0.1, 6.0, 0.1, "suffix:s") var exposed_duration := 1.0
 ## Every hit it takes meanwhile is multiplied by this.
-@export_range(1.0, 5.0, 0.1) var exposed_damage_multiplier := 1.5
+@export_range(1.0, 5.0, 0.05) var exposed_damage_multiplier := 1.25
 
 ## Shared name with Venom Vine: water ripples and the elite aura stop while this is on.
 var is_burrowed := false
